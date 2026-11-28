@@ -39,9 +39,8 @@ void Dx11Adapter::ClearBuffer(float r, float g, float b)
     renderer->ClearBuffer(r, g, b);
 }
 
-Camera& Dx11Adapter::GetCamera()
-{
-    return renderer->GetCamera();
+Camera& Dx11Adapter::GetCamera() {
+    return renderer->getCamera();
 }
 
 void Dx11Adapter::ReSizeWindow(
@@ -70,27 +69,27 @@ void Dx11Adapter::EndFrame() {
 
 ID3D11Device* Dx11Adapter::GetDevice() noexcept
 {
-    return renderer->GetDevice();
+    return renderer->getDevice();
 }
 
 ID3D11DeviceContext* Dx11Adapter::GetContext() noexcept
 {
-    return renderer->GetpContext();
+    return renderer->getContext();
 }
 
 ID3D11ShaderResourceView* Dx11Adapter::GetSceneSRV() noexcept
 {
-    return renderer->GetSceneSRV();
+    return renderer->getSceneSRV();
 }
 
 ID3D11RenderTargetView* Dx11Adapter::GetBackBufferRTV() noexcept
 {
-    return renderer->GetBackBufferRTV();
+    return renderer->getBackBufferRTV();
 }
 
 ID3D11RenderTargetView* Dx11Adapter::GetMainTarget() noexcept
 {
-    return renderer->GetMainTarget();
+    return renderer->getMainTarget();
 }
 
 ID3D11DepthStencilView* Dx11Adapter::GetDepthStencil() noexcept

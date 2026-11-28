@@ -32,13 +32,13 @@ void Dx11Renderer::InitDx11Renderer(HWND m_hWnd) {
 
     float aspect = aspectX / aspectY;
 
-    camera.SetProjectionValues(g_FOV, aspect, ZNEAR, ZFAR);
+    m_camera.SetProjectionValues(g_FOV, aspect, ZNEAR, ZFAR);
 
     CreateDeviceAndSwapChain(aspectX, aspectY, m_hWnd);
     CreateViewport(aspectX, aspectY);
     CreateDepthStencil(aspectX, aspectY);
     CreateRenderTarget();
-    pContext->OMSetRenderTargets(1, pTarget.GetAddressOf(), pDepthStencilView.Get());
+    m_context->OMSetRenderTargets(1, m_target.GetAddressOf(), m_depthStencilView.Get());
 
     CreateConstantBuffers();
     CreateShadowResources();
@@ -52,7 +52,7 @@ void Dx11Renderer::InitDx11Renderer(HWND m_hWnd) {
     samp.AddressV = D3D11_TEXTURE_ADDRESS_WRAP;
     samp.AddressW = D3D11_TEXTURE_ADDRESS_WRAP;
     samp.MaxLOD = D3D11_FLOAT32_MAX;
-    pDevice->CreateSamplerState(&samp, &pSampler);
+    m_device->CreateSamplerState(&samp, &m_sampler);
 
     // Shadow sampler
     D3D11_SAMPLER_DESC shadowSamp = {};
@@ -67,7 +67,7 @@ void Dx11Renderer::InitDx11Renderer(HWND m_hWnd) {
     shadowSamp.ComparisonFunc = D3D11_COMPARISON_LESS_EQUAL;
     shadowSamp.MaxLOD = D3D11_FLOAT32_MAX;
 
-    BGE_ASSERT_HRESULT(pDevice->CreateSamplerState(&shadowSamp, &pShadowSampler), "Failed to create Samplerstate");
+    BGE_ASSERT_HRESULT(m_device->CreateSamplerState(&shadowSamp, &m_shadowSampler), "Failed to create Samplerstate");
 }
 
 void Dx11Renderer::CreateShadowResources() {
@@ -82,23 +82,25 @@ void Dx11Renderer::CreateShadowResources() {
     shadowDesc.Usage = D3D11_USAGE_DEFAULT;
     shadowDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_SHADER_RESOURCE;
 
-    BGE_ASSERT_HRESULT(pDevice->CreateTexture2D(&shadowDesc, nullptr, &pShadowMap), "Failed to create shadowmap texture");
+    BGE_ASSERT_HRESULT(m_device->CreateTexture2D(&shadowDesc, nullptr, &m_shadowMap), "Failed to create shadowmap texture");
 
     D3D11_DEPTH_STENCIL_VIEW_DESC dsvDesc = {};
     dsvDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
     dsvDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
     dsvDesc.Texture2D.MipSlice = 0;
 
-    BGE_ASSERT_HRESULT(pDevice->CreateDepthStencilView(pShadowMap.Get(), &dsvDesc, &pShadowDSV), "");
+    BGE_ASSERT_HRESULT(m_device->CreateDepthStencilView(m_shadowMap.Get(), &dsvDesc, &m_shadowDSV), "");
 
-    D3D11_SHADER_RESOURCE_VIEW_DESC srvDesc = {};
+    D3D11_SHADER_RESOURCE_VIEW_DESC srvDesc{};
+
     srvDesc.Format = DXGI_FORMAT_R24_UNORM_X8_TYPELESS;
     srvDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
     srvDesc.Texture2D.MipLevels = 1;
 
-    BGE_ASSERT_HRESULT(pDevice->CreateShaderResourceView(pShadowMap.Get(), &srvDesc, &pShadowSRV), "");
+    BGE_ASSERT_HRESULT(m_device->CreateShaderResourceView(m_shadowMap.Get(), &srvDesc, &m_shadowSRV), "");
 
-    D3D11_RASTERIZER_DESC rasterDesc = {};
+    D3D11_RASTERIZER_DESC rasterDesc{};
+
     rasterDesc.FillMode = D3D11_FILL_SOLID;
     rasterDesc.CullMode = D3D11_CULL_BACK;
     rasterDesc.DepthBias = 1000;
@@ -106,27 +108,28 @@ void Dx11Renderer::CreateShadowResources() {
     rasterDesc.SlopeScaledDepthBias = 1.0f;
     rasterDesc.DepthClipEnable = TRUE;
 
-    BGE_ASSERT_HRESULT(pDevice->CreateRasterizerState(&rasterDesc, &pShadowRasterizer), "Failed to create shadow rasterizer");
+    BGE_ASSERT_HRESULT(m_device->CreateRasterizerState(&rasterDesc, &m_shadowRasterizer), "Failed to create shadow rasterizer");
 
-    D3D11_BUFFER_DESC cbd = {};
+    D3D11_BUFFER_DESC cbd{};
+
     cbd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
     cbd.ByteWidth = sizeof(ShadowCB);
     cbd.Usage = D3D11_USAGE_DYNAMIC;
     cbd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
 
-    BGE_ASSERT_HRESULT(pDevice->CreateBuffer(&cbd, nullptr, &pShadowCB), "Failed to create shadow constant buffer");
+    BGE_ASSERT_HRESULT(m_device->CreateBuffer(&cbd, nullptr, &m_shadowCB), "Failed to create shadow constant buffer");
 }
 
 void Dx11Renderer::SetShadowMapToShader() {
-    ID3D11ShaderResourceView* shadowSRV = pShadowSRV.Get();
-    pContext->PSSetShaderResources(2, 1, &shadowSRV);
+    ID3D11ShaderResourceView* shadowSRV = m_shadowSRV.Get();
+    m_context->PSSetShaderResources(2, 1, &shadowSRV);
 
-    ID3D11SamplerState* shadowSampler = pShadowSampler.Get();
-    pContext->PSSetSamplers(1, 1, &shadowSampler);
+    ID3D11SamplerState* shadowSampler = m_shadowSampler.Get();
+    m_context->PSSetSamplers(1, 1, &shadowSampler);
 }
 
-void Dx11Renderer::RenderShadowMap(ECS& ecs) {
-    XMVECTOR lightPosition = XMLoadFloat3(&lightpos);
+void Dx11Renderer::RenderShadowMap(ECS& p_ecs) {
+    XMVECTOR lightPosition = XMLoadFloat3(&m_lightpos);
     XMVECTOR lightTarget = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
     XMVECTOR up = XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f);
 
@@ -145,20 +148,20 @@ void Dx11Renderer::RenderShadowMap(ECS& ecs) {
     XMStoreFloat3(&scb.lightPos, lightPosition);
 
     D3D11_MAPPED_SUBRESOURCE msr;
-    pContext->Map(pShadowCB.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &msr);
+    m_context->Map(m_shadowCB.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &msr);
     memcpy(msr.pData, &scb, sizeof(scb));
-    pContext->Unmap(pShadowCB.Get(), 0);
+    m_context->Unmap(m_shadowCB.Get(), 0);
 
     ID3D11ShaderResourceView* nullSRV = nullptr;
-    pContext->PSSetShaderResources(2, 1, &nullSRV);
+    m_context->PSSetShaderResources(2, 1, &nullSRV);
 
     //old
     ID3D11RenderTargetView* oldRTV = nullptr;
     ID3D11DepthStencilView* oldDSV = nullptr;
-    pContext->OMGetRenderTargets(1, &oldRTV, &oldDSV);
+    m_context->OMGetRenderTargets(1, &oldRTV, &oldDSV);
 
     ID3D11RasterizerState* oldRasterizer = nullptr;
-    pContext->RSGetState(&oldRasterizer);
+    m_context->RSGetState(&oldRasterizer);
 
     ID3D11VertexShader* oldVS = nullptr;
     ID3D11PixelShader* oldPS = nullptr;
@@ -166,12 +169,12 @@ void Dx11Renderer::RenderShadowMap(ECS& ecs) {
     ID3D11ClassInstance* oldPSInstances = nullptr;
     UINT oldVSNumInstances = 0;
     UINT oldPSNumInstances = 0;
-    pContext->VSGetShader(&oldVS, &oldVSInstances, &oldVSNumInstances);
-    pContext->PSGetShader(&oldPS, nullptr, &oldPSNumInstances);
+    m_context->VSGetShader(&oldVS, &oldVSInstances, &oldVSNumInstances);
+    m_context->PSGetShader(&oldPS, nullptr, &oldPSNumInstances);
 
     D3D11_VIEWPORT oldViewports[D3D11_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE];
     UINT numViewports = 1;
-    pContext->RSGetViewports(&numViewports, oldViewports);
+    m_context->RSGetViewports(&numViewports, oldViewports);
 
     //ShadowRendering Settings
     D3D11_VIEWPORT shadowVP = {};
@@ -180,21 +183,21 @@ void Dx11Renderer::RenderShadowMap(ECS& ecs) {
     shadowVP.Height = static_cast<float>(SHADOW_MAP_SIZE);
     shadowVP.MinDepth = 0.0f;
     shadowVP.MaxDepth = 1.0f;
-    pContext->RSSetViewports(1, &shadowVP);
-    pContext->RSSetState(pShadowRasterizer.Get());
+    m_context->RSSetViewports(1, &shadowVP);
+    m_context->RSSetState(m_shadowRasterizer.Get());
 
-    pContext->OMSetRenderTargets(0, nullptr, pShadowDSV.Get());
-    pContext->ClearDepthStencilView(pShadowDSV.Get(), D3D11_CLEAR_DEPTH, 1.0f, 0);
+    m_context->OMSetRenderTargets(0, nullptr, m_shadowDSV.Get());
+    m_context->ClearDepthStencilView(m_shadowDSV.Get(), D3D11_CLEAR_DEPTH, 1.0f, 0);
 
-    pContext->VSSetShader(pVS.Get(), nullptr, 0);
-    pContext->PSSetShader(nullptr, nullptr, 0);
+    m_context->VSSetShader(m_VS.Get(), nullptr, 0);
+    m_context->PSSetShader(nullptr, nullptr, 0);
 
-    pContext->VSSetConstantBuffers(1, 1, pShadowCB.GetAddressOf());
+    m_context->VSSetConstantBuffers(1, 1, m_shadowCB.GetAddressOf());
 
-    pContext->IASetInputLayout(pLayout.Get());
-    pContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    m_context->IASetInputLayout(m_layout.Get());
+    m_context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-    ecs.Each<ObjectComponent, TransformComponent>(
+    p_ecs.Each<ObjectComponent, TransformComponent>(
         [&](EntityECS entity, ObjectComponent& objectComponent, TransformComponent& transformComponent)
         {
             if (objectComponent.canDraw) {
@@ -218,31 +221,30 @@ void Dx11Renderer::RenderShadowMap(ECS& ecs) {
                 cb.worldViewProj = lightViewProj;
                 cb.world = XMMatrixTranspose(world);
                 cb.cubeColor = XMFLOAT3(1.0f, 1.0f, 1.0f);
-                cb.padding = 0.0f;
 
                 D3D11_MAPPED_SUBRESOURCE msrVS;
-                pContext->Map(pConstantBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &msrVS);
+                m_context->Map(m_constantBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &msrVS);
 
                 memcpy(msrVS.pData, &cb, sizeof(cb));
 
-                pContext->Unmap(pConstantBuffer.Get(), 0);
+                m_context->Unmap(m_constantBuffer.Get(), 0);
 
-                pContext->VSSetConstantBuffers(0, 1, pConstantBuffer.GetAddressOf());
-                pContext->VSSetConstantBuffers(1, 1, pShadowCB.GetAddressOf());
+                m_context->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
+                m_context->VSSetConstantBuffers(1, 1, m_shadowCB.GetAddressOf());
 
-                MeshDrawStruct meshDrawStruct(pContext.Get());
+                MeshDrawStruct meshDrawStruct(m_context.Get());
                 mesh->Draw(meshDrawStruct);
             }
         }
     );
 
-    pContext->RSSetState(oldRasterizer);
+    m_context->RSSetState(oldRasterizer);
     if (oldRasterizer) oldRasterizer->Release();
 
-    pContext->RSSetViewports(numViewports, oldViewports);
+    m_context->RSSetViewports(numViewports, oldViewports);
 
-    pContext->VSSetShader(oldVS, &oldVSInstances, oldVSNumInstances);
-    pContext->PSGetShader(&oldPS, &oldPSInstances, &oldPSNumInstances);
+    m_context->VSSetShader(oldVS, &oldVSInstances, oldVSNumInstances);
+    m_context->PSGetShader(&oldPS, &oldPSInstances, &oldPSNumInstances);
 
     if (oldVS) {
         oldVS->Release();
@@ -253,7 +255,7 @@ void Dx11Renderer::RenderShadowMap(ECS& ecs) {
     }
 
     if (oldRTV) {
-        pContext->OMSetRenderTargets(1, &oldRTV, oldDSV);
+        m_context->OMSetRenderTargets(1, &oldRTV, oldDSV);
         oldRTV->Release();
     }
 
@@ -263,11 +265,11 @@ void Dx11Renderer::RenderShadowMap(ECS& ecs) {
 }
 
 void Dx11Renderer::SetRenderTargetToScene() {
-    pContext->OMSetRenderTargets(1, pSceneRTV.GetAddressOf(), pSceneDepthStencilView.Get());
+    m_context->OMSetRenderTargets(1, m_sceneRTV.GetAddressOf(), m_sceneDepthStencilView.Get());
 }
 
 void Dx11Renderer::SetRenderTargetToBackBuffer() {
-    pContext->OMSetRenderTargets(1, pTarget.GetAddressOf(), pDepthStencilView.Get());
+    m_context->OMSetRenderTargets(1, m_target.GetAddressOf(), m_depthStencilView.Get());
 }
 
 void Dx11Renderer::CreateDeviceAndSwapChain(int width, int height, HWND hWnd) {
@@ -308,10 +310,10 @@ void Dx11Renderer::CreateDeviceAndSwapChain(int width, int height, HWND hWnd) {
         ARRAYSIZE(featureLevels),
         D3D11_SDK_VERSION,
         &scd,
-        &pSwap,
-        &pDevice,
+        &m_swap,
+        &m_device,
         &selectedFeatureLevel,
-        &pContext
+        &m_context
     );
 
     if (FAILED(hr)) {
@@ -324,10 +326,10 @@ void Dx11Renderer::CreateDeviceAndSwapChain(int width, int height, HWND hWnd) {
             ARRAYSIZE(featureLevels),
             D3D11_SDK_VERSION,
             &scd,
-            &pSwap,
-            &pDevice,
+            &m_swap,
+            &m_device,
             &selectedFeatureLevel,
-            &pContext
+            &m_context
         );
 
         if (FAILED(hr))
@@ -347,7 +349,7 @@ void Dx11Renderer::CreateViewport(int width, int height) {
     vp.MinDepth = 0.0f;
     vp.MaxDepth = 1.0f;
 
-    pContext->RSSetViewports(1, &vp);
+    m_context->RSSetViewports(1, &vp);
 }
 
 void Dx11Renderer::CreateDepthStencil(int width, int height) {
@@ -363,7 +365,7 @@ void Dx11Renderer::CreateDepthStencil(int width, int height) {
     depthDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
 
     ComPtr<ID3D11Texture2D> pDepthStencil;
-    HRESULT hr = pDevice->CreateTexture2D(&depthDesc, nullptr, &pDepthStencil);
+    HRESULT hr = m_device->CreateTexture2D(&depthDesc, nullptr, &pDepthStencil);
     if (FAILED(hr)) throw std::runtime_error("Failed to create depth stencil texture");
 
     D3D11_DEPTH_STENCIL_VIEW_DESC dsvDesc = {};
@@ -371,7 +373,7 @@ void Dx11Renderer::CreateDepthStencil(int width, int height) {
     dsvDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
     dsvDesc.Texture2D.MipSlice = 0;
 
-    hr = pDevice->CreateDepthStencilView(pDepthStencil.Get(), &dsvDesc, &pDepthStencilView);
+    hr = m_device->CreateDepthStencilView(pDepthStencil.Get(), &dsvDesc, &m_depthStencilView);
     if (FAILED(hr)) throw std::runtime_error("Failed to create depth stencil view");
 
     D3D11_DEPTH_STENCIL_DESC dsDesc = {};
@@ -379,21 +381,20 @@ void Dx11Renderer::CreateDepthStencil(int width, int height) {
     dsDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
     dsDesc.DepthFunc = D3D11_COMPARISON_LESS;
 
-    hr = pDevice->CreateDepthStencilState(&dsDesc, &pDepthStencilState);
+    hr = m_device->CreateDepthStencilState(&dsDesc, &pDepthStencilState);
     if (FAILED(hr)) {
         CreateError("Failed to create depth stencil state");
     }
 
-    pContext->OMSetDepthStencilState(pDepthStencilState.Get(), 1);
+    m_context->OMSetDepthStencilState(pDepthStencilState.Get(), 1);
 }
 
-void Dx11Renderer::CreateRenderTarget()
-{
+void Dx11Renderer::CreateRenderTarget() {
     ComPtr<ID3D11Texture2D> pBackBuffer;
-    HRESULT hr = pSwap->GetBuffer(0, __uuidof(ID3D11Texture2D), &pBackBuffer);
+    HRESULT hr = m_swap->GetBuffer(0, __uuidof(ID3D11Texture2D), &pBackBuffer);
     if (FAILED(hr)) throw std::runtime_error("Failed to get back buffer");
 
-    hr = pDevice->CreateRenderTargetView(pBackBuffer.Get(), nullptr, &pTarget);
+    hr = m_device->CreateRenderTargetView(pBackBuffer.Get(), nullptr, &m_target);
     if (FAILED(hr)) throw std::runtime_error("Failed to create render target view");
 }
 
@@ -407,7 +408,7 @@ void Dx11Renderer::CreateConstantBuffers() {
     cbd.MiscFlags = 0;
     cbd.StructureByteStride = 0;
 
-    HRESULT hr = pDevice->CreateBuffer(&cbd, nullptr, &pConstantBuffer);
+    HRESULT hr = m_device->CreateBuffer(&cbd, nullptr, &m_constantBuffer);
     if (FAILED(hr)) throw std::runtime_error("Failed to create constant buffer");
 
     // PS Color buffer (b0)
@@ -419,7 +420,7 @@ void Dx11Renderer::CreateConstantBuffers() {
     pcbd.MiscFlags = 0;
     pcbd.StructureByteStride = 0;
 
-    hr = pDevice->CreateBuffer(&pcbd, nullptr, &pColorBuffer);
+    hr = m_device->CreateBuffer(&pcbd, nullptr, &m_colorBuffer);
     if (FAILED(hr)) throw std::runtime_error("Failed to create pixel constant buffer");
 
     D3D11_BUFFER_DESC lcbd = {};
@@ -430,7 +431,7 @@ void Dx11Renderer::CreateConstantBuffers() {
     lcbd.MiscFlags = 0;
     lcbd.StructureByteStride = 0;
 
-    hr = pDevice->CreateBuffer(&lcbd, nullptr, &pLightingBuffer);
+    hr = m_device->CreateBuffer(&lcbd, nullptr, &m_lightingBuffer);
     if (FAILED(hr)) throw std::runtime_error("Failed to create lighting constant buffer");
 }
 
@@ -468,7 +469,7 @@ void Dx11Renderer::CompileShaders()
     }
     if (FAILED(hr)) throw std::runtime_error("Failed to compile Vertex shader");
 
-    hr = pDevice->CreateVertexShader(vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), nullptr, &pVS);
+    hr = m_device->CreateVertexShader(vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), nullptr, &m_VS);
     if (FAILED(hr)) throw std::runtime_error("Failed to create Vertex shader");
 
     hr = D3DCompileFromFile(
@@ -486,7 +487,7 @@ void Dx11Renderer::CompileShaders()
     bool textureShaderExists = SUCCEEDED(hr);
 
     if (textureShaderExists) {
-        hr = pDevice->CreatePixelShader(psTextureBlob->GetBufferPointer(), psTextureBlob->GetBufferSize(), nullptr, &pPSTexture);
+        hr = m_device->CreatePixelShader(psTextureBlob->GetBufferPointer(), psTextureBlob->GetBufferSize(), nullptr, &m_PSTexture);
         if (FAILED(hr)) textureShaderExists = false;
     }
 
@@ -518,17 +519,17 @@ void Dx11Renderer::CompileShaders()
 
     if (FAILED(hr)) throw std::runtime_error("Failed to compile pixel shader");
 
-    hr = pDevice->CreatePixelShader(psBlob->GetBufferPointer(), psBlob->GetBufferSize(), nullptr, &pPSNoTexture);
+    hr = m_device->CreatePixelShader(psBlob->GetBufferPointer(), psBlob->GetBufferSize(), nullptr, &m_PSNoTexture);
     if (FAILED(hr)) throw std::runtime_error("Failed to create pixel shader");
 
-    pPS = pPSNoTexture;
+    m_PS = m_PSNoTexture;
 
     if (textureShaderExists) {
-        hr = pDevice->CreatePixelShader(
+        hr = m_device->CreatePixelShader(
             psTextureBlob->GetBufferPointer(),
             psTextureBlob->GetBufferSize(),
             nullptr,
-            &pPSTexture
+            &m_PSTexture
         );
         if (FAILED(hr)) {
             textureShaderExists = false;
@@ -543,21 +544,21 @@ void Dx11Renderer::CompileShaders()
         { "BRIGHTNESS", 0, DXGI_FORMAT_R32_FLOAT,       0, 44, D3D11_INPUT_PER_VERTEX_DATA, 0 },
     };
 
-    BGE_ASSERT_HRESULT(pDevice->CreateInputLayout(ied, ARRAYSIZE(ied), vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), &pLayout), "Failed to create input layout");
+    BGE_ASSERT_HRESULT(m_device->CreateInputLayout(ied, ARRAYSIZE(ied), vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), &m_layout), "Failed to create input layout");
 }
 
 void Dx11Renderer::ReSizeWindow(int p_width, int p_height, HWND p_hWnd) {
-    if (!pSwap) {
+    if (!m_swap) {
         CreateError("Swap is nullptr");
         return;
     }
 
-    pTarget.Reset();
-    pDepthStencilView.Reset();
-    pContext->ClearState();
-    pContext->Flush();
+    m_target.Reset();
+    m_depthStencilView.Reset();
+    m_context->ClearState();
+    m_context->Flush();
 
-    HRESULT hr = pSwap->ResizeBuffers(0, p_width, p_height, DXGI_FORMAT_UNKNOWN, 0);
+    HRESULT hr = m_swap->ResizeBuffers(0, p_width, p_height, DXGI_FORMAT_UNKNOWN, 0);
     if (FAILED(hr)) {
         CreateDeviceAndSwapChain(p_width, p_height, p_hWnd);
         CreateRenderTarget();
@@ -568,17 +569,17 @@ void Dx11Renderer::ReSizeWindow(int p_width, int p_height, HWND p_hWnd) {
 
     CreateViewport(p_width, p_height);
     CreateDepthStencil(p_width, p_height);
-    pContext->OMSetRenderTargets(1, pTarget.GetAddressOf(), pDepthStencilView.Get());
+    m_context->OMSetRenderTargets(1, m_target.GetAddressOf(), m_depthStencilView.Get());
 
     float aspect = static_cast<float>(p_width) / static_cast<float>(p_height);
 
     CreateSceneResources(p_width, p_height);
-    camera.SetProjectionValues(g_FOV, aspect, ZNEAR, ZFAR);
+    m_camera.SetProjectionValues(g_FOV, aspect, ZNEAR, ZFAR);
 }
 
 void Dx11Renderer::CreateSceneDepthStencil(int p_width, int p_height) {
-    pSceneDepthStencil.Reset();
-    pSceneDepthStencilView.Reset();
+    m_sceneDepthStencil.Reset();
+    m_sceneDepthStencilView.Reset();
 
     D3D11_TEXTURE2D_DESC desc = {};
     desc.Width = static_cast<UINT>(p_width);
@@ -591,31 +592,31 @@ void Dx11Renderer::CreateSceneDepthStencil(int p_width, int p_height) {
     desc.Usage = D3D11_USAGE_DEFAULT;
     desc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
 
-    BGE_ASSERT_HRESULT(pDevice->CreateTexture2D(&desc, nullptr, &pSceneDepthStencil), "Failed to create scene depth stencil");
+    BGE_ASSERT_HRESULT(m_device->CreateTexture2D(&desc, nullptr, &m_sceneDepthStencil), "Failed to create scene depth stencil");
 
-    BGE_ASSERT_HRESULT(pDevice->CreateDepthStencilView(pSceneDepthStencil.Get(), nullptr, &pSceneDepthStencilView), "Failed to create scene depthStencilView");
+    BGE_ASSERT_HRESULT(m_device->CreateDepthStencilView(m_sceneDepthStencil.Get(), nullptr, &m_sceneDepthStencilView), "Failed to create scene depthStencilView");
 }
 
 void Dx11Renderer::ReSizeViewport(int p_width, int p_height) {
-    if (!pContext || !pDevice || p_width <= 0 || p_height <= 0) {
+    if (!m_context || !m_device || p_width <= 0 || p_height <= 0) {
         CreateError("!context or !device or width = 0 or height = 0");
         return;
     }
 
-    pSceneRTV.Reset();
-    pSceneSRV.Reset();
-    pSceneTexture.Reset();
-    pSceneDepthStencil.Reset();
-    pSceneDepthStencilView.Reset();
+    m_sceneRTV.Reset();
+    m_sceneSRV.Reset();
+    m_sceneTexture.Reset();
+    m_sceneDepthStencil.Reset();
+    m_sceneDepthStencilView.Reset();
 
     CreateSceneResources(p_width, p_height);
     CreateSceneDepthStencil(p_width, p_height);
 
-    if (!viewportTexture) {
-        viewportTexture = std::make_unique<Texture>();
+    if (!m_viewportTexture) {
+        m_viewportTexture = std::make_unique<Texture>();
     }
 
-    viewportTexture->SetSRV(pSceneSRV.Get());
+    m_viewportTexture->SetSRV(m_sceneSRV.Get());
 
     D3D11_VIEWPORT vp = {};
     vp.TopLeftX = 0.0f;
@@ -625,26 +626,16 @@ void Dx11Renderer::ReSizeViewport(int p_width, int p_height) {
     vp.MinDepth = 0.0f;
     vp.MaxDepth = 1.0f;
 
-    pContext->RSSetViewports(1, &vp);
-
-    std::cout << "Active viewport: "
-        << vp.Width << "x" << vp.Height << '\n';
+    m_context->RSSetViewports(1, &vp);
 
     float aspect = static_cast<float>(p_width) / static_cast<float>(p_height);
     
-    camera.SetProjectionValues(g_FOV, aspect, ZNEAR, ZFAR);
-
-    D3D11_TEXTURE2D_DESC desc{};
-    pSceneTexture->GetDesc(&desc);
-
-    std::cout << "Scene texture size: "
-        << desc.Width << "x"
-        << desc.Height << '\n';
+    m_camera.SetProjectionValues(g_FOV, aspect, ZNEAR, ZFAR);
 }
 
 void Dx11Renderer::CreateSceneResources(int p_width, int p_height) {
     D3D11_TEXTURE2D_DESC td = {};
-    std::cout << "DDD " << p_width << "  " << p_height << std::endl;
+
     td.Width = p_width;
     td.Height = p_height;
     td.MipLevels = 1;
@@ -654,21 +645,21 @@ void Dx11Renderer::CreateSceneResources(int p_width, int p_height) {
     td.Usage = D3D11_USAGE_DEFAULT;
     td.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
 
-    pDevice->CreateTexture2D(&td, nullptr, &pSceneTexture);
-    pDevice->CreateRenderTargetView(pSceneTexture.Get(), nullptr, &pSceneRTV);
-    pDevice->CreateShaderResourceView(pSceneTexture.Get(), nullptr, &pSceneSRV);
+    m_device->CreateTexture2D(&td, nullptr, &m_sceneTexture);
+    m_device->CreateRenderTargetView(m_sceneTexture.Get(), nullptr, &m_sceneRTV);
+    m_device->CreateShaderResourceView(m_sceneTexture.Get(), nullptr, &m_sceneSRV);
 }
 
-ID3D11ShaderResourceView* Dx11Renderer::GetSceneSRV() {
-    return pSceneSRV.Get();
+ID3D11ShaderResourceView* Dx11Renderer::getSceneSRV() {
+    return m_sceneSRV.Get();
 }
 
-ID3D11RenderTargetView* Dx11Renderer::GetBackBufferRTV() {
-    return pTarget.Get();
+ID3D11RenderTargetView* Dx11Renderer::getBackBufferRTV() {
+    return m_target.Get();
 }
 
 IDXGISwapChain* Dx11Renderer::getSwapchain() {
-    return pSwap.Get();
+    return m_swap.Get();
 }
 
 Dx11Renderer::Dx11Renderer() {
@@ -677,28 +668,28 @@ Dx11Renderer::Dx11Renderer() {
 Dx11Renderer::~Dx11Renderer() {
 }
 
-Camera& Dx11Renderer::GetCamera() {
-    return camera;
+Camera& Dx11Renderer::getCamera() {
+    return m_camera;
 }
 
-ID3D11Device* Dx11Renderer::GetDevice() noexcept {
-    return pDevice.Get();
+ID3D11Device* Dx11Renderer::getDevice() noexcept {
+    return m_device.Get();
 }
 
-ID3D11DeviceContext* Dx11Renderer::GetpContext() noexcept {
-    return pContext.Get();
+ID3D11DeviceContext* Dx11Renderer::getContext() noexcept {
+    return m_context.Get();
 }
 
 void Dx11Renderer::EndFrame() {
-    if (!pSwap) {
+    if (!m_swap) {
         return;
     }
 
-    BGE_ASSERT_HRESULT(pSwap->Present(g_vSync, 0), "DirectX device lost");
+    BGE_ASSERT_HRESULT(m_swap->Present(g_vSync, 0), "DirectX device lost");
 }
 
 void Dx11Renderer::DrawAFrame(float p_deltaTime, ECS& p_ecs) {
-    pContext->OMSetDepthStencilState(pDepthStencilState.Get(), 0);
+    m_context->OMSetDepthStencilState(pDepthStencilState.Get(), 0);
 
     static int counter = 0;
     counter++;
@@ -719,26 +710,29 @@ void Dx11Renderer::DrawAFrame(float p_deltaTime, ECS& p_ecs) {
     vp.MinDepth = 0.0f;
     vp.MaxDepth = 1.0f;
 
-    pContext->RSSetViewports(1, &vp);
+    m_context->RSSetViewports(1, &vp);
 #endif
 
     const float lightSpeed = 0.1f;
-    lightAngle += lightSpeed * p_deltaTime;
-    if (lightAngle >= DOUBLE_PI) lightAngle -= DOUBLE_PI;
+    m_lightAngle += lightSpeed * p_deltaTime;
+
+    if (m_lightAngle >= DOUBLE_PI) {
+        m_lightAngle -= DOUBLE_PI;
+    }
 
     LightingCB lcb = {};
-    lcb.lightpos = BML::Vector3(lightpos.x, lightpos.y, lightpos.z);
+    lcb.lightpos = BML::Vector3(m_lightpos.x, m_lightpos.y, m_lightpos.z);
     lcb.lightRange = 20.0f;
 
     // Camera Matrix
-    BML::Matrix4x4 mat = camera.getViewMatrix();
-    BML::Matrix4x4 projMat = camera.getProjectionMatrix();
+    BML::Matrix4x4 mat = m_camera.getViewMatrix();
+    BML::Matrix4x4 projMat = m_camera.getProjectionMatrix();
 
     XMMATRIX proj = XMLoadFloat4x4(reinterpret_cast<const XMFLOAT4X4*>(projMat.data_ptr()));
     XMMATRIX view = XMLoadFloat4x4(reinterpret_cast<const XMFLOAT4X4*>(mat.transposed().data_ptr()));
 
-    pContext->VSSetShader(pVS.Get(), nullptr, 0);
-    pContext->PSSetShader(pPSNoTexture.Get(), nullptr, 0);
+    m_context->VSSetShader(m_VS.Get(), nullptr, 0);
+    m_context->PSSetShader(m_PSNoTexture.Get(), nullptr, 0);
     
     float aspect{};
 
@@ -750,7 +744,7 @@ void Dx11Renderer::DrawAFrame(float p_deltaTime, ECS& p_ecs) {
         aspect = static_cast<float>(screen_width) / static_cast<float>(screen_height);
     #endif
 
-    FRUSTRUM.createFrustumFromCamera(camera, aspect, FOVY * 1.3f, ZNEAR, ZFAR);
+    FRUSTRUM.createFrustumFromCamera(m_camera, aspect, FOVY * 1.3f, ZNEAR, ZFAR);
 
     p_ecs.Each<TextureComponent, ObjectComponent, TransformComponent, ColorComponent>(
         [&](EntityECS entity, TextureComponent& textureComponent, ObjectComponent& objectComponent, TransformComponent& transformComponent, ColorComponent& colorComponent)
@@ -764,31 +758,25 @@ void Dx11Renderer::DrawAFrame(float p_deltaTime, ECS& p_ecs) {
                 return true;
             }
 
-            ID3D11PixelShader* selectedPS = pPSNoTexture.Get();
+            ID3D11PixelShader* selectedPS = m_PSNoTexture.Get();
 
             Texture* tex = textureComponent.texture;
 
             bool hasTexture = tex->IsLoaded();
-            static bool lastHasTexture = tex->IsLoaded();
 
-            if (lastHasTexture != hasTexture) {
-                if (hasTexture) {
-                    selectedPS = pPSTexture.Get();
-                    ID3D11ShaderResourceView* textureSRV = tex->GetTextureComPtr().Get();
-                    pContext->PSSetShaderResources(0, 1, &textureSRV);
-                }
-                else {
-                    ID3D11ShaderResourceView* nullSRV = nullptr;
-                    pContext->PSSetShaderResources(0, 1, &nullSRV);
-                }
-
-                pContext->PSSetShader(selectedPS, nullptr, 0);
+            if(hasTexture) {
+                m_context->PSSetShader(m_PSTexture.Get(), nullptr, 0);
+                ID3D11ShaderResourceView* srv = tex->GetTextureComPtr().Get();
+                m_context->PSSetShaderResources(0, 1, &srv);
+            }
+            else {
+                m_context->PSSetShader(m_PSNoTexture.Get(), nullptr, 0);
+                ID3D11ShaderResourceView* nullSRV = nullptr;
+                m_context->PSSetShaderResources(0, 1, &nullSRV);
             }
 
-            lastHasTexture = hasTexture;
-
-            ID3D11SamplerState* samplers[] = { pSampler.Get(), pShadowSampler.Get() };
-            pContext->PSSetSamplers(0, 2, samplers);
+            ID3D11SamplerState* samplers[] = { m_sampler.Get(), m_shadowSampler.Get() };
+            m_context->PSSetSamplers(0, 2, samplers);
 
             if (objectComponent.canDraw) {
                 const Mesh* mesh = objectComponent.OBJmesh.get();
@@ -815,52 +803,51 @@ void Dx11Renderer::DrawAFrame(float p_deltaTime, ECS& p_ecs) {
                     color.y() / 255.0f,
                     color.z() / 255.0f
                 );
-                cb.padding = 0.0f;
 
                 D3D11_MAPPED_SUBRESOURCE msrVS;
-                HRESULT hr = pContext->Map(pConstantBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &msrVS);
+                HRESULT hr = m_context->Map(m_constantBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &msrVS);
 
                 if (FAILED(hr)) {
                     CreateError("Failed to map VS constant buffer");
                 }
 
                 memcpy(msrVS.pData, &cb, sizeof(cb));
-                pContext->Unmap(pConstantBuffer.Get(), 0);
+                m_context->Unmap(m_constantBuffer.Get(), 0);
 
                 // PS Color buffer
                 PixelConstantBuffer pcb = {};
                 pcb.color = XMFLOAT4(color.x() / 255.f, color.y() / 255.f, color.z() / 255.f, 1.0f);
 
                 D3D11_MAPPED_SUBRESOURCE msrColor;
-                hr = pContext->Map(pColorBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &msrColor);
+                hr = m_context->Map(m_colorBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &msrColor);
 
                 if (FAILED(hr)) {
                     CreateError("Failed to map color buffer");
                 }
 
                 memcpy(msrColor.pData, &pcb, sizeof(pcb));
-                pContext->Unmap(pColorBuffer.Get(), 0);
+                m_context->Unmap(m_colorBuffer.Get(), 0);
 
                 LightingCB lcbPerMesh = lcb;
                 lcbPerMesh.worldPos = BML::Vector3(pos.x(), pos.y(), pos.z());
                 lcbPerMesh.brightness = Brightness;
 
                 D3D11_MAPPED_SUBRESOURCE msrLighting{};
-                BGE_ASSERT_HRESULT(pContext->Map(pLightingBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &msrLighting),"Failed to map lighting buffer");
+                BGE_ASSERT_HRESULT(m_context->Map(m_lightingBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &msrLighting),"Failed to map lighting buffer");
 
                 memcpy(msrLighting.pData, &lcbPerMesh, sizeof(lcbPerMesh));
 
-                pContext->Unmap(pLightingBuffer.Get(), 0);
+                m_context->Unmap(m_lightingBuffer.Get(), 0);
 
-                pContext->VSSetConstantBuffers(0, 1, pConstantBuffer.GetAddressOf());
-                pContext->VSSetConstantBuffers(1, 1, pShadowCB.GetAddressOf());
-                pContext->PSSetConstantBuffers(0, 1, pColorBuffer.GetAddressOf());
-                pContext->PSSetConstantBuffers(1, 1, pLightingBuffer.GetAddressOf());
+                m_context->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
+                m_context->VSSetConstantBuffers(1, 1, m_shadowCB.GetAddressOf());
+                m_context->PSSetConstantBuffers(0, 1, m_colorBuffer.GetAddressOf());
+                m_context->PSSetConstantBuffers(1, 1, m_lightingBuffer.GetAddressOf());
 
-                pContext->IASetInputLayout(pLayout.Get());
-                pContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+                m_context->IASetInputLayout(m_layout.Get());
+                m_context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-                MeshDrawStruct meshDrawStruct(pContext.Get());
+                MeshDrawStruct meshDrawStruct(m_context.Get());
                 mesh->Draw(meshDrawStruct);
             }
         }
@@ -871,26 +858,26 @@ void Dx11Renderer::DrawAFrame(float p_deltaTime, ECS& p_ecs) {
 }
 
 void Dx11Renderer::ClearSceneBuffer(float r, float g, float b) {
-    if (!pContext || !pSceneRTV || !pSceneDepthStencilView) {
+    if (!m_context || !m_sceneRTV || !m_sceneDepthStencilView) {
         return;
     }
     
     const float color[] = { r, g, b, 1.0f };
 
-    pContext->ClearRenderTargetView(pSceneRTV.Get(), color);
+    m_context->ClearRenderTargetView(m_sceneRTV.Get(), color);
 
-    pContext->ClearDepthStencilView(pSceneDepthStencilView.Get(), D3D11_CLEAR_DEPTH, 1.0f, 0);
+    m_context->ClearDepthStencilView(m_sceneDepthStencilView.Get(), D3D11_CLEAR_DEPTH, 1.0f, 0);
 }
 
 void Dx11Renderer::ClearBuffer(float r, float g, float b) {
-    if (!pContext || !pTarget || !pDepthStencilView) {
+    if (!m_context || !m_target || !m_depthStencilView) {
         CreateError("context or target or depthStencilView is nullptr");
         return;
     }
 
     const float color[] = { r, g, b, 1.0f };
 
-    pContext->ClearRenderTargetView(pTarget.Get(), color);
-    pContext->ClearDepthStencilView(pDepthStencilView.Get(), D3D11_CLEAR_DEPTH, 1.0f, 0);
+    m_context->ClearRenderTargetView(m_target.Get(), color);
+    m_context->ClearDepthStencilView(m_depthStencilView.Get(), D3D11_CLEAR_DEPTH, 1.0f, 0);
 }
 #endif

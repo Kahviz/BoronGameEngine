@@ -463,7 +463,7 @@ ID3D11ShaderResourceView* Texture::Load(fs::path path, IRenderer& renderer) {
         return nullptr;
     }
 
-    if (!dx11Renderer->GetDevice()) {
+    if (!dx11Renderer->getDevice()) {
         CreateError("Device is null!");
         return nullptr;
     }
@@ -506,7 +506,7 @@ ID3D11ShaderResourceView* Texture::Load(fs::path path, IRenderer& renderer) {
 
     ID3D11Texture2D* texture = nullptr;
 
-    HRESULT hr = dx11Renderer->GetDevice()->CreateTexture2D(
+    HRESULT hr = dx11Renderer->getDevice()->CreateTexture2D(
         &desc,
         &initData,
         &texture
@@ -520,7 +520,7 @@ ID3D11ShaderResourceView* Texture::Load(fs::path path, IRenderer& renderer) {
 
     ID3D11ShaderResourceView* srv = nullptr;
 
-    hr = dx11Renderer->GetDevice()->CreateShaderResourceView(texture, nullptr, &srv);
+    hr = dx11Renderer->getDevice()->CreateShaderResourceView(texture, nullptr, &srv);
 
     texture->Release();
     stbi_image_free(data);
