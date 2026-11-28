@@ -31,7 +31,7 @@ struct PixelConstantBuffer {
 class Dx11Renderer
 {
 public:
-    void InitDx11Renderer(HWND m_hWnd);
+    void Init(HWND p_hWnd);
     void SetRenderTargetToScene();
     void SetRenderTargetToBackBuffer();
 
@@ -54,15 +54,17 @@ public:
     void CreateSceneDepthStencil(int p_width, int p_height);
     void ReSizeViewport(int p_width, int p_height);
     void CreateSceneResources(int p_width, int p_height);
+
     ID3D11ShaderResourceView* getSceneSRV();
     ID3D11RenderTargetView* getBackBufferRTV();
-    ID3D11RenderTargetView* getMainTarget() { return m_target.Get(); }
+    ID3D11RenderTargetView* getMainTarget();
     IDXGISwapChain* getSwapchain();
-    ID3D11DepthStencilView* GetDepthStencil() { return m_depthStencilView.Get(); }
-    Texture* GetViewport() { return m_viewportTexture.get(); }
+    ID3D11DepthStencilView* getDepthStencil();
+    Texture* getViewport();
+
     //Shadows
     void CreateShadowResources();
-    void SetShadowMapToShader();
+    void setShadowMapToShader();
     void RenderShadowMap(ECS& p_ecs);
 private:
     ComPtr<ID3D11DepthStencilState> pDepthStencilState;
@@ -75,27 +77,27 @@ private:
 
     Camera m_camera;
 
-    ComPtr<ID3D11Device> m_device;
-    ComPtr<ID3D11DeviceContext> m_context;
-    ComPtr<IDXGISwapChain> m_swap;
-    ComPtr<ID3D11RenderTargetView> m_target;
-    ComPtr<ID3D11DepthStencilView> m_depthStencilView;
+    ComPtr<ID3D11Device> m_device{};
+    ComPtr<ID3D11DeviceContext> m_context{};
+    ComPtr<IDXGISwapChain> m_swap{};
+    ComPtr<ID3D11RenderTargetView> m_target{};
+    ComPtr<ID3D11DepthStencilView> m_depthStencilView{};
 
-    ComPtr<ID3D11Buffer> m_constantBuffer;
-    ComPtr<ID3D11Buffer> m_colorBuffer;
-    ComPtr<ID3D11Buffer> m_lightingBuffer;
-    ComPtr<ID3D11SamplerState> m_sampler;
+    ComPtr<ID3D11Buffer> m_constantBuffer{};
+    ComPtr<ID3D11Buffer> m_colorBuffer{};
+    ComPtr<ID3D11Buffer> m_lightingBuffer{};
+    ComPtr<ID3D11SamplerState> m_sampler{};
 
-    ComPtr<ID3D11VertexShader> m_VS;
-    ComPtr<ID3D11PixelShader> m_PS;
-    ComPtr<ID3D11InputLayout> m_layout;
+    ComPtr<ID3D11VertexShader> m_VS{};
+    ComPtr<ID3D11PixelShader> m_PS{};
+    ComPtr<ID3D11InputLayout> m_layout{};
 
     ID3D11Buffer* m_vertexBuffer = nullptr;
     ID3D11Buffer* m_indexBuffer = nullptr;
     ID3D11PixelShader* m_guiPS = nullptr;
     ID3D11Buffer* m_meshVertexBuffer = nullptr;
     ID3D11Buffer* m_meshIndexBuffer = nullptr;
-    UINT m_meshIndexCount = 0;
+    UINT m_meshIndexCount{};
 
     //Viewport
     ComPtr<ID3D11Texture2D> m_sceneTexture;
@@ -128,6 +130,6 @@ private:
 
     XMFLOAT3 m_lightpos = { 5,5,10 };
 
-    std::unique_ptr<Texture> m_viewportTexture;
+    std::unique_ptr<Texture> m_viewportTexture{};
 };
 #endif

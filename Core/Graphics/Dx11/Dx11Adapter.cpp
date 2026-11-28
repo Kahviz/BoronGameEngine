@@ -9,19 +9,18 @@
 
 #include <GLFW/glfw3native.h>
 
-bool Dx11Adapter::Init(GLFWwindow* window)
-{
+bool Dx11Adapter::Init(GLFWwindow* window) {
     CreateSuccess("Inited DX11 Graphics!");
 
     HWND hwnd = glfwGetWin32Window(window);
 
     renderer = std::make_unique<Dx11Renderer>();
-    renderer.get()->InitDx11Renderer(hwnd);
+    renderer.get()->Init(hwnd);
 
     return true;
 }
-void Dx11Adapter::DrawFrame(float dt, ECS& ecs)
-{
+
+void Dx11Adapter::DrawFrame(float dt, ECS& ecs) {
     renderer->DrawAFrame(dt, ecs);
 }
 
@@ -87,17 +86,16 @@ ID3D11RenderTargetView* Dx11Adapter::GetBackBufferRTV() noexcept
     return renderer->getBackBufferRTV();
 }
 
-ID3D11RenderTargetView* Dx11Adapter::GetMainTarget() noexcept
-{
+ID3D11RenderTargetView* Dx11Adapter::GetMainTarget() noexcept {
     return renderer->getMainTarget();
 }
 
-ID3D11DepthStencilView* Dx11Adapter::GetDepthStencil() noexcept
-{
-    return renderer->GetDepthStencil();
+ID3D11DepthStencilView* Dx11Adapter::GetDepthStencil() noexcept {
+    return renderer->getDepthStencil();
 }
+
 Texture* Dx11Adapter::GetViewport(){
-    return renderer->GetViewport();
+    return renderer->getViewport();
 }
 
 void Dx11Adapter::CleanUp() {

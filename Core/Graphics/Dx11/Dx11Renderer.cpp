@@ -26,7 +26,7 @@ struct LightingCB {
     float lightRange{};
 };
 
-void Dx11Renderer::InitDx11Renderer(HWND m_hWnd) {
+void Dx11Renderer::Init(HWND p_hWnd) {
     float aspectX = screen_width;
     float aspectY = screen_height;
 
@@ -34,7 +34,7 @@ void Dx11Renderer::InitDx11Renderer(HWND m_hWnd) {
 
     m_camera.SetProjectionValues(g_FOV, aspect, ZNEAR, ZFAR);
 
-    CreateDeviceAndSwapChain(aspectX, aspectY, m_hWnd);
+    CreateDeviceAndSwapChain(aspectX, aspectY, p_hWnd);
     CreateViewport(aspectX, aspectY);
     CreateDepthStencil(aspectX, aspectY);
     CreateRenderTarget();
@@ -120,7 +120,7 @@ void Dx11Renderer::CreateShadowResources() {
     BGE_ASSERT_HRESULT(m_device->CreateBuffer(&cbd, nullptr, &m_shadowCB), "Failed to create shadow constant buffer");
 }
 
-void Dx11Renderer::SetShadowMapToShader() {
+void Dx11Renderer::setShadowMapToShader() {
     ID3D11ShaderResourceView* shadowSRV = m_shadowSRV.Get();
     m_context->PSSetShaderResources(2, 1, &shadowSRV);
 
@@ -332,8 +332,7 @@ void Dx11Renderer::CreateDeviceAndSwapChain(int width, int height, HWND hWnd) {
             &m_context
         );
 
-        if (FAILED(hr))
-            CreateError("Failed to create D3D11 device and context");
+        BGE_ASSERT_HRESULT(hr,"Failed to create D3D11 device and context");
     }
 }
 
@@ -364,27 +363,23 @@ void Dx11Renderer::CreateDepthStencil(int width, int height) {
     depthDesc.Usage = D3D11_USAGE_DEFAULT;
     depthDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
 
-    ComPtr<ID3D11Texture2D> pDepthStencil;
-    HRESULT hr = m_device->CreateTexture2D(&depthDesc, nullptr, &pDepthStencil);
-    if (FAILED(hr)) throw std::runtime_error("Failed to create depth stencil texture");
+    ComPtr<ID3D11Texture2D> depthStencil;
+
+    BGE_ASSERT_HRESULT(m_device->CreateTexture2D(&depthDesc, nullptr, &depthStencil), "Failed to create depth stencil texture");
 
     D3D11_DEPTH_STENCIL_VIEW_DESC dsvDesc = {};
     dsvDesc.Format = depthDesc.Format;
     dsvDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
     dsvDesc.Texture2D.MipSlice = 0;
 
-    hr = m_device->CreateDepthStencilView(pDepthStencil.Get(), &dsvDesc, &m_depthStencilView);
-    if (FAILED(hr)) throw std::runtime_error("Failed to create depth stencil view");
+    BGE_ASSERT_HRESULT(m_device->CreateDepthStencilView(depthStencil.Get(), &dsvDesc, &m_depthStencilView),"Failed to create depth stencil view");
 
     D3D11_DEPTH_STENCIL_DESC dsDesc = {};
     dsDesc.DepthEnable = TRUE;
     dsDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
     dsDesc.DepthFunc = D3D11_COMPARISON_LESS;
 
-    hr = m_device->CreateDepthStencilState(&dsDesc, &pDepthStencilState);
-    if (FAILED(hr)) {
-        CreateError("Failed to create depth stencil state");
-    }
+    BGE_ASSERT_HRESULT(m_device->CreateDepthStencilState(&dsDesc, &pDepthStencilState), "Failed to create depth stencil state");
 
     m_context->OMSetDepthStencilState(pDepthStencilState.Get(), 1);
 }
@@ -408,8 +403,7 @@ void Dx11Renderer::CreateConstantBuffers() {
     cbd.MiscFlags = 0;
     cbd.StructureByteStride = 0;
 
-    HRESULT hr = m_device->CreateBuffer(&cbd, nullptr, &m_constantBuffer);
-    if (FAILED(hr)) throw std::runtime_error("Failed to create constant buffer");
+    BGE_ASSERT_HRESULT(m_device->CreateBuffer(&cbd, nullptr, &m_constantBuffer), "Failed to create constant buffer");
 
     // PS Color buffer (b0)
     D3D11_BUFFER_DESC pcbd = {};
@@ -420,8 +414,7 @@ void Dx11Renderer::CreateConstantBuffers() {
     pcbd.MiscFlags = 0;
     pcbd.StructureByteStride = 0;
 
-    hr = m_device->CreateBuffer(&pcbd, nullptr, &m_colorBuffer);
-    if (FAILED(hr)) throw std::runtime_error("Failed to create pixel constant buffer");
+    BGE_ASSERT_HRESULT(m_device->CreateBuffer(&pcbd, nullptr, &m_colorBuffer), "Failed to create pixel constant buffer");
 
     D3D11_BUFFER_DESC lcbd = {};
     lcbd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
@@ -431,16 +424,14 @@ void Dx11Renderer::CreateConstantBuffers() {
     lcbd.MiscFlags = 0;
     lcbd.StructureByteStride = 0;
 
-    hr = m_device->CreateBuffer(&lcbd, nullptr, &m_lightingBuffer);
-    if (FAILED(hr)) throw std::runtime_error("Failed to create lighting constant buffer");
+    BGE_ASSERT_HRESULT(m_device->CreateBuffer(&lcbd, nullptr, &m_lightingBuffer), "Failed to create lighting constant buffer");
 }
 
-void Dx11Renderer::CompileShaders()
-{
-    ComPtr<ID3DBlob> vsBlob;
-    ComPtr<ID3DBlob> psBlob;
-    ComPtr<ID3DBlob> psTextureBlob;
-    ComPtr<ID3DBlob> errorBlob;
+void Dx11Renderer::CompileShaders() {
+    ComPtr<ID3DBlob> vsBlob{};
+    ComPtr<ID3DBlob> psBlob{};
+    ComPtr<ID3DBlob> psTextureBlob{};
+    ComPtr<ID3DBlob> errorBlob{};
 
     HRESULT hr = D3DCompileFromFile(
         L"VertexShader.hlsl",
@@ -448,7 +439,7 @@ void Dx11Renderer::CompileShaders()
         nullptr,
         "main",
         "vs_5_0",
-        D3DCOMPILE_DEBUG | D3DCOMPILE_SKIP_OPTIMIZATION,
+        0,
         0,
         &vsBlob,
         nullptr
@@ -467,10 +458,9 @@ void Dx11Renderer::CompileShaders()
             nullptr
         );
     }
-    if (FAILED(hr)) throw std::runtime_error("Failed to compile Vertex shader");
 
-    hr = m_device->CreateVertexShader(vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), nullptr, &m_VS);
-    if (FAILED(hr)) throw std::runtime_error("Failed to create Vertex shader");
+    BGE_ASSERT_HRESULT(hr, "Failed to compile Vertex shader");
+    BGE_ASSERT_HRESULT(m_device->CreateVertexShader(vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), nullptr, &m_VS), "Failed to create Vertex shader");
 
     hr = D3DCompileFromFile(
         L"PixelShaderTexture.hlsl",
@@ -478,7 +468,7 @@ void Dx11Renderer::CompileShaders()
         nullptr,
         "main",
         "ps_5_0",
-        D3DCOMPILE_DEBUG | D3DCOMPILE_SKIP_OPTIMIZATION,
+        0,
         0,
         &psTextureBlob,
         &errorBlob
@@ -516,11 +506,9 @@ void Dx11Renderer::CompileShaders()
             nullptr
         );
     }
+    BGE_ASSERT_HRESULT(hr, "Failed to compile pixel shader");
 
-    if (FAILED(hr)) throw std::runtime_error("Failed to compile pixel shader");
-
-    hr = m_device->CreatePixelShader(psBlob->GetBufferPointer(), psBlob->GetBufferSize(), nullptr, &m_PSNoTexture);
-    if (FAILED(hr)) throw std::runtime_error("Failed to create pixel shader");
+    BGE_ASSERT_HRESULT(m_device->CreatePixelShader(psBlob->GetBufferPointer(), psBlob->GetBufferSize(), nullptr, &m_PSNoTexture), "Failed to create pixel shader");
 
     m_PS = m_PSNoTexture;
 
@@ -658,8 +646,20 @@ ID3D11RenderTargetView* Dx11Renderer::getBackBufferRTV() {
     return m_target.Get();
 }
 
+ID3D11RenderTargetView* Dx11Renderer::getMainTarget() {
+    return m_target.Get();
+}
+
 IDXGISwapChain* Dx11Renderer::getSwapchain() {
     return m_swap.Get();
+}
+
+ID3D11DepthStencilView* Dx11Renderer::getDepthStencil() {
+    return m_depthStencilView.Get();
+}
+
+Texture* Dx11Renderer::getViewport() {
+    return m_viewportTexture.get();
 }
 
 Dx11Renderer::Dx11Renderer() {
@@ -699,7 +699,7 @@ void Dx11Renderer::DrawAFrame(float p_deltaTime, ECS& p_ecs) {
         RenderShadowMap(p_ecs);
     }
 
-    SetShadowMapToShader();
+    setShadowMapToShader();
 
 #if INEDITOR == 1
     D3D11_VIEWPORT vp{};
@@ -805,11 +805,8 @@ void Dx11Renderer::DrawAFrame(float p_deltaTime, ECS& p_ecs) {
                 );
 
                 D3D11_MAPPED_SUBRESOURCE msrVS;
-                HRESULT hr = m_context->Map(m_constantBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &msrVS);
 
-                if (FAILED(hr)) {
-                    CreateError("Failed to map VS constant buffer");
-                }
+                BGE_ASSERT_HRESULT(m_context->Map(m_constantBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &msrVS),"Failed to map VS constant buffer");
 
                 memcpy(msrVS.pData, &cb, sizeof(cb));
                 m_context->Unmap(m_constantBuffer.Get(), 0);
@@ -819,11 +816,7 @@ void Dx11Renderer::DrawAFrame(float p_deltaTime, ECS& p_ecs) {
                 pcb.color = XMFLOAT4(color.x() / 255.f, color.y() / 255.f, color.z() / 255.f, 1.0f);
 
                 D3D11_MAPPED_SUBRESOURCE msrColor;
-                hr = m_context->Map(m_colorBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &msrColor);
-
-                if (FAILED(hr)) {
-                    CreateError("Failed to map color buffer");
-                }
+                BGE_ASSERT_HRESULT(m_context->Map(m_colorBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &msrColor), "Failed to map color buffer");
 
                 memcpy(msrColor.pData, &pcb, sizeof(pcb));
                 m_context->Unmap(m_colorBuffer.Get(), 0);
