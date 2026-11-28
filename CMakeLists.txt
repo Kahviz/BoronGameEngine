@@ -265,13 +265,19 @@ add_executable(BoronEngine
     Core/Graphics/Vulkan/VulkanAdapter.h
     Core/Graphics/Vulkan/VulkanAdapter.cpp
     
+    #Graphics
+    Core/Graphics/RenderFactory.h
+    Core/Graphics/RenderFactory.cpp
+
+    Core/Frustrum/Frustrum.h
+    Core/Frustrum/Frustrum.cpp
+
     #Icon
     BoronEngine.rc
 
     #Unsorted
     Core/Instances/Instances/Mesh/Mesh.cpp
-    Core/Frustrum/Frustrum.h
-    Core/Frustrum/Frustrum.cpp
+
     Core/BoronPhysics/Volume/Volume.h
     Core/BoronPhysics/Volume/SphereVolume.h
     Core/BoronPhysics/Volume/SphereVolume.cpp
