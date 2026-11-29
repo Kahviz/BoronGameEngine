@@ -48,8 +48,8 @@ public:
     void DrawAFrame(float p_deltaTime, ECS& p_ecs);
     void EndFrame();
     
-    void ClearBuffer(float r, float g, float b);
-    void ClearSceneBuffer(float r, float g, float b);
+    void ClearBuffer(const float& p_red, const float& p_green, const float& p_blue);
+    void ClearSceneBuffer(const float& p_red, const float& p_green, const float& p_blue);
     void ReSizeWindow(int p_width, int p_height, HWND p_hWnd);
     void CreateSceneDepthStencil(int p_width, int p_height);
     void ReSizeViewport(int p_width, int p_height);

@@ -850,25 +850,26 @@ void Dx11Renderer::DrawAFrame(float p_deltaTime, ECS& p_ecs) {
     BoronGui::DrawWidgets();
 }
 
-void Dx11Renderer::ClearSceneBuffer(float r, float g, float b) {
+void Dx11Renderer::ClearSceneBuffer(const float& p_red, const float& p_green, const float& p_blue) {
     if (!m_context || !m_sceneRTV || !m_sceneDepthStencilView) {
+        CreateError("context or target or sceneDepthStencilView is nullptr");
         return;
     }
     
-    const float color[] = { r, g, b, 1.0f };
+    const float color[] = { p_red, p_green, p_blue, 1.0f };
 
     m_context->ClearRenderTargetView(m_sceneRTV.Get(), color);
 
     m_context->ClearDepthStencilView(m_sceneDepthStencilView.Get(), D3D11_CLEAR_DEPTH, 1.0f, 0);
 }
 
-void Dx11Renderer::ClearBuffer(float r, float g, float b) {
+void Dx11Renderer::ClearBuffer(const float& p_red, const float& p_green, const float& p_blue) {
     if (!m_context || !m_target || !m_depthStencilView) {
         CreateError("context or target or depthStencilView is nullptr");
         return;
     }
 
-    const float color[] = { r, g, b, 1.0f };
+    const float color[] = { p_red, p_green, p_blue, 1.0f };
 
     m_context->ClearRenderTargetView(m_target.Get(), color);
     m_context->ClearDepthStencilView(m_depthStencilView.Get(), D3D11_CLEAR_DEPTH, 1.0f, 0);
