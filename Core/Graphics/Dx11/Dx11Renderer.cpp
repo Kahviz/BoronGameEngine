@@ -272,17 +272,18 @@ void Dx11Renderer::SetRenderTargetToBackBuffer() {
     m_context->OMSetRenderTargets(1, m_target.GetAddressOf(), m_depthStencilView.Get());
 }
 
-void Dx11Renderer::CreateDeviceAndSwapChain(int width, int height, HWND hWnd) {
+void Dx11Renderer::CreateDeviceAndSwapChain(const int p_width, int p_height, HWND p_hWnd) {
     DXGI_SWAP_CHAIN_DESC scd = {};
-    scd.BufferDesc.Width = width;
-    scd.BufferDesc.Height = height;
+
+    scd.BufferDesc.Width = p_width;
+    scd.BufferDesc.Height = p_height;
     scd.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
     scd.BufferDesc.RefreshRate.Numerator = 60;
     scd.BufferDesc.RefreshRate.Denominator = 1;
     scd.SampleDesc.Count = 1;
     scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
     scd.BufferCount = 1;
-    scd.OutputWindow = hWnd;
+    scd.OutputWindow = p_hWnd;
     scd.Windowed = TRUE;
     scd.SwapEffect = DXGI_SWAP_EFFECT_DISCARD;
     scd.Flags = 0;
@@ -336,14 +337,14 @@ void Dx11Renderer::CreateDeviceAndSwapChain(int width, int height, HWND hWnd) {
     }
 }
 
-void Dx11Renderer::CreateViewport(int width, int height) {
+void Dx11Renderer::CreateViewport(const int& p_width, int p_height) {
     D3D11_VIEWPORT vp = {};
 
-    vp.Width = static_cast<float>(width);
-    vp.Height = static_cast<float>(height);
+    vp.Width = static_cast<float>(p_width);
+    vp.Height = static_cast<float>(p_height);
 
-    vp.TopLeftX = (static_cast<float>(width) - vp.Width) / 2.0f;
-    vp.TopLeftY = (static_cast<float>(height) - vp.Height) / 2.0f;
+    vp.TopLeftX = (static_cast<float>(p_width) - vp.Width) / 2.0f;
+    vp.TopLeftY = (static_cast<float>(p_height) - vp.Height) / 2.0f;
 
     vp.MinDepth = 0.0f;
     vp.MaxDepth = 1.0f;
@@ -351,10 +352,11 @@ void Dx11Renderer::CreateViewport(int width, int height) {
     m_context->RSSetViewports(1, &vp);
 }
 
-void Dx11Renderer::CreateDepthStencil(int width, int height) {
+void Dx11Renderer::CreateDepthStencil(const int& p_width, int p_height) {
     D3D11_TEXTURE2D_DESC depthDesc = {};
-    depthDesc.Width = width;
-    depthDesc.Height = height;
+
+    depthDesc.Width = p_width;
+    depthDesc.Height = p_height;
     depthDesc.MipLevels = 1;
     depthDesc.ArraySize = 1;
     depthDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
@@ -379,23 +381,22 @@ void Dx11Renderer::CreateDepthStencil(int width, int height) {
     dsDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
     dsDesc.DepthFunc = D3D11_COMPARISON_LESS;
 
-    BGE_ASSERT_HRESULT(m_device->CreateDepthStencilState(&dsDesc, &pDepthStencilState), "Failed to create depth stencil state");
+    BGE_ASSERT_HRESULT(m_device->CreateDepthStencilState(&dsDesc, &m_depthStencilState), "Failed to create depth stencil state");
 
-    m_context->OMSetDepthStencilState(pDepthStencilState.Get(), 1);
+    m_context->OMSetDepthStencilState(m_depthStencilState.Get(), 1);
 }
 
 void Dx11Renderer::CreateRenderTarget() {
-    ComPtr<ID3D11Texture2D> pBackBuffer;
-    HRESULT hr = m_swap->GetBuffer(0, __uuidof(ID3D11Texture2D), &pBackBuffer);
-    if (FAILED(hr)) throw std::runtime_error("Failed to get back buffer");
+    ComPtr<ID3D11Texture2D> backBuffer{};
 
-    hr = m_device->CreateRenderTargetView(pBackBuffer.Get(), nullptr, &m_target);
-    if (FAILED(hr)) throw std::runtime_error("Failed to create render target view");
+    BGE_ASSERT_HRESULT(m_swap->GetBuffer(0, __uuidof(ID3D11Texture2D), &backBuffer), "Failed to get back buffer");
+
+    BGE_ASSERT_HRESULT(m_device->CreateRenderTargetView(backBuffer.Get(), nullptr, &m_target), "Failed to create render target view");
 }
 
 void Dx11Renderer::CreateConstantBuffers() {
-    // VS constant buffer
     D3D11_BUFFER_DESC cbd = {};
+
     cbd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
     cbd.ByteWidth = sizeof(ConstantBuffer);
     cbd.Usage = D3D11_USAGE_DYNAMIC;
@@ -407,6 +408,7 @@ void Dx11Renderer::CreateConstantBuffers() {
 
     // PS Color buffer (b0)
     D3D11_BUFFER_DESC pcbd = {};
+
     pcbd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
     pcbd.ByteWidth = sizeof(PixelConstantBuffer);
     pcbd.Usage = D3D11_USAGE_DYNAMIC;
@@ -417,6 +419,7 @@ void Dx11Renderer::CreateConstantBuffers() {
     BGE_ASSERT_HRESULT(m_device->CreateBuffer(&pcbd, nullptr, &m_colorBuffer), "Failed to create pixel constant buffer");
 
     D3D11_BUFFER_DESC lcbd = {};
+
     lcbd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
     lcbd.ByteWidth = sizeof(LightingCB);
     lcbd.Usage = D3D11_USAGE_DYNAMIC;
@@ -689,7 +692,7 @@ void Dx11Renderer::EndFrame() {
 }
 
 void Dx11Renderer::DrawAFrame(float p_deltaTime, ECS& p_ecs) {
-    m_context->OMSetDepthStencilState(pDepthStencilState.Get(), 0);
+    m_context->OMSetDepthStencilState(m_depthStencilState.Get(), 0);
 
     static int counter = 0;
     counter++;
@@ -701,17 +704,17 @@ void Dx11Renderer::DrawAFrame(float p_deltaTime, ECS& p_ecs) {
 
     setShadowMapToShader();
 
-#if INEDITOR == 1
-    D3D11_VIEWPORT vp{};
-    vp.TopLeftX = 0.0f;
-    vp.TopLeftY = 0.0f;
-    vp.Width = static_cast<float>(viewport_width);
-    vp.Height = static_cast<float>(viewport_height);
-    vp.MinDepth = 0.0f;
-    vp.MaxDepth = 1.0f;
+    #if INEDITOR == 1
+        D3D11_VIEWPORT vp{};
+        vp.TopLeftX = 0.0f;
+        vp.TopLeftY = 0.0f;
+        vp.Width = static_cast<float>(viewport_width);
+        vp.Height = static_cast<float>(viewport_height);
+        vp.MinDepth = 0.0f;
+        vp.MaxDepth = 1.0f;
 
-    m_context->RSSetViewports(1, &vp);
-#endif
+        m_context->RSSetViewports(1, &vp);
+    #endif
 
     const float lightSpeed = 0.1f;
     m_lightAngle += lightSpeed * p_deltaTime;

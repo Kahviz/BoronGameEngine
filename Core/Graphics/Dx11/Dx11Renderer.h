@@ -67,15 +67,16 @@ public:
     void setShadowMapToShader();
     void RenderShadowMap(ECS& p_ecs);
 private:
-    ComPtr<ID3D11DepthStencilState> pDepthStencilState;
-    void CreateDeviceAndSwapChain(int width, int height, HWND hWnd);
-    void CreateViewport(int width, int height);
-    void CreateDepthStencil(int width, int height);
+    void CreateDeviceAndSwapChain(const int p_width, int p_height, HWND p_hWnd);
+    void CreateViewport(const int& p_width, int p_height);
+    void CreateDepthStencil(const int& p_width, int p_height);
     void CreateRenderTarget();
     void CreateConstantBuffers();
     void CompileShaders();
 
     Camera m_camera;
+
+    ComPtr<ID3D11DepthStencilState> m_depthStencilState{};
 
     ComPtr<ID3D11Device> m_device{};
     ComPtr<ID3D11DeviceContext> m_context{};
@@ -100,12 +101,12 @@ private:
     UINT m_meshIndexCount{};
 
     //Viewport
-    ComPtr<ID3D11Texture2D> m_sceneTexture;
-    ComPtr<ID3D11ShaderResourceView> m_sceneSRV;
-    ComPtr<ID3D11RenderTargetView> m_sceneRTV;
+    ComPtr<ID3D11Texture2D> m_sceneTexture{};
+    ComPtr<ID3D11ShaderResourceView> m_sceneSRV{};
+    ComPtr<ID3D11RenderTargetView> m_sceneRTV{};
 
-    ComPtr<ID3D11PixelShader> m_PSTexture;
-    ComPtr<ID3D11PixelShader> m_PSNoTexture;
+    ComPtr<ID3D11PixelShader> m_PSTexture{};
+    ComPtr<ID3D11PixelShader> m_PSNoTexture{};
 
     //Shadows
     ComPtr<ID3D11Texture2D> m_shadowMap{};
