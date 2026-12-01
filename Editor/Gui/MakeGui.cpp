@@ -578,7 +578,7 @@ void MakeGui::MakeIMViewPort(Window& wnd) {
             viewport_width = width;
             viewport_height = height;
 
-            wnd.GetGraphics().GetRenderer().ReSizeViewport(
+            wnd.getGraphics().GetRenderer().ReSizeViewport(
                 width,
                 height
             );
@@ -586,11 +586,11 @@ void MakeGui::MakeIMViewPort(Window& wnd) {
     }
 
     #if DIRECTX11 == 1
-        ImGui::Image((ImTextureID)wnd.GetGraphics().GetRenderer().GetViewport()->GetTextureComPtr().Get(), size);
+        ImGui::Image((ImTextureID)wnd.getGraphics().GetRenderer().GetViewport()->GetTextureComPtr().Get(), size);
     #endif
 
     #if VULKAN == 1
-        ImGui::Image(wnd.GetGraphics().GetRenderer().GetViewport()->getImGuiTexture(), size);
+        ImGui::Image(wnd.getGraphics().GetRenderer().GetViewport()->getImGuiTexture(), size);
     #endif
 
     ImGui::End();

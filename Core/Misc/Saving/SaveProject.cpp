@@ -137,11 +137,11 @@ EntityECS AddAMesh(
     MeshStruct meshStruct{};
 
     #if DIRECTX11 == 1
-        meshStruct = { window.GetGraphics().GetDevice() };
+        meshStruct = { window.getGraphics().GetDevice() };
     #endif
     
     #if VULKAN == 1
-        auto& vk = static_cast<VulkanAdapter&>(window.GetGraphics().GetRenderer());
+        auto& vk = static_cast<VulkanAdapter&>(window.getGraphics().GetRenderer());
             
         meshStruct = {
             vk.GetDevice(),
@@ -152,21 +152,14 @@ EntityECS AddAMesh(
     #endif
 
     if (!LiteralPath) {
-        objectComp.OBJmesh = Mesh::Load(
-            assets / Path,
-            meshStruct
-        );
+        objectComp.OBJmesh = Mesh::Load(assets / Path, meshStruct);
     }
     else {
-        objectComp.OBJmesh = Mesh::Load(
-            Path,
-            meshStruct
-        );
+        objectComp.OBJmesh = Mesh::Load(Path, meshStruct);
     }
 
     #if VULKAN == 1
-        if (UsesTexture)
-        {
+        if (UsesTexture) {
             fs::path fullPath = textures / "TestTexture.png";
 
             textureComp.texture = new Texture();

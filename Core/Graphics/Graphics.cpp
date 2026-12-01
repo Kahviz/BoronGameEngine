@@ -1,8 +1,15 @@
 #include "Graphics.h"
+#include "IRenderer.h"
+
+Graphics::Graphics() = default;
+Graphics::~Graphics() = default;
+
 #include "Releaser.h"
+
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
+
 #include <stdexcept>
 #include "GLOBALS.h"
 #include "Window/Window.h"

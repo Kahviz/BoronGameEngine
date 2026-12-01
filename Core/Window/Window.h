@@ -11,14 +11,14 @@ class Graphics;
 class Window
 {
 public:
-    Window(int Height, int Width, std::string Name);
+    Window(const int& p_height, const int& p_width, const std::string& p_name);
     void SetWindowIcon(GLFWwindow* window);
     ~Window();
-    BML::Vector2 GetSize() const noexcept;
-    GLFWwindow* GetWindow() const noexcept;
-    Graphics& GetGraphics();
+    const BML::Vector2& getSize() const noexcept;
+    GLFWwindow* getWindow() const noexcept;
+    Graphics& getGraphics();
 private:
-    bool Inited = false;
-    GLFWwindow* m_window = nullptr;
-    std::unique_ptr<Graphics> pGfx;
+    bool m_inited = false;
+    GLFWwindow* m_window{};
+    std::unique_ptr<Graphics> m_graphics{};
 };

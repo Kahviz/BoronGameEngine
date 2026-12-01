@@ -1,26 +1,29 @@
 #pragma once
 
-#include "GraphicsBackends.h"
 #include <memory>
 #include <string>
+
+#include "GraphicsBackends.h"
+
 #include "Camera/Camera.h"
 #include "GLFW/glfw3.h"
 #include "GLOBALS.h"
 #include "BoronMathLibrary.h"
+
 class Window;
 
-#include "GraphicsBackends.h"
 #include "Logger/Logger.h"
 
 #include <vector>
-#include <IRenderer.h>
 #include <VulkanAdapter.h>
+
+class IRenderer;
 
 class Graphics
 {
 public:
-    Graphics() = default;
-    ~Graphics() = default;
+    Graphics();
+    ~Graphics();
 
     Graphics(const Graphics&) = delete;
     Graphics& operator=(const Graphics&) = delete;

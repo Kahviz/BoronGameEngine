@@ -13,28 +13,28 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include <Libs/STBIcons/stb_image.h>
 
-Window::Window(int Width, int Height, std::string Name)
-{
-    if (!Inited) {
-        if (!glfwInit())
-            throw std::runtime_error("Failed to initialize GLFW");
-        Inited = true;
+Window::Window(const int& p_height, const int& p_width, const std::string& p_name) {
+    if (!m_inited) [[unlikely]] {
+        if (!glfwInit()) [[unlikely]] {
+            CreateError("Failed to initialize GLFW");
+        }
+
+        m_inited = true;
     }
 
     glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
 
-    m_window = glfwCreateWindow(Width, Height, Name.c_str(), nullptr, nullptr);
-    if (!m_window) {
+    m_window = glfwCreateWindow(p_width, p_height, p_name.c_str(), nullptr, nullptr);
+
+    if (!m_window) [[unlikely]] {
         glfwTerminate();
-        throw std::runtime_error("Failed to create GLFW window");
+        CreateError("Failed to create GLFW window");
     }
 
-    pGfx = std::make_unique<Graphics>();
+    m_graphics = std::make_unique<Graphics>();
 
-    if (!pGfx.get()->InitGraphics(m_window)) {
+    if (!m_graphics.get()->InitGraphics(m_window)) [[unlikely]] {
         CreateError("Graphics Initing Error!");
-
-        throw std::runtime_error("Failed to initialize graphics!");
     }
 }
 
@@ -47,7 +47,7 @@ void Window::SetWindowIcon(GLFWwindow* window) {
 
     unsigned char* pixels = stbi_load(fullPath.string().c_str(), &width, &height, &channels, 4);
 
-    if (pixels) {
+    if (pixels) [[likely]] {
         GLFWimage images[1];
         images[0].width = width;
         images[0].height = height;
@@ -62,32 +62,28 @@ void Window::SetWindowIcon(GLFWwindow* window) {
 }
 
 Window::~Window() {
-    if (m_window) {
+    if (m_window) [[likely]] {
         glfwDestroyWindow(m_window);
     }
 
-    if (Inited) {
+    if (m_inited) [[likely]] {
         glfwTerminate();
-        Inited = false;
+        m_inited = false;
     }
 }
 
-BML::Vector2 Window::GetSize() const noexcept {
-    int width, height;
+[[nodiscard]] const BML::Vector2& Window::getSize() const noexcept {
+    int width{};
+    int height{};
     glfwGetWindowSize(m_window, &width, &height);
 
-    return BML::Vector2(
-        static_cast<float>(width),
-        static_cast<float>(height)
-    );
+    return BML::Vector2(static_cast<float>(width), static_cast<float>(height));
 }
 
-GLFWwindow* Window::GetWindow() const noexcept
-{
+[[nodiscard]] GLFWwindow* Window::getWindow() const noexcept {
     return m_window;
 }
 
-Graphics& Window::GetGraphics()
-{
-    return *pGfx;
+[[nodiscard]] Graphics& Window::getGraphics() {
+    return *m_graphics;
 }

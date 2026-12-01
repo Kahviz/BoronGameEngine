@@ -13,12 +13,12 @@ void Mouse::updateMouse(Window* window) {
     m_leftClicked = false;
     m_rightClicked = false;
 
-    glfwGetCursorPos(window->GetWindow(), &mouseX, &mouseY);
-    if (glfwGetMouseButton(window->GetWindow(), GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS) {
+    glfwGetCursorPos(window->getWindow(), &mouseX, &mouseY);
+    if (glfwGetMouseButton(window->getWindow(), GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS) {
         m_leftClicked = true;
     }
 
-    if (glfwGetMouseButton(window->GetWindow(), GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS) {
+    if (glfwGetMouseButton(window->getWindow(), GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS) {
         m_rightClicked = true;
     }
 

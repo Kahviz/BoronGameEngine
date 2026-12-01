@@ -67,11 +67,11 @@ Engine::Engine()
 
         ImGui::StyleColorsDark();
 
-        GLFWwindow* glfwWindow = window.GetWindow();
+        GLFWwindow* glfwWindow = window.getWindow();
 
         #if DIRECTX11 == 1
-            ID3D11Device* device = window.GetGraphics().GetDevice();
-            ID3D11DeviceContext* contextDX11 = window.GetGraphics().GetpContext();
+            ID3D11Device* device = window.getGraphics().GetDevice();
+            ID3D11DeviceContext* contextDX11 = window.getGraphics().GetpContext();
         #endif
 
         if (!ImGui_ImplGlfw_InitForOther(glfwWindow, true)) {
@@ -87,7 +87,7 @@ Engine::Engine()
             }
         #endif
 #if VULKAN == 1
-        auto& vk = static_cast<VulkanAdapter&>(window.GetGraphics().GetRenderer());
+        auto& vk = static_cast<VulkanAdapter&>(window.getGraphics().GetRenderer());
 
         VkRenderPass renderPass = vk.GetRenderPass();
         if (renderPass == VK_NULL_HANDLE) {
@@ -132,7 +132,7 @@ Engine::Engine()
 
         CreateSuccess("ImGui initialized successfully!");
 
-        window.SetWindowIcon(window.GetWindow());
+        window.SetWindowIcon(window.getWindow());
         ImGuiIO& IO = ImGui::GetIO();
         IO.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
         IO.ConfigFlags |= ImGuiConfigFlags_DpiEnableScaleFonts;
@@ -153,7 +153,7 @@ Engine::~Engine() {
         #endif //Vulkan Does it in CleanUp
 
         #if VULKAN == 1
-            auto& vk = static_cast<VulkanAdapter&>(window.GetGraphics().GetRenderer());
+            auto& vk = static_cast<VulkanAdapter&>(window.getGraphics().GetRenderer());
 
             m_ecs.Each<TextureComponent>(
                 [&](EntityECS entity, TextureComponent& textureComponent)
@@ -164,7 +164,7 @@ Engine::~Engine() {
                 }
             );
 
-            window.GetGraphics().GetRenderer().CleanUp();
+            window.getGraphics().GetRenderer().CleanUp();
         #endif
 
         ImGui_ImplGlfw_Shutdown();
@@ -174,7 +174,7 @@ Engine::~Engine() {
 }
 
 int Engine::EngineRun() {
-    GLFWwindow* glfwWND = window.GetWindow();
+    GLFWwindow* glfwWND = window.getWindow();
 
     using clock = std::chrono::high_resolution_clock;
     ImGuiIO& IO = ImGui::GetIO();
@@ -188,7 +188,7 @@ int Engine::EngineRun() {
     BoronGuiNeeds boronGuiNeeds{};
 
     #if VULKAN == 1
-        auto& vk = static_cast<VulkanAdapter&>(window.GetGraphics().GetRenderer());
+        auto& vk = static_cast<VulkanAdapter&>(window.getGraphics().GetRenderer());
 
         #if INEDITOR == 1
             vk.initViewport();
@@ -203,7 +203,7 @@ int Engine::EngineRun() {
     #endif
 
     #if DIRECTX11 == 1
-        auto& dx = static_cast<Dx11Adapter&>(window.GetGraphics().GetRenderer());
+        auto& dx = static_cast<Dx11Adapter&>(window.getGraphics().GetRenderer());
 
         boronGuiNeeds.device = dx.GetDevice();
         boronGuiNeeds.deviceContext = dx.GetContext();
@@ -261,7 +261,7 @@ EntityECS Engine::AddAMesh(ECS& ecs, const fs::path& Path, const std::string& Na
     physicsComp.anchored = true;
 
 #if VULKAN == 1
-    auto& vk = static_cast<VulkanAdapter&>(window.GetGraphics().GetRenderer());
+    auto& vk = static_cast<VulkanAdapter&>(window.getGraphics().GetRenderer());
 
     MeshStruct meshStruct{};
     meshStruct = {
@@ -284,7 +284,7 @@ EntityECS Engine::AddAMesh(ECS& ecs, const fs::path& Path, const std::string& Na
     }
 #endif
 #if DIRECTX11 == 1
-    auto* device = window.GetGraphics().GetDevice();
+    auto* device = window.getGraphics().GetDevice();
     MeshStruct meshStruct(device);
     if (!LiteralPath) {
         objectComp.OBJmesh = Mesh::Load(
@@ -305,10 +305,10 @@ EntityECS Engine::AddAMesh(ECS& ecs, const fs::path& Path, const std::string& Na
         textureComp.texture = new Texture();
 
         #if VULKAN == 1
-            textureComp.texture->LoadVK(fullPath, window.GetGraphics().GetRenderer());
+            textureComp.texture->LoadVK(fullPath, window.getGraphics().GetRenderer());
         #endif
         #if DIRECTX11 == 1
-            textureComp.texture->Load(fullPath, window.GetGraphics().GetRenderer());
+            textureComp.texture->Load(fullPath, window.getGraphics().GetRenderer());
         #endif
 
         #if VULKAN == 1
@@ -333,10 +333,10 @@ EntityECS Engine::AddAMesh(ECS& ecs, const fs::path& Path, const std::string& Na
 
 void ScreenResizerDetector(Window* wnd) {
     static int lastWidth = 0, lastHeight = 0;
-    glfwGetFramebufferSize(wnd->GetWindow(), &screen_width, &screen_height);
+    glfwGetFramebufferSize(wnd->getWindow(), &screen_width, &screen_height);
 
     if (screen_width != lastWidth || screen_height != lastHeight) {
-        wnd->GetGraphics().ReSizeWindow(screen_width, screen_height, wnd);
+        wnd->getGraphics().ReSizeWindow(screen_width, screen_height, wnd);
 
         lastWidth = screen_width;
         lastHeight = screen_height;
@@ -346,7 +346,8 @@ void ScreenResizerDetector(Window* wnd) {
     io.DisplaySize = ImVec2((float)screen_width, (float)screen_height);
 
     int window_width, window_height;
-    glfwGetWindowSize(wnd->GetWindow(), &window_width, &window_height);
+    glfwGetWindowSize(wnd->getWindow(), &window_width, &window_height);
+
     io.DisplayFramebufferScale = ImVec2(
         window_width > 0 ? (float)screen_width / (float)window_width : 1.0f,
         window_height > 0 ? (float)screen_height / (float)window_height : 1.0f
@@ -376,7 +377,7 @@ void ImGui_Impl_NewFrame() {
 void Engine::EngineDoFrame(Window* wnd, float deltatime) {
     dcPresence.Update();
 
-    Keyboard::Init(wnd->GetWindow());
+    Keyboard::Init(wnd->getWindow());
     Mouse::updateMouse(wnd);
 
     #if INEDITOR == 1
@@ -385,8 +386,8 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
         }
     #endif
 
-    bool ctrlPressed = Keyboard::isHeld(window.GetWindow(), Boron::Keys::LeftCtrl);
-    bool RctrlPressed = Keyboard::isHeld(window.GetWindow(), Boron::Keys::RightCtrl);
+    bool ctrlPressed = Keyboard::isHeld(window.getWindow(), Boron::Keys::LeftCtrl);
+    bool RctrlPressed = Keyboard::isHeld(window.getWindow(), Boron::Keys::RightCtrl);
 
     static int cubes = 0;
 
@@ -411,11 +412,11 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
 
     static bool Init = false;
 
-    Graphics& graphics = wnd->GetGraphics();
+    Graphics& graphics = wnd->getGraphics();
 
     ScreenResizerDetector(wnd);
 
-    wnd->GetGraphics().SetRenderTargetToBackBuffer();
+    wnd->getGraphics().SetRenderTargetToBackBuffer();
     graphics.ClearBuffer(0.0f, 0.0f, 1.0f);
 
     if (InProject) {
@@ -442,9 +443,8 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
             CreateSuccess("Ended loading the project!");
 
             #if VULKAN == 1
-                auto& vk = static_cast<VulkanAdapter&>(
-                    window.GetGraphics().GetRenderer()
-                );
+                auto& vk = static_cast<VulkanAdapter&>(window.getGraphics().GetRenderer());
+
                 vk.UpdateDescriptorSet(m_ecs);
             #endif
 
@@ -462,15 +462,15 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
                 AddAMesh(m_ecs, "Cube.obj", "Cube2", { 0,2,0 }, { 1,1,1 }, false, false, true);
             }
             
-            wnd->GetGraphics().GetCamera().SetPosition(5, 5, 5);
-            wnd->GetGraphics().GetCamera().SetRotation(-0.615f, -2.356f, 0.0f);
+            wnd->getGraphics().GetCamera().SetPosition(5, 5, 5);
+            wnd->getGraphics().GetCamera().SetRotation(-0.615f, -2.356f, 0.0f);
             Init = true;
         }
     }
 
     #if INEDITOR == 1
-        wnd->GetGraphics().SetRenderTargetToScene();
-        wnd->GetGraphics().ClearSceneBuffer(0.1f, 0.1f, 0.1f);
+        wnd->getGraphics().SetRenderTargetToScene();
+        wnd->getGraphics().ClearSceneBuffer(0.1f, 0.1f, 0.1f);
     #endif
 
     #if INEDITOR == 1
@@ -526,13 +526,11 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
                 TransformComponent& transform,
                 ObjectComponent& object)
             {
-                if (!object.canDraw)
+                if (!object.canDraw) {
                     return;
+                }
 
-                wnd->GetGraphics().RenderAMesh(
-                    m_ecs,
-                    entity
-                );
+                wnd->getGraphics().RenderAMesh(m_ecs,entity);
             }
         );
     #endif
@@ -554,7 +552,7 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
     physicsThread.join();
     
     #if DIRECTX11 == 1
-        wnd->GetGraphics().DrawAFrame(deltatime,m_ecs);
+        wnd->getGraphics().DrawAFrame(deltatime,m_ecs);
     #endif
 
     if (!ctrlPressed && !g_Typing) {
@@ -563,7 +561,7 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
 
     #if INEDITOR == 1
         if (ImGuiInited) {
-            wnd->GetGraphics().SetRenderTargetToBackBuffer();
+            wnd->getGraphics().SetRenderTargetToBackBuffer();
 
             ImGui::Render();
 
@@ -577,7 +575,7 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
     profiler.AddFPS(fps);
 
     #if VULKAN == 1
-        wnd->GetGraphics().DrawAFrame(deltatime, m_ecs);
+        wnd->getGraphics().DrawAFrame(deltatime, m_ecs);
     #endif
 
     static int updateCounter = 0;
@@ -585,7 +583,7 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
         m_console.Update();
     }
 
-    wnd->GetGraphics().EndFrame();
+    wnd->getGraphics().EndFrame();
 
     BoronGui::EndFrame();
 }

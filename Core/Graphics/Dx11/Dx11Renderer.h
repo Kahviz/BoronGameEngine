@@ -9,6 +9,8 @@
 #include <string>
 #include "Camera/Camera.h"
 
+#include "Window/Window.h"
+
 class Texture;
 
 #include "BGE_ASSERTS.h"
@@ -31,7 +33,18 @@ struct PixelConstantBuffer {
 class Dx11Renderer
 {
 public:
-    void Init(HWND p_hWnd);
+    //Overrides (coming)
+    void Init(GLFWwindow* p_window);
+    void DrawFrame(float p_deltaTime, ECS& p_ecs);
+    void EndFrame();
+    void ClearBuffer(const float& p_red, const float& p_green, const float& p_blue);
+    void CreateSceneResources(int p_width, int p_height);
+    void ClearSceneBuffer(const float& p_red, const float& p_green, const float& p_blue);
+    void ReSizeWindow(int p_width, int p_height, Window* p_window);
+    void ReSizeViewport(int p_width, int p_height);
+
+    Camera& getCamera();
+
     void SetRenderTargetToScene();
     void SetRenderTargetToBackBuffer();
 
@@ -41,19 +54,10 @@ public:
     Dx11Renderer(const Dx11Renderer&) = delete;
     Dx11Renderer& operator=(const Dx11Renderer&) = delete;
 
-    Camera& getCamera();
     ID3D11Device* getDevice() noexcept;
     ID3D11DeviceContext* getContext() noexcept;
-
-    void DrawAFrame(float p_deltaTime, ECS& p_ecs);
-    void EndFrame();
     
-    void ClearBuffer(const float& p_red, const float& p_green, const float& p_blue);
-    void ClearSceneBuffer(const float& p_red, const float& p_green, const float& p_blue);
-    void ReSizeWindow(int p_width, int p_height, HWND p_hWnd);
     void CreateSceneDepthStencil(int p_width, int p_height);
-    void ReSizeViewport(int p_width, int p_height);
-    void CreateSceneResources(int p_width, int p_height);
 
     ID3D11ShaderResourceView* getSceneSRV();
     ID3D11RenderTargetView* getBackBufferRTV();
@@ -63,8 +67,9 @@ public:
     Texture* getViewport();
 
     //Shadows
-    void CreateShadowResources();
     void setShadowMapToShader();
+
+    void CreateShadowResources();
     void RenderShadowMap(ECS& p_ecs);
 private:
     void CreateDeviceAndSwapChain(const int p_width, int p_height, HWND p_hWnd);

@@ -16,6 +16,9 @@
 #include "Components.h"
 #include "BoronGui.h"
 
+#define GLFW_EXPOSE_NATIVE_WIN32
+#include "GLFW/glfw3native.h"
+
 using namespace DirectX;
 using Microsoft::WRL::ComPtr;
 
@@ -26,15 +29,16 @@ struct LightingCB {
     float lightRange{};
 };
 
-void Dx11Renderer::Init(HWND p_hWnd) {
+void Dx11Renderer::Init(GLFWwindow* p_window) {
     float aspectX = screen_width;
     float aspectY = screen_height;
 
     float aspect = aspectX / aspectY;
 
     m_camera.SetProjectionValues(g_FOV, aspect, ZNEAR, ZFAR);
+    HWND hwnd = glfwGetWin32Window(p_window);
 
-    CreateDeviceAndSwapChain(aspectX, aspectY, p_hWnd);
+    CreateDeviceAndSwapChain(aspectX, aspectY, hwnd);
     CreateViewport(aspectX, aspectY);
     CreateDepthStencil(aspectX, aspectY);
     CreateRenderTarget();
@@ -538,11 +542,13 @@ void Dx11Renderer::CompileShaders() {
     BGE_ASSERT_HRESULT(m_device->CreateInputLayout(ied, ARRAYSIZE(ied), vsBlob->GetBufferPointer(), vsBlob->GetBufferSize(), &m_layout), "Failed to create input layout");
 }
 
-void Dx11Renderer::ReSizeWindow(int p_width, int p_height, HWND p_hWnd) {
+void Dx11Renderer::ReSizeWindow(int p_width, int p_height, Window* p_window) {
     if (!m_swap) {
         CreateError("Swap is nullptr");
         return;
     }
+
+    HWND hwnd = glfwGetWin32Window(p_window->getWindow());
 
     m_target.Reset();
     m_depthStencilView.Reset();
@@ -551,7 +557,7 @@ void Dx11Renderer::ReSizeWindow(int p_width, int p_height, HWND p_hWnd) {
 
     HRESULT hr = m_swap->ResizeBuffers(0, p_width, p_height, DXGI_FORMAT_UNKNOWN, 0);
     if (FAILED(hr)) {
-        CreateDeviceAndSwapChain(p_width, p_height, p_hWnd);
+        CreateDeviceAndSwapChain(p_width, p_height, hwnd);
         CreateRenderTarget();
     }
     else {
@@ -691,7 +697,7 @@ void Dx11Renderer::EndFrame() {
     BGE_ASSERT_HRESULT(m_swap->Present(g_vSync, 0), "DirectX device lost");
 }
 
-void Dx11Renderer::DrawAFrame(float p_deltaTime, ECS& p_ecs) {
+void Dx11Renderer::DrawFrame(float p_deltaTime, ECS& p_ecs) {
     m_context->OMSetDepthStencilState(m_depthStencilState.Get(), 0);
 
     static int counter = 0;
@@ -855,7 +861,6 @@ void Dx11Renderer::DrawAFrame(float p_deltaTime, ECS& p_ecs) {
 
 void Dx11Renderer::ClearSceneBuffer(const float& p_red, const float& p_green, const float& p_blue) {
     if (!m_context || !m_sceneRTV || !m_sceneDepthStencilView) {
-        CreateError("context or target or sceneDepthStencilView is nullptr");
         return;
     }
     

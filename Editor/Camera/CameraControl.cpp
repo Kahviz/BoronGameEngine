@@ -11,11 +11,11 @@ void CameraControl::MakeCameraControls(Window& wnd, float deltaTime) {
     float speed = 5.0f * deltaTime;
     float sensitivity = 0.002f;
 
-    Camera& Cam = wnd.GetGraphics().GetCamera();
+    Camera& Cam = wnd.getGraphics().GetCamera();
     BML::Vector3 forward = Cam.getForward();
     BML::Vector3 right = Cam.getRight();
 
-    GLFWwindow* glfwWND = wnd.GetWindow();
+    GLFWwindow* glfwWND = wnd.getWindow();
 
     if (Keyboard::isHeld(glfwWND, Boron::Keys::LeftShift)) {
         speed = 100.0f * deltaTime;

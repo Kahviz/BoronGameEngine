@@ -12,16 +12,14 @@
 bool Dx11Adapter::Init(GLFWwindow* window) {
     CreateSuccess("Inited DX11 Graphics!");
 
-    HWND hwnd = glfwGetWin32Window(window);
-
     renderer = std::make_unique<Dx11Renderer>();
-    renderer.get()->Init(hwnd);
+    renderer.get()->Init(window);
 
     return true;
 }
 
 void Dx11Adapter::DrawFrame(float dt, ECS& ecs) {
-    renderer->DrawAFrame(dt, ecs);
+    renderer->DrawFrame(dt, ecs);
 }
 
 void Dx11Adapter::CreateSceneResources(int width, int height)
@@ -33,8 +31,7 @@ void Dx11Adapter::ClearSceneBuffer(float r, float g, float b) {
     renderer->ClearSceneBuffer(r,g,b);
 }
 
-void Dx11Adapter::ClearBuffer(float r, float g, float b)
-{
+void Dx11Adapter::ClearBuffer(float r, float g, float b) {
     renderer->ClearBuffer(r, g, b);
 }
 
@@ -47,9 +44,7 @@ void Dx11Adapter::ReSizeWindow(
     int height,
     Window* wnd)
 {
-    HWND hwnd = glfwGetWin32Window(wnd->GetWindow());
-
-    renderer->ReSizeWindow(width, height, hwnd);
+    renderer->ReSizeWindow(width, height, wnd);
 }
 
 void Dx11Adapter::SetRenderTargetToScene()
