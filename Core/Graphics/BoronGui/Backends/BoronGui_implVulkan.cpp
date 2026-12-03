@@ -35,10 +35,10 @@ void BoronGui_implVulkan::BeginFrame() {
 void BoronGui_implVulkan::SetupRenderState(VkCommandBuffer commandBuffer) {
     vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, s_graphicsPipeline);
 
-    /*if (GuiTextureManager::getTextureCount() != s_currentObjectCount) {
+    if (GuiTextureManager::getTextureCount() != s_currentObjectCount) {
         resizeDescriptorPool(GuiTextureManager::getTextureCount());
         resizeTextureDescriptorSet();
-    }*/
+    }
 
     VkViewport viewport{};
     viewport.height = s_boronGuiNeeds.swapchainExtent.height;

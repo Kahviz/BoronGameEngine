@@ -40,6 +40,8 @@
 
 class Texture;
 
+#include "IRenderer.h"
+
 class VulkanRender {
 public:
     VulkanRender();

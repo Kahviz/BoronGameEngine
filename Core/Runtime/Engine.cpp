@@ -337,6 +337,7 @@ void ScreenResizerDetector(Window* wnd) {
 
     if (screen_width != lastWidth || screen_height != lastHeight) {
         wnd->getGraphics().ReSizeWindow(screen_width, screen_height, wnd);
+        BoronGui::ReSizeViewport({ static_cast<float>(screen_width), static_cast<float>(screen_height) });
 
         lastWidth = screen_width;
         lastHeight = screen_height;
@@ -492,8 +493,6 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
                 InProject = true;
             }
         }
-
-        BoronGui::ReSizeViewport({ static_cast<float>(screen_width), static_cast<float>(screen_height) });
 
         static Borongui::Frame frame{};
 

@@ -29,8 +29,7 @@ Camera& VulkanAdapter::GetCamera()
     return renderer->GetCamera();
 }
 
-void VulkanAdapter::ReSizeWindow(int width, int height, Window* wnd)
-{
+void VulkanAdapter::ReSizeWindow(int width, int height, Window* wnd) {
     renderer->RecreateSwapchain();
 }
 
