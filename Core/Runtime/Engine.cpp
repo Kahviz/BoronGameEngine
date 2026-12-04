@@ -30,10 +30,13 @@
 #include "Texture.h"
 
 #include "Multiplatform/BoronPlatform.h"
+#include "RenderFactory.h"
 
 Engine::Engine()
     : window(1280, 800, "BoronEngine")
 {
+    m_renderer = RenderFactory::Create();
+
     #ifdef BGE_WIN
         CreateInfo("Win11 detected!");
     #endif

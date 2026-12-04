@@ -10,7 +10,6 @@
 #include "Misc/Saving/SaveProject.h"
 #include "Misc/DiscordPresence/DiscordPresence.h"
 #include "Console/Console.h"
-
 #include "Keyboard/Keyboard.h"
 #include "Mouse/Mouse.h"
 
@@ -25,6 +24,8 @@
 #include "ECS.h"
 
 #include "Font/Font.h"
+
+#include "IRenderer.h"
 
 class Engine {
 public:
@@ -48,9 +49,6 @@ public:
     bool InProject = false;
     CameraControl camC{};
 
-    int screen_width = 1280;
-    int screen_height = 800;
-
     BML::Vec3 Color3 = { 0.0f, 0.0f, 1.0f };
 
     //BoronGui
@@ -61,4 +59,5 @@ public:
     ComponentManager m_componentManager{};
 
     EntityECS world = m_ecs.createEntity();
+    std::unique_ptr<IRenderer> m_renderer{};
 };

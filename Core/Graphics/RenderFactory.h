@@ -6,5 +6,5 @@ class IRenderer;
 
 class RenderFactory {
 public:
-	std::unique_ptr<IRenderer> Create();
+	static std::unique_ptr<IRenderer> Create();
 };
