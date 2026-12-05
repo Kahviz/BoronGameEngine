@@ -27,8 +27,8 @@ public:
     virtual void ReSizeWindow(int p_width, int p_height, Window* p_window) = 0;
     virtual void ReSizeViewport(int p_width, int p_height) = 0;
 
-    virtual void SetRenderTargetToScene() = 0;
-    virtual void SetRenderTargetToBackBuffer() = 0;
+    virtual void setRenderTargetToScene() = 0;
+    virtual void setRenderTargetToBackBuffer() = 0;
 
     #if DIRECTX11 == 1
         virtual ID3D11Device* getDevice() = 0;

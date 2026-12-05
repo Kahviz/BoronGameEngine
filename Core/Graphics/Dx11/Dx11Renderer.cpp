@@ -270,11 +270,11 @@ void Dx11Renderer::RenderShadowMap(ECS& p_ecs) {
     }
 }
 
-void Dx11Renderer::SetRenderTargetToScene() {
+void Dx11Renderer::setRenderTargetToScene() {
     m_context->OMSetRenderTargets(1, m_sceneRTV.GetAddressOf(), m_sceneDepthStencilView.Get());
 }
 
-void Dx11Renderer::SetRenderTargetToBackBuffer() {
+void Dx11Renderer::setRenderTargetToBackBuffer() {
     m_context->OMSetRenderTargets(1, m_target.GetAddressOf(), m_depthStencilView.Get());
 }
 
@@ -322,6 +322,14 @@ void Dx11Renderer::CreateDeviceAndSwapChain(const int p_width, int p_height, HWN
         &selectedFeatureLevel,
         &m_context
     );
+
+    if (FAILED(hr)) {
+        CreateError("DX11 creation failed: " + std::to_string(hr));
+    }
+
+    if (!m_device || !m_context || !m_swap) {
+        CreateError("DX11 returned nullptr");
+    }
 
     if (FAILED(hr)) {
         hr = D3D11CreateDeviceAndSwapChain(
@@ -725,6 +733,8 @@ void Dx11Renderer::DrawFrame(float p_deltaTime, ECS& p_ecs) {
         vp.MaxDepth = 1.0f;
 
         m_context->RSSetViewports(1, &vp);
+
+        setRenderTargetToScene();
     #endif
 
     const float lightSpeed = 0.1f;
@@ -860,7 +870,7 @@ void Dx11Renderer::DrawFrame(float p_deltaTime, ECS& p_ecs) {
         }
     );
 
-    SetRenderTargetToBackBuffer();
+    setRenderTargetToBackBuffer();
     BoronGui::DrawWidgets();
 }
 

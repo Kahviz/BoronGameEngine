@@ -36,6 +36,7 @@ Window::Window(const int& p_height, const int& p_width, const std::string& p_nam
     }
 
     m_renderer = RenderFactory::Create();
+    m_renderer->Init(m_window);
 }
 
 

@@ -50,8 +50,8 @@ public:
 
     Texture* getViewport() override;
 
-    void SetRenderTargetToScene();
-    void SetRenderTargetToBackBuffer();
+    void setRenderTargetToScene();
+    void setRenderTargetToBackBuffer();
 
     Dx11Renderer();
     ~Dx11Renderer();

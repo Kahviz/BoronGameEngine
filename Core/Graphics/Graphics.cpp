@@ -34,7 +34,7 @@ bool Graphics::InitGraphics(GLFWwindow* window) {
 }
 
 void Graphics::SetRenderTargetToScene() {
-    Renderer->SetRenderTargetToScene();
+    Renderer->setRenderTargetToScene();
 }
 
 void Graphics::RenderAMesh(
@@ -51,7 +51,7 @@ void Graphics::RenderAMesh(
     #endif
 }
 void Graphics::SetRenderTargetToBackBuffer() {
-    Renderer->SetRenderTargetToBackBuffer();
+    Renderer->setRenderTargetToBackBuffer();
 }
 
 

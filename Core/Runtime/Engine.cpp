@@ -417,7 +417,7 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
 
     ScreenResizerDetector(wnd);
 
-    wnd->getGraphics()->SetRenderTargetToBackBuffer();
+    wnd->getGraphics()->setRenderTargetToBackBuffer();
     renderer.ClearBuffer(0.0f, 0.0f, 1.0f);
 
     if (InProject) {
@@ -473,7 +473,7 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
     }
 
     #if INEDITOR == 1
-        wnd->getGraphics()->SetRenderTargetToScene();
+        wnd->getGraphics()->setRenderTargetToScene();
         wnd->getGraphics()->ClearSceneBuffer(0.1f, 0.1f, 0.1f);
     #endif
 
@@ -563,7 +563,7 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
 
     #if INEDITOR == 1
         if (ImGuiInited) {
-            renderer.SetRenderTargetToBackBuffer();
+            renderer.setRenderTargetToBackBuffer();
 
             ImGui::Render();
 
