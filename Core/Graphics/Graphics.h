@@ -45,18 +45,6 @@ public:
     void ReSizeWindow(int width, int height, Window* wnd);
 
     void CreateSceneResources(int width, int height);
-#if DIRECTX11 == 1
-    ID3D11DepthStencilView* GetDepthStencil();
-
-    ID3D11Device* GetDevice() noexcept;
-    ID3D11DeviceContext* GetpContext() noexcept;
-    
-    ID3D11ShaderResourceView* GetSceneSRV();
-
-    ID3D11RenderTargetView* GetBackBufferRTV();
-
-    ID3D11RenderTargetView* GetMainTarget();
-#endif
     
     IRenderer& GetRenderer() {
         return *Renderer;

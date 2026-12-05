@@ -686,11 +686,11 @@ Camera& Dx11Renderer::getCamera() {
     return m_camera;
 }
 
-ID3D11Device* Dx11Renderer::getDevice() noexcept {
+ID3D11Device* Dx11Renderer::getDevice() {
     return m_device.Get();
 }
 
-ID3D11DeviceContext* Dx11Renderer::getContext() noexcept {
+ID3D11DeviceContext* Dx11Renderer::getContext() {
     return m_context.Get();
 }
 

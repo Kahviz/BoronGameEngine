@@ -137,7 +137,7 @@ EntityECS AddAMesh(
     MeshStruct meshStruct{};
 
     #if DIRECTX11 == 1
-        meshStruct = { window.getGraphics().GetDevice() };
+        meshStruct = { window.getGraphics()->getDevice() };
     #endif
     
     #if VULKAN == 1

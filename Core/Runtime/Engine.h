@@ -59,5 +59,4 @@ public:
     ComponentManager m_componentManager{};
 
     EntityECS world = m_ecs.createEntity();
-    std::unique_ptr<IRenderer> m_renderer{};
 };

@@ -21,8 +21,7 @@
 namespace fs = std::filesystem;
 
 #if VULKAN == 1
-bool Texture::LoadVK(const fs::path& path, IRenderer& renderer)
-{
+bool Texture::LoadVK(const fs::path& path, IRenderer& renderer) {
     auto& vk = static_cast<VulkanAdapter&>(renderer);
 
     VkDevice device = vk.GetDevice();

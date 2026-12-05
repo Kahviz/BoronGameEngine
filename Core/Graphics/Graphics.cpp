@@ -64,37 +64,6 @@ void Graphics::CreateSceneResources(int width, int height) {
     Renderer->CreateSceneResources(width, height);
 }
 
-#if DIRECTX11 == 1
-    ID3D11DepthStencilView* Graphics::GetDepthStencil()
-    {
-
-    }
-
-    ID3D11Device* Graphics::GetDevice() noexcept
-    {
-
-    }
-
-    ID3D11DeviceContext* Graphics::GetpContext() noexcept
-    {
-
-    }
-
-    ID3D11ShaderResourceView* Graphics::GetSceneSRV() {
-
-    }
-
-    ID3D11RenderTargetView* Graphics::GetBackBufferRTV()
-    {
-
-    }
-
-    ID3D11RenderTargetView* Graphics::GetMainTarget()
-    {
-
-    }
-#endif
-
 Camera& Graphics::GetCamera()
 {
     return Renderer->getCamera();

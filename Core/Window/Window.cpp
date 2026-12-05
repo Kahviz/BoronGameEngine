@@ -13,6 +13,10 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include <Libs/STBIcons/stb_image.h>
 
+#include "RenderFactory.h"
+
+#include "IRenderer.h"
+
 Window::Window(const int& p_height, const int& p_width, const std::string& p_name) {
     if (!m_inited) [[unlikely]] {
         if (!glfwInit()) [[unlikely]] {
@@ -31,11 +35,7 @@ Window::Window(const int& p_height, const int& p_width, const std::string& p_nam
         CreateError("Failed to create GLFW window");
     }
 
-    m_graphics = std::make_unique<Graphics>();
-
-    if (!m_graphics.get()->InitGraphics(m_window)) [[unlikely]] {
-        CreateError("Graphics Initing Error!");
-    }
+    m_renderer = RenderFactory::Create();
 }
 
 
@@ -84,6 +84,6 @@ Window::~Window() {
     return m_window;
 }
 
-[[nodiscard]] Graphics& Window::getGraphics() {
-    return *m_graphics;
+[[nodiscard]] std::unique_ptr<IRenderer>& Window::getGraphics() {
+    return m_renderer;
 }

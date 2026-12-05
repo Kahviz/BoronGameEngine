@@ -11,9 +11,9 @@ void CameraControl::MakeCameraControls(Window& wnd, float deltaTime) {
     float speed = 5.0f * deltaTime;
     float sensitivity = 0.002f;
 
-    Camera& Cam = wnd.getGraphics().GetCamera();
-    BML::Vector3 forward = Cam.getForward();
-    BML::Vector3 right = Cam.getRight();
+    Camera& cam = wnd.getGraphics()->getCamera();
+    BML::Vector3 forward = cam.getForward();
+    BML::Vector3 right = cam.getRight();
 
     GLFWwindow* glfwWND = wnd.getWindow();
 
@@ -22,39 +22,36 @@ void CameraControl::MakeCameraControls(Window& wnd, float deltaTime) {
     }
 
     if (Keyboard::isHeld(glfwWND, Boron::Keys::A)) {
-        Cam.AdjustPosition(-right.x() * speed, -right.y() * speed, -right.z() * speed);
+        cam.AdjustPosition(-right.x() * speed, -right.y() * speed, -right.z() * speed);
     }
-        
     
     if (Keyboard::isHeld(glfwWND, Boron::Keys::D)) {
-        Cam.AdjustPosition(right.x() * speed, right.y() * speed, right.z() * speed);
+        cam.AdjustPosition(right.x() * speed, right.y() * speed, right.z() * speed);
     }
         
     if (Keyboard::isHeld(glfwWND, Boron::Keys::S)) {
-        Cam.AdjustPosition(-forward.x() * speed, -forward.y() * speed, -forward.z() * speed);
+        cam.AdjustPosition(-forward.x() * speed, -forward.y() * speed, -forward.z() * speed);
     }
 
     if (Keyboard::isHeld(glfwWND, Boron::Keys::W)) {
-        Cam.AdjustPosition(forward.x() * speed, forward.y() * speed, forward.z() * speed);
+        cam.AdjustPosition(forward.x() * speed, forward.y() * speed, forward.z() * speed);
     }
 
     if (Keyboard::isHeld(glfwWND, Boron::Keys::Q)) {
-        Cam.AdjustPosition(0.0f, -speed, 0.0f);
+        cam.AdjustPosition(0.0f, -speed, 0.0f);
     }
-        
-
+    
     if (Keyboard::isHeld(glfwWND, Boron::Keys::E)) {
-        Cam.AdjustPosition(0.0f, speed, 0.0f);
+        cam.AdjustPosition(0.0f, speed, 0.0f);
     }
         
 
-    if (glfwGetMouseButton(glfwWND, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS)
-    {
+    if (glfwGetMouseButton(glfwWND, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS) {
         float x = -Mouse::getDeltaY() * sensitivity;
         float y = Mouse::getDeltaX() * sensitivity;
 
-        Cam.SetRotationX(std::clamp(Cam.getRotationVector().x() + x, DegreesToRadians(-89.9f), DegreesToRadians(89.9f)));
-        Cam.AdjustRotation(0.0f, y, 0.0f);
+        cam.SetRotationX(std::clamp(cam.getRotationVector().x() + x, DegreesToRadians(-89.9f), DegreesToRadians(89.9f)));
+        cam.AdjustRotation(0.0f, y, 0.0f);
     }
 
 }

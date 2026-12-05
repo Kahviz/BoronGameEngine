@@ -578,12 +578,12 @@ void MakeGui::MakeIMViewPort(Window& wnd) {
             viewport_width = width;
             viewport_height = height;
 
-            wnd.getGraphics().GetRenderer().ReSizeViewport(width, height);
+            wnd.getGraphics()->ReSizeViewport(width, height);
         }
     }
 
     #if DIRECTX11 == 1
-        ImGui::Image((ImTextureID)wnd.getGraphics().GetRenderer().getViewport()->GetTextureComPtr().Get(), size);
+        ImGui::Image((ImTextureID)wnd.getGraphics()->getViewport()->GetTextureComPtr().Get(), size);
     #endif
 
     #if VULKAN == 1

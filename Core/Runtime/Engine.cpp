@@ -30,13 +30,10 @@
 #include "Texture.h"
 
 #include "Multiplatform/BoronPlatform.h"
-#include "RenderFactory.h"
 
 Engine::Engine()
     : window(1280, 800, "BoronEngine")
 {
-    m_renderer = RenderFactory::Create();
-
     #ifdef BGE_WIN
         CreateInfo("Win11 detected!");
     #endif
@@ -73,8 +70,8 @@ Engine::Engine()
         GLFWwindow* glfwWindow = window.getWindow();
 
         #if DIRECTX11 == 1
-            ID3D11Device* device = window.getGraphics().GetDevice();
-            ID3D11DeviceContext* contextDX11 = window.getGraphics().GetpContext();
+            ID3D11Device* device = window.getGraphics()->getDevice();
+            ID3D11DeviceContext* contextDX11 = window.getGraphics()->getContext();
         #endif
 
         if (!ImGui_ImplGlfw_InitForOther(glfwWindow, true)) {
@@ -206,9 +203,9 @@ int Engine::EngineRun() {
     #endif
 
     #if DIRECTX11 == 1
-        boronGuiNeeds.device = m_renderer->getDevice();
-        boronGuiNeeds.deviceContext = m_renderer->getContext();
-        boronGuiNeeds.swapChain = m_renderer->getSwapchain();
+        boronGuiNeeds.device = window.getGraphics()->getDevice();
+        boronGuiNeeds.deviceContext = window.getGraphics()->getContext();
+        boronGuiNeeds.swapChain = window.getGraphics()->getSwapchain();
     #endif
 
     BoronGui::InitBoronGui(boronGuiNeeds);
@@ -285,8 +282,10 @@ EntityECS Engine::AddAMesh(ECS& ecs, const fs::path& Path, const std::string& Na
     }
 #endif
 #if DIRECTX11 == 1
-    auto* device = window.getGraphics().GetDevice();
+    auto* device = window.getGraphics()->getDevice();
+
     MeshStruct meshStruct(device);
+
     if (!LiteralPath) {
         objectComp.OBJmesh = Mesh::Load(
             assets / Path,
@@ -309,7 +308,7 @@ EntityECS Engine::AddAMesh(ECS& ecs, const fs::path& Path, const std::string& Na
             textureComp.texture->LoadVK(fullPath, window.getGraphics().GetRenderer());
         #endif
         #if DIRECTX11 == 1
-            textureComp.texture->Load(fullPath, window.getGraphics().GetRenderer());
+            textureComp.texture->Load(fullPath, *window.getGraphics());
         #endif
 
         #if VULKAN == 1
@@ -337,7 +336,7 @@ void ScreenResizerDetector(Window* wnd) {
     glfwGetFramebufferSize(wnd->getWindow(), &screen_width, &screen_height);
 
     if (screen_width != lastWidth || screen_height != lastHeight) {
-        wnd->getGraphics().ReSizeWindow(screen_width, screen_height, wnd);
+        wnd->getGraphics()->ReSizeWindow(screen_width, screen_height, wnd);
         BoronGui::ReSizeViewport({ static_cast<float>(screen_width), static_cast<float>(screen_height) });
 
         lastWidth = screen_width;
@@ -413,25 +412,28 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
     }
 
     static bool Init = false;
-
-    Graphics& graphics = wnd->getGraphics();
+    
+    IRenderer& renderer = *window.getGraphics().get();
 
     ScreenResizerDetector(wnd);
 
-    wnd->getGraphics().SetRenderTargetToBackBuffer();
-    graphics.ClearBuffer(0.0f, 0.0f, 1.0f);
+    wnd->getGraphics()->SetRenderTargetToBackBuffer();
+    renderer.ClearBuffer(0.0f, 0.0f, 1.0f);
 
     if (InProject) {
         if (!Init) {
             CreateSuccess("Initing World");
 
             BasicInfoComponent basicInfoComp{};
+
             basicInfoComp.Name = "World";
 
             InstanceTypeComponent instTypeComp{};
+
             instTypeComp.InstanceType = Boron::Enums::InstanceType::World;
 
             EditorSettingsComponent editorComp{};
+
             editorComp.isVisibleInExplorer = true;
             editorComp.selected = false;
 
@@ -464,15 +466,15 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
                 AddAMesh(m_ecs, "Cube.obj", "Cube2", { 0,2,0 }, { 1,1,1 }, false, false, true);
             }
             
-            wnd->getGraphics().GetCamera().SetPosition(5, 5, 5);
-            wnd->getGraphics().GetCamera().SetRotation(-0.615f, -2.356f, 0.0f);
+            wnd->getGraphics()->getCamera().SetPosition(5, 5, 5);
+            wnd->getGraphics()->getCamera().SetRotation(-0.615f, -2.356f, 0.0f);
             Init = true;
         }
     }
 
     #if INEDITOR == 1
-        wnd->getGraphics().SetRenderTargetToScene();
-        wnd->getGraphics().ClearSceneBuffer(0.1f, 0.1f, 0.1f);
+        wnd->getGraphics()->SetRenderTargetToScene();
+        wnd->getGraphics()->ClearSceneBuffer(0.1f, 0.1f, 0.1f);
     #endif
 
     #if INEDITOR == 1
@@ -484,12 +486,12 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
                 false,
                 this,
                 world,
-                &graphics.GetRenderer()
+                &renderer
             );
             makeGui.MakeIMViewPort(*wnd);
         }
         else {
-            if (makeGui.MakeDashBoard(&graphics.GetRenderer())) {
+            if (makeGui.MakeDashBoard(&renderer)) {
                 CreateInfo("Opened a project!");
                 InProject = true;
             }
@@ -552,7 +554,7 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
     physicsThread.join();
     
     #if DIRECTX11 == 1
-        wnd->getGraphics().DrawAFrame(deltatime,m_ecs);
+        renderer.DrawFrame(deltatime,m_ecs);
     #endif
 
     if (!ctrlPressed && !g_Typing) {
@@ -561,7 +563,7 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
 
     #if INEDITOR == 1
         if (ImGuiInited) {
-            wnd->getGraphics().SetRenderTargetToBackBuffer();
+            renderer.SetRenderTargetToBackBuffer();
 
             ImGui::Render();
 
@@ -583,7 +585,7 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
         m_console.Update();
     }
 
-    wnd->getGraphics().EndFrame();
+    renderer.EndFrame();
 
     BoronGui::EndFrame();
 }
