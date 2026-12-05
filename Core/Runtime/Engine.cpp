@@ -206,11 +206,9 @@ int Engine::EngineRun() {
     #endif
 
     #if DIRECTX11 == 1
-        auto& dx = static_cast<Dx11Adapter&>(window.getGraphics().GetRenderer());
-
-        boronGuiNeeds.device = dx.GetDevice();
-        boronGuiNeeds.deviceContext = dx.GetContext();
-        boronGuiNeeds.swapChain = dx.GetRenderer()->getSwapchain();
+        boronGuiNeeds.device = m_renderer->getDevice();
+        boronGuiNeeds.deviceContext = m_renderer->getContext();
+        boronGuiNeeds.swapChain = m_renderer->getSwapchain();
     #endif
 
     BoronGui::InitBoronGui(boronGuiNeeds);

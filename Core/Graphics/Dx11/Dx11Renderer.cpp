@@ -29,7 +29,7 @@ struct LightingCB {
     float lightRange{};
 };
 
-void Dx11Renderer::Init(GLFWwindow* p_window) {
+bool Dx11Renderer::Init(GLFWwindow* p_window) {
     float aspectX = screen_width;
     float aspectY = screen_height;
 
@@ -72,6 +72,8 @@ void Dx11Renderer::Init(GLFWwindow* p_window) {
     shadowSamp.MaxLOD = D3D11_FLOAT32_MAX;
 
     BGE_ASSERT_HRESULT(m_device->CreateSamplerState(&shadowSamp, &m_shadowSampler), "Failed to create Samplerstate");
+
+    return true;
 }
 
 void Dx11Renderer::CreateShadowResources() {
@@ -628,6 +630,9 @@ void Dx11Renderer::ReSizeViewport(int p_width, int p_height) {
     float aspect = static_cast<float>(p_width) / static_cast<float>(p_height);
     
     m_camera.SetProjectionValues(g_FOV, aspect, ZNEAR, ZFAR);
+}
+
+void Dx11Renderer::CleanUp() {
 }
 
 void Dx11Renderer::CreateSceneResources(int p_width, int p_height) {

@@ -279,17 +279,17 @@ add_executable(BoronEngine
     Core/Instances/Instances/Mesh/Mesh.cpp
 
     Core/BoronPhysics/Volume/Volume.h
+
     Core/BoronPhysics/Volume/SphereVolume.h
     Core/BoronPhysics/Volume/SphereVolume.cpp
 
-    Core/BoronPhysics/Volume/CubeVolume.cpp
     Core/BoronPhysics/Volume/CubeVolume.h
+    Core/BoronPhysics/Volume/CubeVolume.cpp
 )
 
 if(WIN32)
-    target_sources(BoronEngine PRIVATE
-        Core/Graphics/Dx11/Dx11Adapter.h
-        Core/Graphics/Dx11/Dx11Adapter.cpp
+    target_sources(BoronEngine PRIVATE        
+        Core/Graphics/Dx11/Dx11Renderer.h
         Core/Graphics/Dx11/Dx11Renderer.cpp
 
         Core/Instances/Instances/Mesh/DX11/MeshDX11.h

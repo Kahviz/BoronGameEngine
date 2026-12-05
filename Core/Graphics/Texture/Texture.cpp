@@ -16,7 +16,6 @@
     #include "Graphics/Dx11/Dx11Renderer.h"
     #include <wincodec.h>
     #include <combaseapi.h>
-    #include <Dx11Adapter.h>
 #endif
 
 namespace fs = std::filesystem;
@@ -455,15 +454,12 @@ void Texture::SetSRV(ID3D11ShaderResourceView* srv) {
 }
 
 ID3D11ShaderResourceView* Texture::Load(fs::path path, IRenderer& renderer) {
-    auto& dx = static_cast<Dx11Adapter&>(renderer);
-    Dx11Renderer* dx11Renderer = dx.GetRenderer();
-
     if (path.empty()) {
         CreateError("Texture path is empty!");
         return nullptr;
     }
 
-    if (!dx11Renderer->getDevice()) {
+    if (!renderer.getDevice()) {
         CreateError("Device is null!");
         return nullptr;
     }
@@ -482,7 +478,7 @@ ID3D11ShaderResourceView* Texture::Load(fs::path path, IRenderer& renderer) {
         &width,
         &height,
         &channels,
-        4 // force RGBA
+        4
     );
 
     if (!data) {
@@ -491,6 +487,7 @@ ID3D11ShaderResourceView* Texture::Load(fs::path path, IRenderer& renderer) {
     }
 
     D3D11_TEXTURE2D_DESC desc = {};
+
     desc.Width = width;
     desc.Height = height;
     desc.MipLevels = 1;
@@ -501,12 +498,13 @@ ID3D11ShaderResourceView* Texture::Load(fs::path path, IRenderer& renderer) {
     desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
 
     D3D11_SUBRESOURCE_DATA initData = {};
+
     initData.pSysMem = data;
     initData.SysMemPitch = width * 4;
 
     ID3D11Texture2D* texture = nullptr;
 
-    HRESULT hr = dx11Renderer->getDevice()->CreateTexture2D(
+    HRESULT hr = renderer.getDevice()->CreateTexture2D(
         &desc,
         &initData,
         &texture
@@ -520,7 +518,7 @@ ID3D11ShaderResourceView* Texture::Load(fs::path path, IRenderer& renderer) {
 
     ID3D11ShaderResourceView* srv = nullptr;
 
-    hr = dx11Renderer->getDevice()->CreateShaderResourceView(texture, nullptr, &srv);
+    hr = renderer.getDevice()->CreateShaderResourceView(texture, nullptr, &srv);
 
     texture->Release();
     stbi_image_free(data);

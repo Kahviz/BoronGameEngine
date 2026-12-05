@@ -15,7 +15,6 @@ Graphics::~Graphics() = default;
 #include "Window/Window.h"
 
 #if DIRECTX11 == 1 
-    #include <Dx11Adapter.h>
     #define GLFW_EXPOSE_NATIVE_WIN32
 #endif
 
@@ -26,12 +25,9 @@ Graphics::~Graphics() = default;
 
 #include <GLFW/glfw3native.h>
 
-bool Graphics::InitGraphics(GLFWwindow* window)
-{
+bool Graphics::InitGraphics(GLFWwindow* window) {
     #if VULKAN == 1
         Renderer = std::make_unique<VulkanAdapter>();
-    #elif DIRECTX11 == 1
-        Renderer = std::make_unique<Dx11Adapter>();
     #endif
 
     return Renderer->Init(window);
@@ -71,43 +67,37 @@ void Graphics::CreateSceneResources(int width, int height) {
 #if DIRECTX11 == 1
     ID3D11DepthStencilView* Graphics::GetDepthStencil()
     {
-        auto* dx = static_cast<Dx11Adapter*>(Renderer.get());
-        return dx->GetDepthStencil();
+
     }
 
     ID3D11Device* Graphics::GetDevice() noexcept
     {
-        auto* dx = static_cast<Dx11Adapter*>(Renderer.get());
-        return dx->GetDevice();
+
     }
 
     ID3D11DeviceContext* Graphics::GetpContext() noexcept
     {
-        auto* dx = static_cast<Dx11Adapter*>(Renderer.get());
-        return dx->GetContext();
+
     }
 
     ID3D11ShaderResourceView* Graphics::GetSceneSRV() {
-        auto* dx = static_cast<Dx11Adapter*>(Renderer.get());
-        return dx->GetSceneSRV();
+
     }
 
     ID3D11RenderTargetView* Graphics::GetBackBufferRTV()
     {
-        auto* dx = static_cast<Dx11Adapter*>(Renderer.get());
-        return dx->GetBackBufferRTV();
+
     }
 
     ID3D11RenderTargetView* Graphics::GetMainTarget()
     {
-        auto* dx = static_cast<Dx11Adapter*>(Renderer.get());
-        return dx->GetMainTarget();
+
     }
 #endif
 
 Camera& Graphics::GetCamera()
 {
-    return Renderer->GetCamera();
+    return Renderer->getCamera();
 }
 
 void Graphics::EndFrame() {

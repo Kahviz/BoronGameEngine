@@ -1,9 +1,12 @@
 #pragma once
 
+#include "GLOBALS.h"
+
 #include "Camera/Camera.h"
-#include <GLFW/glfw3.h>
 #include <Window/Window.h>
 #include "ECS.h"
+
+#include "GraphicsBackends.h"
 
 class Texture;
 
@@ -12,18 +15,24 @@ class IRenderer
 public:
     virtual ~IRenderer() = default;
 
-    virtual bool Init(GLFWwindow* window) = 0;
+    virtual bool Init(GLFWwindow* p_window) = 0;
     virtual void CleanUp() = 0;
-    virtual void DrawFrame(float dt, ECS& ecs) = 0;
+    virtual void DrawFrame(float p_deltaTime, ECS& p_ecs) = 0;
     virtual void EndFrame() = 0;
-    virtual void ClearBuffer(float r, float g, float b) = 0;
-    virtual Camera& GetCamera() = 0;
-    virtual void CreateSceneResources(int width, int height) = 0;
-    virtual void ClearSceneBuffer(float r, float g, float b) = 0;
-    virtual Texture* GetViewport() = 0;
-    virtual void ReSizeWindow(int width, int height, Window* wnd) = 0;
-    virtual void ReSizeViewport(int width, int height) = 0;
+    virtual void ClearBuffer(const float& p_red, const float& p_green, const float& p_blue) = 0;
+    virtual Camera& getCamera() = 0;
+    virtual void CreateSceneResources(int p_width, int p_height) = 0;
+    virtual void ClearSceneBuffer(const float& p_red, const float& p_green, const float& p_blue) = 0;
+    virtual Texture* getViewport() = 0;
+    virtual void ReSizeWindow(int p_width, int p_height, Window* p_window) = 0;
+    virtual void ReSizeViewport(int p_width, int p_height) = 0;
 
     virtual void SetRenderTargetToScene() = 0;
     virtual void SetRenderTargetToBackBuffer() = 0;
+
+    #if DIRECTX11 == 1
+        virtual ID3D11Device* getDevice() = 0;
+        virtual ID3D11DeviceContext* getContext() = 0;
+        virtual IDXGISwapChain* getSwapchain() = 0;
+    #endif
 };

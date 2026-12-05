@@ -6,7 +6,7 @@
 
 std::unique_ptr<IRenderer> RenderFactory::Create() {
     #if DIRECTX11 == 1
-        //return std::make_unique<Dx11Renderer>();
+        return std::make_unique<Dx11Renderer>();
     #elif VULKAN == 1
         //return std::make_unique<VulkanRenderer>();
     #else

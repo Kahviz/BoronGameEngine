@@ -1,5 +1,7 @@
 #pragma once
 
+#include "IRenderer.h"
+
 #include "GLOBALS.h"
 #include "DX11.h"
 
@@ -21,7 +23,7 @@ using namespace DirectX;
 using Microsoft::WRL::ComPtr;
 
 struct ConstantBuffer {
-    XMMATRIX worldViewProj{};  // world * view * proj
+    XMMATRIX worldViewProj{};
     XMMATRIX world{};
     XMFLOAT3 cubeColor{};
 };
@@ -30,20 +32,23 @@ struct PixelConstantBuffer {
     XMFLOAT4 color{};
 };
 
-class Dx11Renderer
+class Dx11Renderer : public IRenderer
 {
 public:
     //Overrides (coming)
-    void Init(GLFWwindow* p_window);
-    void DrawFrame(float p_deltaTime, ECS& p_ecs);
-    void EndFrame();
-    void ClearBuffer(const float& p_red, const float& p_green, const float& p_blue);
-    void CreateSceneResources(int p_width, int p_height);
-    void ClearSceneBuffer(const float& p_red, const float& p_green, const float& p_blue);
-    void ReSizeWindow(int p_width, int p_height, Window* p_window);
-    void ReSizeViewport(int p_width, int p_height);
+    bool Init(GLFWwindow* p_window) override;
+    void DrawFrame(float p_deltaTime, ECS& p_ecs) override;
+    void EndFrame() override;
+    void ClearBuffer(const float& p_red, const float& p_green, const float& p_blue) override;
+    void CreateSceneResources(int p_width, int p_height) override;
+    void ClearSceneBuffer(const float& p_red, const float& p_green, const float& p_blue) override;
+    void ReSizeWindow(int p_width, int p_height, Window* p_window) override;
+    void ReSizeViewport(int p_width, int p_height) override;
+    void CleanUp() override;
 
-    Camera& getCamera();
+    Camera& getCamera() override;
+
+    Texture* getViewport() override;
 
     void SetRenderTargetToScene();
     void SetRenderTargetToBackBuffer();
@@ -54,8 +59,8 @@ public:
     Dx11Renderer(const Dx11Renderer&) = delete;
     Dx11Renderer& operator=(const Dx11Renderer&) = delete;
 
-    ID3D11Device* getDevice() noexcept;
-    ID3D11DeviceContext* getContext() noexcept;
+    ID3D11Device* getDevice();
+    ID3D11DeviceContext* getContext();
     
     void CreateSceneDepthStencil(int p_width, int p_height);
 
@@ -64,7 +69,6 @@ public:
     ID3D11RenderTargetView* getMainTarget();
     IDXGISwapChain* getSwapchain();
     ID3D11DepthStencilView* getDepthStencil();
-    Texture* getViewport();
 
     //Shadows
     void setShadowMapToShader();
