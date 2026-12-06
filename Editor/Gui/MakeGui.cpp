@@ -1,10 +1,13 @@
 #include "MakeGui.h"
-#include <algorithm>
-#include "imgui.h"
-#include "GraphicsBackends.h"
+
 #include "GLOBALS.h"
-#include "Graphics/Graphics.h"
+
+#include <algorithm>
+
+#include <imgui.h>
 #include <imgui_internal.h>
+
+#include "GraphicsBackends.h"
 #include "Runtime/Engine.h"
 #include "Components.h"
 

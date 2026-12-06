@@ -161,7 +161,7 @@ add_executable(BoronEngine
     Core/Camera/Camera.cpp
     Editor/Camera/CameraControl.cpp
 
-    Core/Graphics/Graphics.cpp
+    
     Core/Graphics/GraphicsBackends.h
 
     Core/Graphics/Texture/Texture.h

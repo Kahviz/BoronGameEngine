@@ -1,11 +1,15 @@
 #include "CameraControl.h"
-#include <string>
+
 #include "GLOBALS.h"
+
+#include <string>
 
 #include <GLFW/glfw3.h>
 
 #include "Keyboard/Keyboard.h"
 #include "Mouse/Mouse.h"
+
+#include "IRenderer.h"
 
 void CameraControl::MakeCameraControls(Window& wnd, float deltaTime) {
     float speed = 5.0f * deltaTime;

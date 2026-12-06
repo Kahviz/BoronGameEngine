@@ -1,7 +1,6 @@
 #pragma once
 
-#include "Graphics/Graphics.h"
-#include "GLFW/glfw3.h"
+#include <GLFW/glfw3.h>
 #include "Camera/Camera.h"
 #include "Window/Window.h"
 
@@ -11,5 +10,4 @@ public:
 	void MakeCameraControls(Window& wnd, float deltaTime);
 	BML::Matrix4x4 GetViewMatrix(const Camera& cam);
 	BML::Matrix4x4 GetProjectionMatrix(const Camera& cam, float aspectRatio);
-private:
 };
