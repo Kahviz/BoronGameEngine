@@ -9,7 +9,6 @@
 #if VULKAN == 1
     #include <stdexcept>
     #include "Vulkan/VulkanHelpers.h"
-    #include "VulkanAdapter.h"
 #endif
 
 #if DIRECTX11 == 1
@@ -22,11 +21,9 @@ namespace fs = std::filesystem;
 
 #if VULKAN == 1
 bool Texture::LoadVK(const fs::path& path, IRenderer& renderer) {
-    auto& vk = static_cast<VulkanAdapter&>(renderer);
+    VkDevice device = renderer.getDevice();
 
-    VkDevice device = vk.GetDevice();
-
-    VkPhysicalDevice physicalDevice = vk.GetPhysicalDevice();
+    VkPhysicalDevice physicalDevice = renderer.getPhysicalDevice();
     BGE_VK_ASSERT(device, "Device Can't Be VK_NULL_HANDLE");
     if (!fs::exists(path)) {
         CreateError("Texture Doesn't Exist! Path: " / path);
@@ -80,8 +77,8 @@ bool Texture::LoadVK(const fs::path& path, IRenderer& renderer) {
         VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT
     );
 
-    VkCommandPool commandPool = vk.GetCommandPool();
-    VkQueue graphicsQueue = vk.GetGraphicsQueue();
+    VkCommandPool commandPool = renderer.getCommandPool();
+    VkQueue graphicsQueue = renderer.getGraphicsQueue();
 
     VkCommandBuffer commandBuffer = BeginSingleTimeCommands(commandPool,device);
 

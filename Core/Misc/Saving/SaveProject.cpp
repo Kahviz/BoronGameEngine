@@ -140,14 +140,12 @@ EntityECS AddAMesh(
         meshStruct = { window.getGraphics()->getDevice() };
     #endif
     
-    #if VULKAN == 1
-        auto& vk = static_cast<VulkanAdapter&>(window.getGraphics().GetRenderer());
-            
+    #if VULKAN == 1            
         meshStruct = {
-            vk.GetDevice(),
-            vk.GetPhysicalDevice(),
-            vk.GetCommandPool(),
-            vk.GetGraphicsQueue()
+            window.getGraphics()->getDevice(),
+            window.getGraphics()->getPhysicalDevice(),
+            window.getGraphics()->getCommandPool(),
+            window.getGraphics()->getGraphicsQueue()
         };
     #endif
 
@@ -166,7 +164,7 @@ EntityECS AddAMesh(
 
             textureComp.texture->LoadVK(
                 fullPath,
-                vk
+                *window.getGraphics()
             );
         }
     #endif
@@ -217,9 +215,8 @@ EntityECS AddAMesh(
     );
 
     #if VULKAN == 1
-        if (UsesTexture)
-        {
-            vk.UpdateDescriptorSet(ecs);
+        if (UsesTexture) {
+            window.getGraphics()->UpdateDescriptorSets(ecs);
         }
     #endif
 

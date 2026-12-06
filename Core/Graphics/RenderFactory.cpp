@@ -8,7 +8,7 @@ std::unique_ptr<IRenderer> RenderFactory::Create() {
     #if DIRECTX11 == 1
         return std::make_unique<Dx11Renderer>();
     #elif VULKAN == 1
-        return std::make_unique<VulkanRenderer>();
+        return std::make_unique<VulkanRender>();
     #else
     #error "No graphics backend selected"
     #endif

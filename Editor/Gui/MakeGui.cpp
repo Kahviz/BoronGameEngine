@@ -587,7 +587,7 @@ void MakeGui::MakeIMViewPort(Window& wnd) {
     #endif
 
     #if VULKAN == 1
-        ImGui::Image(wnd.getGraphics().GetRenderer().GetViewport()->getImGuiTexture(), size);
+        ImGui::Image(wnd.getGraphics()->getViewport()->getImGuiTexture(), size);
     #endif
 
     ImGui::End();

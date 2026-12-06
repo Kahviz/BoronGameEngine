@@ -92,16 +92,17 @@ Engine::Engine()
             CreateError("Render pass is nullptr!");
         }
 
-        ImGui_ImplVulkan_InitInfo init_info = {};
+        ImGui_ImplVulkan_InitInfo init_info{};
+
         init_info.ApiVersion = VK_API_VERSION_1_2;
-        init_info.Instance = vk.GetInstance();
-        init_info.PhysicalDevice = vk.GetPhysicalDevice();
-        init_info.Device = vk.GetDevice();
-        init_info.QueueFamily = vk.GetGraphicsFamilyIndex();
-        init_info.Queue = vk.GetGraphicsQueue();
-        init_info.DescriptorPool = vk.GetImGuiPool();
+        init_info.Instance = window.getGraphics()->getInstance();
+        init_info.PhysicalDevice = window.getGraphics()->getPhysicalDevice();
+        init_info.Device = window.getGraphics()->getDevice();
+        init_info.QueueFamily = window.getGraphics()->getGraphicsFamilyIndex();
+        init_info.Queue = window.getGraphics()->getGraphicsQueue();
+        init_info.DescriptorPool = window.getGraphics()->getImGuiPool();
         init_info.MinImageCount = 2;
-        init_info.ImageCount = static_cast<uint32_t>(vk.GetSwapChainImageViews().size());
+        init_info.ImageCount = static_cast<uint32_t>(window.getGraphics()->getSwapChainImageViews().size());
         init_info.PipelineCache = VK_NULL_HANDLE;
 
         init_info.PipelineInfoMain.RenderPass = renderPass;
@@ -119,6 +120,10 @@ Engine::Engine()
         }
 
         ImGuiInited = true;
+
+        #if INEDITOR == 1
+            window.getGraphics()->InitViewport();
+        #endif
 #endif
         ImGuiIO& io = ImGui::GetIO();
         ImFont* font = io.Fonts->AddFontFromFileTTF(fontPath.string().c_str(), 16.0f);
@@ -151,18 +156,15 @@ Engine::~Engine() {
         #endif //Vulkan Does it in CleanUp
 
         #if VULKAN == 1
-            auto& vk = static_cast<VulkanAdapter&>(window.getGraphics().GetRenderer());
-
             m_ecs.Each<TextureComponent>(
-                [&](EntityECS entity, TextureComponent& textureComponent)
-                {
+                [&](EntityECS entity, TextureComponent& textureComponent) {
                     if (textureComponent.texture->IsLoaded()) {
-                        textureComponent.texture->Cleanup(vk.GetDevice());
+                        textureComponent.texture->Cleanup(window.getGraphics()->getDevice());
                     }
                 }
             );
 
-            window.getGraphics().GetRenderer().CleanUp();
+            window.getGraphics()->CleanUp();
         #endif
 
         ImGui_ImplGlfw_Shutdown();
@@ -251,15 +253,15 @@ EntityECS Engine::AddAMesh(ECS& ecs, const fs::path& Path, const std::string& Na
     physicsComp.anchored = true;
 
 #if VULKAN == 1
-    auto& vk = static_cast<VulkanAdapter&>(window.getGraphics().GetRenderer());
-
     MeshStruct meshStruct{};
+
     meshStruct = {
-        vk.GetDevice(),
-        vk.GetPhysicalDevice(),
-        vk.GetCommandPool(),
-        vk.GetGraphicsQueue()
+        window.getGraphics()->getDevice(),
+        window.getGraphics()->getPhysicalDevice(),
+        window.getGraphics()->getCommandPool(),
+        window.getGraphics()->getGraphicsQueue()
     };
+
     if (!LiteralPath) {
         objectComp.OBJmesh = Mesh::Load(
             assets / Path,
@@ -297,14 +299,14 @@ EntityECS Engine::AddAMesh(ECS& ecs, const fs::path& Path, const std::string& Na
         textureComp.texture = new Texture();
 
         #if VULKAN == 1
-            textureComp.texture->LoadVK(fullPath, window.getGraphics().GetRenderer());
+            textureComp.texture->LoadVK(fullPath, *window.getGraphics().get());
         #endif
         #if DIRECTX11 == 1
             textureComp.texture->Load(fullPath, *window.getGraphics());
         #endif
 
         #if VULKAN == 1
-            vk.UpdateDescriptorSet(ecs);
+            window.getGraphics()->UpdateDescriptorSets(ecs);
         #endif
     }
 
@@ -439,9 +441,7 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
             CreateSuccess("Ended loading the project!");
 
             #if VULKAN == 1
-                auto& vk = static_cast<VulkanAdapter&>(window.getGraphics().GetRenderer());
-
-                vk.UpdateDescriptorSet(m_ecs);
+                window.getGraphics()->UpdateDescriptorSets(m_ecs);
             #endif
 
             m_ecs.Each<HierarchyComponent>(
@@ -514,21 +514,6 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
         makeGui.RenderPopUps(deltatime);
     #endif
 
-    #if VULKAN == 1
-        m_ecs.Each<TransformComponent, ObjectComponent>(
-            [&](EntityECS entity,
-                TransformComponent& transform,
-                ObjectComponent& object)
-            {
-                if (!object.canDraw) {
-                    return;
-                }
-
-                wnd->getGraphics().RenderAMesh(m_ecs,entity);
-            }
-        );
-    #endif
-
     //Physics
     std::thread physicsThread([&]() {
         m_ecs.Each<PhysicsComponent>(
@@ -569,7 +554,7 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
     profiler.AddFPS(fps);
 
     #if VULKAN == 1
-        wnd->getGraphics().DrawAFrame(deltatime, m_ecs);
+        wnd->getGraphics()->DrawFrame(deltatime, m_ecs);
     #endif
 
     static int updateCounter = 0;

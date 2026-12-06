@@ -40,11 +40,22 @@ public:
     #if VULKAN == 1
         virtual VkCommandPool getCommandPool() = 0;
         virtual VkQueue getGraphicsQueue() = 0;
-        virtual VkCommandPool getCommandPool() = 0;
-        virtual VkQueue getGraphicsQueue() = 0;
         virtual VkPhysicalDevice getPhysicalDevice() = 0;
         virtual VkExtent2D getSwapchainExtent() = 0;
         virtual VkDevice getDevice() = 0;
         virtual VkRenderPass getRenderPass() = 0;
+        virtual VkPipeline getPipeline() = 0;
+        virtual VkInstance& getInstance() = 0;
+
+        virtual VkDescriptorPool& getImGuiPool() = 0;
+        virtual VkDescriptorPool& getDescriptorPool() = 0;
+
+        virtual std::vector<VkCommandBuffer> getCommandBuffers() = 0;
+        virtual std::vector<VkImageView> getSwapChainImageViews() = 0;
+        virtual uint32_t getGraphicsFamilyIndex() = 0;
+        virtual VkCommandBuffer getCurrentFrameCommandBuffer() = 0;
+        virtual void UpdateDescriptorSets(ECS& ecs) = 0;
+
+        virtual void InitViewport() = 0;
     #endif
 };

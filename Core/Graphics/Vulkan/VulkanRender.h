@@ -13,7 +13,7 @@
 #include <fstream>
 #include <cstring>
 #include <string>
-#include "chrono"
+#include <chrono>
 #include "BoronMathLibrary.h"
 #include "ScoreCounter.h"
 #include <GLFW/glfw3.h>
@@ -48,23 +48,26 @@ public:
     ~VulkanRender();
 
     bool Init(GLFWwindow* window) override;
+    void InitViewport() override;
+
     void CleanUp() override;
     void DrawFrame(float p_deltaTime, ECS& p_ecs) override;
     void EndFrame() override;
     void ClearBuffer(const float& p_red, const float& p_green, const float& p_blue) override;
-    void ReSizeWindow(int p_width, int p_height, Window* p_window) override;
+    void UpdateDescriptorSets(ECS& ecs) override;
 
     Camera& getCamera() override;
     Texture* getViewport() override;
 
     void ReSizeViewport(int p_width, int p_height) override;
+    void ReSizeWindow(int p_width, int p_height, Window* p_window) override;
 
     void CreateSceneResources(int p_width, int p_height) override; //They are in different funcs
     void ClearSceneBuffer(const float& p_red, const float& p_green, const float& p_blue) override; //They are in different funcs
 
     void setRenderTargetToScene() override;
     void setRenderTargetToBackBuffer() override;
-
+    
     //Vulkan Only overrides
     VkCommandPool getCommandPool() override;
     VkQueue getGraphicsQueue() override;
@@ -73,8 +76,19 @@ public:
     VkDevice getDevice() override;
     VkRenderPass getRenderPass() override;
 
+    VkPipeline getPipeline() override;
+    VkInstance& getInstance() override;
+
+    VkDescriptorPool& getImGuiPool() override;
+    VkDescriptorPool& getDescriptorPool() override;
+
+    std::vector<VkCommandBuffer> getCommandBuffers() override;
+    uint32_t getGraphicsFamilyIndex() override;
+    std::vector<VkImageView> getSwapChainImageViews() override;
+    VkCommandBuffer getCurrentFrameCommandBuffer() override;
+
+    void RecreateSwapchain();
     void CreateDepthResources(uint32_t width, uint32_t height);
-    uint32_t GetImageIndex();
     void DrawMeshesForRecordCommandBuffer(VkCommandBuffer& cmd);
     void RecordCommandBuffer(const uint32_t& p_imageIndex, const bool& p_renderImGui, const bool& p_usesTexture);
     void CreateFramebuffers();
@@ -83,12 +97,13 @@ public:
     void createUniformBuffers();
     void ReallocateUniformBuffer(uint32_t newObjectCount, ECS* ecs = nullptr);
     void createDescriptorPool(uint32_t maxObjects);
-    void UpdateDescriptorSets(ECS& ecs);
     void createDescriptorSets(ECS& ecs, uint32_t count);
-    BML::Matrix4x4 CreateVulkanPerspective(float fovY, float aspect, float zNear, float zFar);
-    BML::Matrix4x4 createModelMatrix(BML::Vector3 orientation, BML::Vector3 scale, BML::Vector3 pos);
     void updateUniformBuffer(ECS& ecs, EntityECS entity, uint32_t objectIndex, BML::Vector3 scale, BML::Vector3 Orientation, BML::Vector3 pos, BML::Int3 color);
     bool RenderAMesh(ECS& ecs, EntityECS entity);
+    uint32_t GetImageIndex();
+
+    BML::Matrix4x4 CreateVulkanPerspective(float fovY, float aspect, float zNear, float zFar);
+    BML::Matrix4x4 createModelMatrix(BML::Vector3 orientation, BML::Vector3 scale, BML::Vector3 pos);
 
     void RecordShadowCommandBuffer();
 
@@ -106,20 +121,6 @@ public:
     void CreateViewportDepthResources(uint32_t width, uint32_t height);
 
     void RecordViewportCommandBuffer();
-
-    void InitViewport();
-
-    //Getters
-    VkPipeline GetPipeline() { return vkPipeline.GetGraphicsPipeline(); };
-    VkInstance& GetInstance() { return vkInstance.GetInstance(); };
-
-    VkDescriptorPool& GetImGuiPool() { return imguiPool; };
-    VkDescriptorPool& getDescriptorPool() { return descriptorPool; };
-
-    std::vector<VkCommandBuffer> GetCommandBuffers() { return vkCommandBuffer.GetCommandBuffers(); };
-    uint32_t GetGraphicsFamilyIndex() { return vkDevice.GetFamilyIndex(); };
-    std::vector<VkImageView> GetSwapChainImageViews() { return vkSwapchain.GetSwapchainImageViews(); };
-    VkCommandBuffer GetCurrentFrameCommandBuffer() { return vkCommandBuffer.GetCommandBuffers()[currentFrame]; };
 private:
     std::array<VkClearValue, 2> clearValues{};
 

@@ -251,6 +251,38 @@ VkRenderPass VulkanRender::getRenderPass() {
     return renderPass;
 }
 
+VkPipeline VulkanRender::getPipeline() {
+    return vkPipeline.GetGraphicsPipeline();
+}
+
+VkInstance& VulkanRender::getInstance() {
+    return vkInstance.GetInstance();
+}
+
+VkDescriptorPool& VulkanRender::getImGuiPool() {
+    return imguiPool;
+}
+
+VkDescriptorPool& VulkanRender::getDescriptorPool() {
+    return descriptorPool;
+}
+
+std::vector<VkCommandBuffer> VulkanRender::getCommandBuffers() {
+    return vkCommandBuffer.GetCommandBuffers();
+}
+
+uint32_t VulkanRender::getGraphicsFamilyIndex() {
+    return vkDevice.GetFamilyIndex();
+}
+
+std::vector<VkImageView> VulkanRender::getSwapChainImageViews() {
+    return vkSwapchain.GetSwapchainImageViews();
+}
+
+VkCommandBuffer VulkanRender::getCurrentFrameCommandBuffer() {
+    return vkCommandBuffer.GetCommandBuffers()[currentFrame];
+}
+
 void VulkanRender::CreateDepthResources(uint32_t width, uint32_t height) {
     VkImageCreateInfo imageInfo{};
 
@@ -460,7 +492,7 @@ void VulkanRender::DrawMeshesForRecordCommandBuffer(VkCommandBuffer& cmd) {
 
 void VulkanRender::RecordCommandBuffer(const uint32_t& p_imageIndex, const bool& p_renderImGui, const bool& p_usesTexture) {
     CurrentimageIndex = imageIndex;
-    VkCommandBuffer cmd = vkCommandBuffer.GetCommandBuffers()[imageIndex];
+    VkCommandBuffer cmd = vkCommandBuffer.GetCommandBuffers()[p_imageIndex];
     BGE_ASSERT_VKRESULT(vkResetCommandBuffer(cmd, 0), "Failed to reset commandbuffer");
 
     VkCommandBufferBeginInfo beginInfo{ VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO };
@@ -496,7 +528,7 @@ void VulkanRender::RecordCommandBuffer(const uint32_t& p_imageIndex, const bool&
         DrawMeshesForRecordCommandBuffer(cmd);
     #endif
 
-    if (renderImGui && ImGui::GetDrawData()) {
+    if (p_renderImGui && ImGui::GetDrawData()) {
         ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), cmd);
     }
 
@@ -514,12 +546,12 @@ void VulkanRender::RecordCommandBuffer(const uint32_t& p_imageIndex, const bool&
     vkEndCommandBuffer(cmd);
 }
 
-void VulkanRender::ReSizeWindow(int p_width, int p_height, Window* p_window) {
+void VulkanRender::RecreateSwapchain() {
     vkDeviceWaitIdle(vkDevice.GetDevice());
 
     vkSwapchain.CleanupSwapchain(vkDevice.GetDevice(), vkCommandBuffer.GetCommandPool(), vkCommandBuffer.GetCommandBuffers());
 
-    CreateSwapchain();
+    CreateSwapchain(screen_width, screen_height);
     CreateImageViews();
     CreateDepthResources(vkSwapchain.GetSwapchainExtent().width, vkSwapchain.GetSwapchainExtent().height);
     CreateFramebuffers();
@@ -576,13 +608,12 @@ void VulkanRender::CreateImageViews() {
         viewInfo.subresourceRange.baseArrayLayer = 0;
         viewInfo.subresourceRange.layerCount = 1;
 
-        BGE_ASSERT_VKRESULT(vkCreateImageView(vkDevice.GetDevice(), &viewInfo, nullptr, &vkSwapchain.GetSwapchainImageViews()[i]),
-            "Failed to create image views");
+        BGE_ASSERT_VKRESULT(vkCreateImageView(vkDevice.GetDevice(), &viewInfo, nullptr, &vkSwapchain.GetSwapchainImageViews()[i]), "Failed to create image views");
     }
 }
 
 void VulkanRender::CreateSwapchain(const int& p_width, const int& p_height) {
-    VkSurfaceCapabilitiesKHR surfaceCapabilities;
+    VkSurfaceCapabilitiesKHR surfaceCapabilities{};
     vkGetPhysicalDeviceSurfaceCapabilitiesKHR(vkDevice.GetPhysicalDevice(), vkDevice.GetSurface(), &surfaceCapabilities);
 
     uint32_t formatCount = 0;
@@ -1027,6 +1058,7 @@ bool VulkanRender::RenderAMesh(ECS& ecs, EntityECS entity) {
 
     return true;
 }
+
 void VulkanRender::ReSizeViewport(int p_width, int p_height) {
     if (p_width == 0 || p_height == 0) {
         CreateError("Viewport size cannot be X = 0 or Y = 0");
@@ -1182,6 +1214,19 @@ void VulkanRender::ClearBuffer(const float& p_red, const float& p_green, const f
 }
 
 void VulkanRender::DrawFrame(float p_deltaTime, ECS& p_ecs) {
+    p_ecs.Each<TransformComponent, ObjectComponent>( //Make this to an class so its not copied in all the renders
+        [&](EntityECS entity,
+            TransformComponent& transform,
+            ObjectComponent& object)
+        {
+            if (!object.canDraw) {
+                return;
+            }
+
+            RenderAMesh(p_ecs, entity);
+        }
+    );
+
     uint32_t maxObjectIndex = 0;
     bool hasEntities = false;
 
@@ -1224,6 +1269,7 @@ void VulkanRender::DrawFrame(float p_deltaTime, ECS& p_ecs) {
     if (result == VK_ERROR_OUT_OF_DATE_KHR) {
         drawCommands.clear();
         shadowDrawCommands.clear();
+
         RecreateSwapchain();
 
         return;
@@ -1382,13 +1428,21 @@ Texture* VulkanRender::getViewport() {
     return viewportTexture.get();
 }
 
-void VulkanRender::CreateSceneResources(int p_width, int p_height) {}
+void VulkanRender::CreateSceneResources(int p_width, int p_height) {
+    CreateInfo("CreateSceneResources");
+
+}
 
 void VulkanRender::ClearSceneBuffer(const float& p_red, const float& p_green, const float& p_blue) {}
 
 void VulkanRender::setRenderTargetToScene() {}
 
 void VulkanRender::setRenderTargetToBackBuffer() {}
+
+void VulkanRender::ReSizeWindow(int p_width, int p_height, Window* p_window) {
+    RecreateSwapchain();
+}
+
 
 VkCommandBuffer VulkanRender::BeginSingleTimeCommands() {
     VkCommandBufferAllocateInfo allocInfo{};
@@ -1827,6 +1881,10 @@ void VulkanRender::CreateViewportDepthResources(uint32_t width, uint32_t height)
 }
 
 void VulkanRender::RecordViewportCommandBuffer() {
+    if (viewportCommandBuffer == VK_NULL_HANDLE || viewportFramebuffer == VK_NULL_HANDLE) {
+        return;
+    }
+
     VkCommandBuffer cmd = viewportCommandBuffer;
 
     vkResetCommandBuffer(cmd, 0);

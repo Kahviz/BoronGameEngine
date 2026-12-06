@@ -38,10 +38,6 @@ void Graphics::RenderAMesh(
     EntityECS entity
 ) 
 {
-    #if VULKAN == 1
-        auto& vk = static_cast<VulkanAdapter&>(*Renderer.get());
-        vk.RenderAMesh(ecs, entity);
-    #endif
 
     #if DIRECTX11 == 1
     #endif
