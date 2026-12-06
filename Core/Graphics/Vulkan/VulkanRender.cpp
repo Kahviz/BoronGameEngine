@@ -1428,10 +1428,7 @@ Texture* VulkanRender::getViewport() {
     return viewportTexture.get();
 }
 
-void VulkanRender::CreateSceneResources(int p_width, int p_height) {
-    CreateInfo("CreateSceneResources");
-
-}
+void VulkanRender::CreateSceneResources(int p_width, int p_height) {}
 
 void VulkanRender::ClearSceneBuffer(const float& p_red, const float& p_green, const float& p_blue) {}
 
@@ -1446,12 +1443,13 @@ void VulkanRender::ReSizeWindow(int p_width, int p_height, Window* p_window) {
 
 VkCommandBuffer VulkanRender::BeginSingleTimeCommands() {
     VkCommandBufferAllocateInfo allocInfo{};
+
     allocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
     allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
     allocInfo.commandPool = vkCommandBuffer.GetCommandPool();
     allocInfo.commandBufferCount = 1;
 
-    VkCommandBuffer commandBuffer;
+    VkCommandBuffer commandBuffer{};
     BGE_ASSERT_VKRESULT(vkAllocateCommandBuffers(vkDevice.GetDevice(), &allocInfo, &commandBuffer), "Failed to allocate command buffer for single time commands");
 
     VkCommandBufferBeginInfo beginInfo{};
