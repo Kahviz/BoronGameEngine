@@ -7,6 +7,7 @@
 #include "ECS.h"
 
 #include "DX11.h"
+#include "Vulkan.h"
 
 class Texture;
 
@@ -34,5 +35,16 @@ public:
         virtual ID3D11Device* getDevice() = 0;
         virtual ID3D11DeviceContext* getContext() = 0;
         virtual IDXGISwapChain* getSwapchain() = 0;
+    #endif
+
+    #if VULKAN == 1
+        virtual VkCommandPool getCommandPool() = 0;
+        virtual VkQueue getGraphicsQueue() = 0;
+        virtual VkCommandPool getCommandPool() = 0;
+        virtual VkQueue getGraphicsQueue() = 0;
+        virtual VkPhysicalDevice getPhysicalDevice() = 0;
+        virtual VkExtent2D getSwapchainExtent() = 0;
+        virtual VkDevice getDevice() = 0;
+        virtual VkRenderPass getRenderPass() = 0;
     #endif
 };

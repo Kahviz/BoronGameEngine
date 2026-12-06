@@ -23,10 +23,11 @@
 #include "Camera/Camera.h"
 
 bool VulkanRender::Init(GLFWwindow* window) {
-    float AspectX = (float)screen_width;
-    float AspectY = (float)screen_height;
-    float Aspect = AspectX / AspectY;
-    m_Camera.SetProjectionValues(g_FOV, Aspect, ZNEAR, ZFAR);
+    float aspectX = (float)screen_width;
+    float aspectY = (float)screen_height;
+    float aspect = aspectX / aspectY;
+
+    m_Camera.SetProjectionValues(g_FOV, aspect, ZNEAR, ZFAR);
 
     CreateInfo("Vulkan Init Started!");
     viewportTexture = std::make_unique<Texture>();
@@ -226,8 +227,33 @@ VulkanRender::~VulkanRender()
 {
 }
 
+VkCommandPool VulkanRender::getCommandPool() {
+    return vkCommandBuffer.GetCommandPool();
+}
+
+VkQueue VulkanRender::getGraphicsQueue() {
+    return vkDevice.GetGraphicsQueue();
+}
+
+VkPhysicalDevice VulkanRender::getPhysicalDevice() {
+    return vkDevice.GetPhysicalDevice();
+}
+
+VkExtent2D VulkanRender::getSwapchainExtent() {
+    return vkSwapchain.GetSwapchainExtent();
+}
+
+VkDevice VulkanRender::getDevice() {
+    return vkDevice.GetDevice();
+}
+
+VkRenderPass VulkanRender::getRenderPass() {
+    return renderPass;
+}
+
 void VulkanRender::CreateDepthResources(uint32_t width, uint32_t height) {
     VkImageCreateInfo imageInfo{};
+
     imageInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
     imageInfo.imageType = VK_IMAGE_TYPE_2D;
     imageInfo.extent.width = width;
@@ -281,21 +307,13 @@ void VulkanRender::CreateDepthResources(uint32_t width, uint32_t height) {
     BGE_ASSERT_VKRESULT(vkCreateImageView(vkDevice.GetDevice(), &viewInfo, nullptr, &depthImageView), "Failed to create depth image view");
 }
 
-void VulkanRender::Cleanup()
-{
+void VulkanRender::CleanUp() {
     CreateInfo("Starting Vulkan Cleanup");
 
     m_UniformBuffer.Destroy();
 
-    if (viewportCommandBuffer != VK_NULL_HANDLE)
-    {
-        vkFreeCommandBuffers(
-            vkDevice.GetDevice(),
-            vkCommandBuffer.GetCommandPool(),
-            1,
-            &viewportCommandBuffer
-        );
-
+    if (viewportCommandBuffer != VK_NULL_HANDLE) {
+        vkFreeCommandBuffers(vkDevice.GetDevice(), vkCommandBuffer.GetCommandPool(), 1, &viewportCommandBuffer);
         viewportCommandBuffer = VK_NULL_HANDLE;
     }
 
@@ -440,7 +458,7 @@ void VulkanRender::DrawMeshesForRecordCommandBuffer(VkCommandBuffer& cmd) {
     }
 }
 
-void VulkanRender::RecordCommandBuffer(uint32_t imageIndex, bool renderImGui, bool usesTexture) {
+void VulkanRender::RecordCommandBuffer(const uint32_t& p_imageIndex, const bool& p_renderImGui, const bool& p_usesTexture) {
     CurrentimageIndex = imageIndex;
     VkCommandBuffer cmd = vkCommandBuffer.GetCommandBuffers()[imageIndex];
     BGE_ASSERT_VKRESULT(vkResetCommandBuffer(cmd, 0), "Failed to reset commandbuffer");
@@ -463,6 +481,7 @@ void VulkanRender::RecordCommandBuffer(uint32_t imageIndex, bool renderImGui, bo
     vkCmdSetScissor(cmd, 0, 1, &scissor);
 
     VkRenderPassBeginInfo rp{ VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO };
+
     rp.renderPass = renderPass;
     rp.framebuffer = vkSwapchain.GetSwapchainFramebuffers()[imageIndex];
     rp.renderArea.extent = vkSwapchain.GetSwapchainExtent();
@@ -482,6 +501,7 @@ void VulkanRender::RecordCommandBuffer(uint32_t imageIndex, bool renderImGui, bo
     }
 
     PerFrameStuct perFrameStruct{};
+
     perFrameStruct.commandBuffer = cmd;
 
     BoronGui::UpdatePerFrameOBJ(perFrameStruct);
@@ -494,7 +514,7 @@ void VulkanRender::RecordCommandBuffer(uint32_t imageIndex, bool renderImGui, bo
     vkEndCommandBuffer(cmd);
 }
 
-void VulkanRender::RecreateSwapchain() {
+void VulkanRender::ReSizeWindow(int p_width, int p_height, Window* p_window) {
     vkDeviceWaitIdle(vkDevice.GetDevice());
 
     vkSwapchain.CleanupSwapchain(vkDevice.GetDevice(), vkCommandBuffer.GetCommandPool(), vkCommandBuffer.GetCommandBuffers());
@@ -503,6 +523,7 @@ void VulkanRender::RecreateSwapchain() {
     CreateImageViews();
     CreateDepthResources(vkSwapchain.GetSwapchainExtent().width, vkSwapchain.GetSwapchainExtent().height);
     CreateFramebuffers();
+
     uint32_t framebufferCount = static_cast<uint32_t>(vkSwapchain.GetSwapchainFramebuffers().size());
 
     if (!vkCommandBuffer.AllocateCommandBuffers(vkDevice.GetDevice(), framebufferCount)) {
@@ -560,7 +581,7 @@ void VulkanRender::CreateImageViews() {
     }
 }
 
-void VulkanRender::CreateSwapchain() {
+void VulkanRender::CreateSwapchain(const int& p_width, const int& p_height) {
     VkSurfaceCapabilitiesKHR surfaceCapabilities;
     vkGetPhysicalDeviceSurfaceCapabilitiesKHR(vkDevice.GetPhysicalDevice(), vkDevice.GetSurface(), &surfaceCapabilities);
 
@@ -578,9 +599,10 @@ void VulkanRender::CreateSwapchain() {
         }
     }
 
-    VkPresentModeKHR presentMode;
-    uint32_t presentModeCount;
+    VkPresentModeKHR presentMode{};
+    uint32_t presentModeCount{};
     vkGetPhysicalDeviceSurfacePresentModesKHR(vkDevice.GetPhysicalDevice(), vkDevice.GetSurface(), &presentModeCount, nullptr);
+
     std::vector<VkPresentModeKHR> presentModes(presentModeCount);
     vkGetPhysicalDeviceSurfacePresentModesKHR(vkDevice.GetPhysicalDevice(), vkDevice.GetSurface(), &presentModeCount, presentModes.data());
 
@@ -603,28 +625,35 @@ void VulkanRender::CreateSwapchain() {
         // width
         uint32_t minWidth = surfaceCapabilities.minImageExtent.width;
         uint32_t maxWidth = surfaceCapabilities.maxImageExtent.width;
-        uint32_t targetWidth = static_cast<uint32_t>(screen_width);
+        uint32_t targetWidth = static_cast<uint32_t>(p_width);
 
-        if (targetWidth < minWidth)
+        if (targetWidth < minWidth) {
             extent.width = minWidth;
-        else if (targetWidth > maxWidth)
+        }
+        else if (targetWidth > maxWidth) {
             extent.width = maxWidth;
-        else
+        }
+        else {
             extent.width = targetWidth;
+        }
 
         uint32_t minHeight = surfaceCapabilities.minImageExtent.height;
         uint32_t maxHeight = surfaceCapabilities.maxImageExtent.height;
-        uint32_t targetHeight = static_cast<uint32_t>(screen_height);
+        uint32_t targetHeight = static_cast<uint32_t>(p_height);
 
-        if (targetHeight < minHeight)
+        if (targetHeight < minHeight) {
             extent.height = minHeight;
-        else if (targetHeight > maxHeight)
+        }
+        else if (targetHeight > maxHeight) {
             extent.height = maxHeight;
-        else
+        }
+        else {
             extent.height = targetHeight;
+        }
     }
 
     uint32_t imageCount = surfaceCapabilities.minImageCount + 1;
+
     if (surfaceCapabilities.maxImageCount > 0 && imageCount > surfaceCapabilities.maxImageCount) {
         imageCount = surfaceCapabilities.maxImageCount;
     }
@@ -998,72 +1027,45 @@ bool VulkanRender::RenderAMesh(ECS& ecs, EntityECS entity) {
 
     return true;
 }
-void VulkanRender::resizeViewport(uint32_t width, uint32_t height) {
-    if (width == 0 || height == 0)
+void VulkanRender::ReSizeViewport(int p_width, int p_height) {
+    if (p_width == 0 || p_height == 0) {
+        CreateError("Viewport size cannot be X = 0 or Y = 0");
         return;
+    }
 
     vkDeviceWaitIdle(vkDevice.GetDevice());
 
-    if (viewportFramebuffer != VK_NULL_HANDLE)
-    {
-        vkDestroyFramebuffer(
-            vkDevice.GetDevice(),
-            viewportFramebuffer,
-            nullptr
-        );
+    if (viewportFramebuffer != VK_NULL_HANDLE) {
+        vkDestroyFramebuffer(vkDevice.GetDevice(), viewportFramebuffer, nullptr);
 
         viewportFramebuffer = VK_NULL_HANDLE;
     }
 
-    if (viewportDepthView != VK_NULL_HANDLE)
-    {
-        vkDestroyImageView(
-            vkDevice.GetDevice(),
-            viewportDepthView,
-            nullptr
-        );
+    if (viewportDepthView != VK_NULL_HANDLE) {
+        vkDestroyImageView(vkDevice.GetDevice(), viewportDepthView, nullptr);
 
         viewportDepthView = VK_NULL_HANDLE;
     }
 
-    if (viewportDepthImage != VK_NULL_HANDLE)
-    {
-        vkDestroyImage(
-            vkDevice.GetDevice(),
-            viewportDepthImage,
-            nullptr
-        );
+    if (viewportDepthImage != VK_NULL_HANDLE) {
+        vkDestroyImage(vkDevice.GetDevice(), viewportDepthImage, nullptr);
 
         viewportDepthImage = VK_NULL_HANDLE;
     }
 
-    if (viewportDepthMemory != VK_NULL_HANDLE)
-    {
-        vkFreeMemory(
-            vkDevice.GetDevice(),
-            viewportDepthMemory,
-            nullptr
-        );
+    if (viewportDepthMemory != VK_NULL_HANDLE) {
+        vkFreeMemory(vkDevice.GetDevice(), viewportDepthMemory, nullptr);
 
         viewportDepthMemory = VK_NULL_HANDLE;
     }
 
-    viewportTexture->DestroyRenderTarget(
-        vkDevice.GetDevice()
-    );
+    viewportTexture->DestroyRenderTarget(vkDevice.GetDevice());
 
-    viewportTexture->CreateRenderTarget(
-        vkDevice.GetDevice(),
-        vkDevice.GetPhysicalDevice(),
-        width,
-        height,
-        viewportRenderPass
-    );
+    viewportTexture->CreateRenderTarget(vkDevice.GetDevice(), vkDevice.GetPhysicalDevice(), static_cast<uint32_t>(p_width), static_cast<uint32_t>(p_height), viewportRenderPass);
 
-    createViewportDepthResources(width, height);
+    CreateViewportDepthResources(static_cast<uint32_t>(p_width), static_cast<uint32_t>(p_height));
 
-    VkImageView attachments[] =
-    {
+    VkImageView attachments[] = {
         viewportTexture->GetImageView(),
         viewportDepthView
     };
@@ -1075,19 +1077,11 @@ void VulkanRender::resizeViewport(uint32_t width, uint32_t height) {
     framebufferInfo.renderPass = viewportRenderPass;
     framebufferInfo.attachmentCount = 2;
     framebufferInfo.pAttachments = attachments;
-    framebufferInfo.width = width;
-    framebufferInfo.height = height;
+    framebufferInfo.width = p_width;
+    framebufferInfo.height = p_height;
     framebufferInfo.layers = 1;
 
-    BGE_ASSERT_VKRESULT(
-        vkCreateFramebuffer(
-            vkDevice.GetDevice(),
-            &framebufferInfo,
-            nullptr,
-            &viewportFramebuffer
-        ),
-        "Failed to recreate viewport framebuffer"
-    );
+    BGE_ASSERT_VKRESULT(vkCreateFramebuffer(vkDevice.GetDevice(), &framebufferInfo, nullptr, &viewportFramebuffer), "Failed to recreate viewport framebuffer");
 
     ImTextureID imGuiViewportDescriptor =
         (ImTextureID)ImGui_ImplVulkan_AddTexture(
@@ -1098,39 +1092,8 @@ void VulkanRender::resizeViewport(uint32_t width, uint32_t height) {
 
     viewportTexture->SetImGuiTexture(imGuiViewportDescriptor);
 
-    viewport_width = width;
-    viewport_height = height;
-}
-
-void VulkanRender::PrintInfo() {
-    if (shadowImage == VK_NULL_HANDLE) {
-        CreateError("shadowImage is VK_NULL_HANDLE");
-    }
-    if (shadowImageView == VK_NULL_HANDLE) {
-        CreateError("shadowImageView is VK_NULL_HANDLE");
-    }
-    if (shadowImageMemory == VK_NULL_HANDLE) {
-        CreateError("shadowImageMemory is VK_NULL_HANDLE");
-    }
-    if (shadowSampler == VK_NULL_HANDLE) {
-        CreateError("shadowSampler is VK_NULL_HANDLE");
-    }
-    if (shadowRenderPass == VK_NULL_HANDLE) {
-        CreateError("shadowRenderPass is VK_NULL_HANDLE");
-    }
-    if (shadowPipeline == VK_NULL_HANDLE) {
-        CreateError("shadowPipeline is VK_NULL_HANDLE");
-    }
-    if (shadowPipelineLayout == VK_NULL_HANDLE) {
-        CreateError("shadowPipelineLayout is VK_NULL_HANDLE");
-    }
-    if (shadowFramebuffer == VK_NULL_HANDLE) {
-        CreateError("shadowFramebuffer is VK_NULL_HANDLE");
-    }
-    if (shadowCommandBuffer == VK_NULL_HANDLE) {
-        CreateError("shadowCommandBuffer is VK_NULL_HANDLE");
-    }
-    CreateInfo("Checked all the shadowResources");
+    viewport_width = p_width;
+    viewport_height = p_height;
 }
 
 void VulkanRender::RecordShadowCommandBuffer() {
@@ -1202,6 +1165,7 @@ inline BML::Matrix4x4 CreateOrthographic(
     float zNear, float zFar)
 {
     BML::Matrix4x4 result(0.0f);
+
     result(0, 0) = 2.0f / (right - left);
     result(1, 1) = 2.0f / (bottom - top); //Flipped y
     result(2, 2) = 1.0f / (zFar - zNear);
@@ -1212,18 +1176,17 @@ inline BML::Matrix4x4 CreateOrthographic(
     return result;
 }
 
-void VulkanRender::ClearBuffer(float r, float b, float g) {
-    clearValues[0].color = { {r,b,g} };
+void VulkanRender::ClearBuffer(const float& p_red, const float& p_green, const float& p_blue) {
+    clearValues[0].color = { {p_red,p_green,p_blue} };
     clearValues[1].depthStencil = { 1.0f, 0 };
 }
 
-void VulkanRender::DrawFrame(ECS& ecs, float deltaTime) {
+void VulkanRender::DrawFrame(float p_deltaTime, ECS& p_ecs) {
     uint32_t maxObjectIndex = 0;
     bool hasEntities = false;
 
-    ecs.EachEntity(
-        [&](EntityECS entity)
-        {
+    p_ecs.EachEntity(
+        [&](EntityECS entity) {
             maxObjectIndex = std::max(maxObjectIndex, entity);
             hasEntities = true;
         }
@@ -1232,12 +1195,12 @@ void VulkanRender::DrawFrame(ECS& ecs, float deltaTime) {
     if (hasEntities && maxObjectIndex >= m_CurrentObjectCount) {
         const uint32_t newSize = Max(m_CurrentObjectCount * 2, maxObjectIndex + 1);
 
-        ReallocateUniformBuffer(newSize,&ecs);
+        ReallocateUniformBuffer(newSize, &p_ecs);
     }
 
     static uint32_t lastFrameSize = 0;
 
-    uint32_t currentSize = ecs.getNumberOfEntities();
+    uint32_t currentSize = p_ecs.getNumberOfEntities();
 
     if (currentSize != lastFrameSize)
     {
@@ -1247,7 +1210,7 @@ void VulkanRender::DrawFrame(ECS& ecs, float deltaTime) {
 
     if (descriptorsDirty)
     {
-        UpdateDescriptorSets(ecs);
+        UpdateDescriptorSets(p_ecs);
         descriptorsDirty = false;
     }
 
@@ -1262,6 +1225,7 @@ void VulkanRender::DrawFrame(ECS& ecs, float deltaTime) {
         drawCommands.clear();
         shadowDrawCommands.clear();
         RecreateSwapchain();
+
         return;
     }
 
@@ -1410,10 +1374,21 @@ void VulkanRender::EndFrame() {
     shadowDrawCommands.clear();
 }
 
-Camera& VulkanRender::GetCamera()
-{
+Camera& VulkanRender::getCamera() {
     return m_Camera;
 }
+
+Texture* VulkanRender::getViewport() {
+    return viewportTexture.get();
+}
+
+void VulkanRender::CreateSceneResources(int p_width, int p_height) {}
+
+void VulkanRender::ClearSceneBuffer(const float& p_red, const float& p_green, const float& p_blue) {}
+
+void VulkanRender::setRenderTargetToScene() {}
+
+void VulkanRender::setRenderTargetToBackBuffer() {}
 
 VkCommandBuffer VulkanRender::BeginSingleTimeCommands() {
     VkCommandBufferAllocateInfo allocInfo{};
@@ -1509,6 +1484,7 @@ void VulkanRender::createShadowResources()
     CreateSuccess("Allocated shadowImageMemory");
 
     VkImageViewCreateInfo viewInfo{};
+
     viewInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
     viewInfo.image = shadowImage;
     viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
@@ -1562,6 +1538,7 @@ void VulkanRender::createShadowResources()
 
 void VulkanRender::createShadowRenderPass() {
     VkAttachmentDescription depthAttachment{};
+
     depthAttachment.format = VK_FORMAT_D32_SFLOAT;
     depthAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
     depthAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
@@ -1572,6 +1549,7 @@ void VulkanRender::createShadowRenderPass() {
     depthAttachment.finalLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
 
     VkAttachmentReference depthAttachmentRef{};
+
     depthAttachmentRef.attachment = 0;
     depthAttachmentRef.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
 
@@ -1802,11 +1780,11 @@ void VulkanRender::createViewportRenderPass()
     CreateSuccess("Viewport render pass created");
 }
 
-void VulkanRender::createViewportDepthResources(uint32_t width, uint32_t height)
-{
+void VulkanRender::CreateViewportDepthResources(uint32_t width, uint32_t height) {
     VkFormat format = FindDepthFormat(vkDevice.GetPhysicalDevice());
 
     VkImageCreateInfo imageInfo{};
+
     imageInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
     imageInfo.imageType = VK_IMAGE_TYPE_2D;
     imageInfo.extent = { width, height, 1 };
@@ -1836,6 +1814,7 @@ void VulkanRender::createViewportDepthResources(uint32_t width, uint32_t height)
     vkBindImageMemory(vkDevice.GetDevice(), viewportDepthImage, viewportDepthMemory, 0);
 
     VkImageViewCreateInfo viewInfo{};
+
     viewInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
     viewInfo.image = viewportDepthImage;
     viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
@@ -1847,8 +1826,7 @@ void VulkanRender::createViewportDepthResources(uint32_t width, uint32_t height)
     vkCreateImageView(vkDevice.GetDevice(), &viewInfo, nullptr, &viewportDepthView);
 }
 
-void VulkanRender::RecordViewportCommandBuffer()
-{
+void VulkanRender::RecordViewportCommandBuffer() {
     VkCommandBuffer cmd = viewportCommandBuffer;
 
     vkResetCommandBuffer(cmd, 0);
@@ -1863,6 +1841,7 @@ void VulkanRender::RecordViewportCommandBuffer()
     clear[1].depthStencil = { 1.0f,0 };
 
     VkRenderPassBeginInfo rp{};
+
     rp.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
     rp.renderPass = viewportRenderPass;
     rp.framebuffer = viewportFramebuffer;
@@ -1902,16 +1881,10 @@ void VulkanRender::RecordViewportCommandBuffer()
     vkEndCommandBuffer(cmd);
 }
 
-void VulkanRender::initViewport() {
-    createViewportDepthResources(1280, 720);
+void VulkanRender::InitViewport() {
+    CreateViewportDepthResources(viewport_width, viewport_height);
 
-    viewportTexture->CreateRenderTarget(
-        vkDevice.GetDevice(),
-        vkDevice.GetPhysicalDevice(),
-        1280,
-        720,
-        viewportRenderPass
-    );
+    viewportTexture->CreateRenderTarget(vkDevice.GetDevice(), vkDevice.GetPhysicalDevice(), viewport_width, viewport_height, viewportRenderPass);
 
     ImTextureID viewportDescriptor = (ImTextureID)ImGui_ImplVulkan_AddTexture(
         viewportTexture->GetSampler(),
@@ -1920,8 +1893,7 @@ void VulkanRender::initViewport() {
     );
 
     viewportTexture->SetImGuiTexture(viewportDescriptor);
-    VkImageView attachments[] =
-    {
+    VkImageView attachments[] ={
         viewportTexture->GetImageView(),
         viewportDepthView
     };
@@ -1943,14 +1915,6 @@ void VulkanRender::initViewport() {
     allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
     allocInfo.commandBufferCount = 1;
 
-    BGE_ASSERT_VKRESULT(
-        vkAllocateCommandBuffers(
-            vkDevice.GetDevice(),
-            &allocInfo,
-            &viewportCommandBuffer
-        ),
-        "Failed to allocate viewport command buffer"
-    );
+    BGE_ASSERT_VKRESULT(vkAllocateCommandBuffers( vkDevice.GetDevice(), &allocInfo, &viewportCommandBuffer), "Failed to allocate viewport command buffer");
 }
-
 #endif

@@ -87,9 +87,7 @@ Engine::Engine()
             }
         #endif
 #if VULKAN == 1
-        auto& vk = static_cast<VulkanAdapter&>(window.getGraphics().GetRenderer());
-
-        VkRenderPass renderPass = vk.GetRenderPass();
+        VkRenderPass renderPass = window.getGraphics()->getRenderPass();
         if (renderPass == VK_NULL_HANDLE) {
             CreateError("Render pass is nullptr!");
         }
@@ -188,18 +186,12 @@ int Engine::EngineRun() {
     BoronGuiNeeds boronGuiNeeds{};
 
     #if VULKAN == 1
-        auto& vk = static_cast<VulkanAdapter&>(window.getGraphics().GetRenderer());
-
-        #if INEDITOR == 1
-            vk.initViewport();
-        #endif
-
-        boronGuiNeeds.commandPool = vk.GetCommandPool();
-        boronGuiNeeds.graphicsQueue = vk.GetGraphicsQueue();
-        boronGuiNeeds.physicalDevice = vk.GetPhysicalDevice();
-        boronGuiNeeds.swapchainExtent = vk.GetSwapchainExtent();
-        boronGuiNeeds.device = vk.GetDevice();
-        boronGuiNeeds.renderPass = vk.GetRenderPass();
+        boronGuiNeeds.commandPool = window.getGraphics()->getCommandPool();
+        boronGuiNeeds.graphicsQueue = window.getGraphics()->getGraphicsQueue();
+        boronGuiNeeds.physicalDevice = window.getGraphics()->getPhysicalDevice();
+        boronGuiNeeds.swapchainExtent = window.getGraphics()->getSwapchainExtent();
+        boronGuiNeeds.device = window.getGraphics()->getDevice();
+        boronGuiNeeds.renderPass = window.getGraphics()->getRenderPass();
     #endif
 
     #if DIRECTX11 == 1

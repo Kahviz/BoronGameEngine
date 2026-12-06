@@ -2,6 +2,8 @@
 
 #include "GLOBALS.h"
 
+#include "IRenderer.h"
+
 #if VULKAN == 1
 #include "GraphicsSettings.h"
 
@@ -40,23 +42,44 @@
 
 class Texture;
 
-#include "IRenderer.h"
-
-class VulkanRender {
+class VulkanRender : public IRenderer {
 public:
     VulkanRender();
     ~VulkanRender();
 
+    bool Init(GLFWwindow* window) override;
+    void CleanUp() override;
+    void DrawFrame(float p_deltaTime, ECS& p_ecs) override;
+    void EndFrame() override;
+    void ClearBuffer(const float& p_red, const float& p_green, const float& p_blue) override;
+    void ReSizeWindow(int p_width, int p_height, Window* p_window) override;
+
+    Camera& getCamera() override;
+    Texture* getViewport() override;
+
+    void ReSizeViewport(int p_width, int p_height) override;
+
+    void CreateSceneResources(int p_width, int p_height) override; //They are in different funcs
+    void ClearSceneBuffer(const float& p_red, const float& p_green, const float& p_blue) override; //They are in different funcs
+
+    void setRenderTargetToScene() override;
+    void setRenderTargetToBackBuffer() override;
+
+    //Vulkan Only overrides
+    VkCommandPool getCommandPool() override;
+    VkQueue getGraphicsQueue() override;
+    VkPhysicalDevice getPhysicalDevice() override;
+    VkExtent2D getSwapchainExtent() override;
+    VkDevice getDevice() override;
+    VkRenderPass getRenderPass() override;
+
     void CreateDepthResources(uint32_t width, uint32_t height);
-    bool Init(GLFWwindow* window);
-    void Cleanup();
     uint32_t GetImageIndex();
     void DrawMeshesForRecordCommandBuffer(VkCommandBuffer& cmd);
-    void RecordCommandBuffer(uint32_t imageIndex, bool renderImGui, bool usesTexture);
-    void RecreateSwapchain();
+    void RecordCommandBuffer(const uint32_t& p_imageIndex, const bool& p_renderImGui, const bool& p_usesTexture);
     void CreateFramebuffers();
     void CreateImageViews();
-    void CreateSwapchain();
+    void CreateSwapchain(const int& p_width, const int& p_height);
     void createUniformBuffers();
     void ReallocateUniformBuffer(uint32_t newObjectCount, ECS* ecs = nullptr);
     void createDescriptorPool(uint32_t maxObjects);
@@ -66,18 +89,9 @@ public:
     BML::Matrix4x4 createModelMatrix(BML::Vector3 orientation, BML::Vector3 scale, BML::Vector3 pos);
     void updateUniformBuffer(ECS& ecs, EntityECS entity, uint32_t objectIndex, BML::Vector3 scale, BML::Vector3 Orientation, BML::Vector3 pos, BML::Int3 color);
     bool RenderAMesh(ECS& ecs, EntityECS entity);
-    void resizeViewport(uint32_t width, uint32_t height);
-    void PrintInfo();
 
     void RecordShadowCommandBuffer();
 
-    void EndFrame();
-
-    void ClearBuffer(float r, float b, float g);
-
-    void DrawFrame(ECS& ecs, float deltaTime);
-
-    Camera& GetCamera();
     VkCommandBuffer BeginSingleTimeCommands();
 
     void EndSingleTimeCommands(VkCommandBuffer commandBuffer);
@@ -89,15 +103,13 @@ public:
     void createShadowPipeline();
     void createViewportRenderPass();
 
-    void createViewportDepthResources(uint32_t width, uint32_t height);
+    void CreateViewportDepthResources(uint32_t width, uint32_t height);
 
     void RecordViewportCommandBuffer();
 
-    void initViewport();
-    //Getters
-    VkDevice GetDevice() { return vkDevice.GetDevice(); };
-    VkPhysicalDevice GetPhysicalDevice() { return vkDevice.GetPhysicalDevice(); };
+    void InitViewport();
 
+    //Getters
     VkPipeline GetPipeline() { return vkPipeline.GetGraphicsPipeline(); };
     VkInstance& GetInstance() { return vkInstance.GetInstance(); };
 
@@ -107,13 +119,7 @@ public:
     std::vector<VkCommandBuffer> GetCommandBuffers() { return vkCommandBuffer.GetCommandBuffers(); };
     uint32_t GetGraphicsFamilyIndex() { return vkDevice.GetFamilyIndex(); };
     std::vector<VkImageView> GetSwapChainImageViews() { return vkSwapchain.GetSwapchainImageViews(); };
-    VkExtent2D GetSwapchainExtent() { return vkSwapchain.GetSwapchainExtent(); };
-    VkRenderPass GetRenderPass() { return renderPass; };
     VkCommandBuffer GetCurrentFrameCommandBuffer() { return vkCommandBuffer.GetCommandBuffers()[currentFrame]; };
-    VkCommandPool GetCommandPool() { return vkCommandBuffer.GetCommandPool(); }
-    VkQueue GetGraphicsQueue() { return vkDevice.GetGraphicsQueue(); }
-
-    Texture* GetViewport() { return viewportTexture.get(); }
 private:
     std::array<VkClearValue, 2> clearValues{};
 

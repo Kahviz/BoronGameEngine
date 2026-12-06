@@ -1,21 +1,20 @@
 #pragma once
 
+#include "GLOBALS.h"
+
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "GraphicsBackends.h"
 
 #include "Camera/Camera.h"
 #include "GLFW/glfw3.h"
-#include "GLOBALS.h"
 #include "BoronMathLibrary.h"
 
 class Window;
 
 #include "Logger/Logger.h"
-
-#include <vector>
-#include <VulkanAdapter.h>
 
 class IRenderer;
 

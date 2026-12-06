@@ -19,16 +19,12 @@ Graphics::~Graphics() = default;
 #endif
 
 #if VULKAN == 1
-    #include "VulkanAdapter.h"
     #include "VulkanRender.h"
 #endif
 
 #include <GLFW/glfw3native.h>
 
 bool Graphics::InitGraphics(GLFWwindow* window) {
-    #if VULKAN == 1
-        Renderer = std::make_unique<VulkanAdapter>();
-    #endif
 
     return Renderer->Init(window);
 }

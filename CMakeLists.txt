@@ -260,10 +260,7 @@ add_executable(BoronEngine
     Core/Graphics/Vulkan/VulkanPipeline/VulkanPipeline.cpp
 
     Core/Graphics/Vulkan/ScoreCounter.h
-    Core/Graphics/Vulkan/ScoreCounter.cpp
-
-    Core/Graphics/Vulkan/VulkanAdapter.h
-    Core/Graphics/Vulkan/VulkanAdapter.cpp
+    Core/Graphics/Vulkan/ScoreCounter.cpp    
     
     #Graphics
     Core/Graphics/RenderFactory.h
