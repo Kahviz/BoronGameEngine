@@ -387,14 +387,14 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
     static int cubes = 0;
 
     if (ctrlPressed) {
-        AddAMesh(m_ecs, "Cube.obj", "Cube", { GetRandomFloat(-50,50),GetRandomFloat(-50,50),GetRandomFloat(-50,50) }, { 1,1,1 }, false, false, true);
-        m_console.Write("Creating cube", Boron::Enums::ConsoleLineType::Info);
+        //AddAMesh(m_ecs, "Cube.obj", "Cube", { GetRandomFloat(-50,50),GetRandomFloat(-50,50),GetRandomFloat(-50,50) }, { 1,1,1 }, false, false, true);
+        //m_console.Write("Creating cube", Boron::Enums::ConsoleLineType::Info);
 
         cubes++;
     }
 
     if (RctrlPressed) {
-        AddAMesh(m_ecs, "Cylinder.obj", "Cylinder", { GetRandomFloat(-50,50),GetRandomFloat(-50,50),GetRandomFloat(-50,50) }, { 1,1,1 }, false,false, false);
+        //AddAMesh(m_ecs, "Cylinder.obj", "Cylinder", { GetRandomFloat(-50,50),GetRandomFloat(-50,50),GetRandomFloat(-50,50) }, { 1,1,1 }, false,false, false);
 
         cubes++;
     }

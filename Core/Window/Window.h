@@ -14,7 +14,7 @@ class Graphics;
 class Window
 {
 public:
-    Window(const int& p_height, const int& p_width, const std::string& p_name);
+    Window(const int& p_width, const int& p_height, const std::string& p_name);
     ~Window();
 
     void SetWindowIcon(GLFWwindow* window);

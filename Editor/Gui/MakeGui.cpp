@@ -236,9 +236,10 @@ void MakeGui::MakeIMGui(
             TransformComponent& transformComp,
             PhysicsComponent& physicsComp)
         {
-            if (!editorSettingsComp.selected)
+            if (!editorSettingsComp.selected) {
                 return;
-
+            }
+            
             ecs.GetComponent<EditorSettingsComponent>(world).selected = false;
             anyDrawableSelected = true;
 
@@ -252,8 +253,7 @@ void MakeGui::MakeIMGui(
                 MakeFloat3Edit(entity, "Size", transformComp.transform.Size);
             }
 
-            if (ImGui::CollapsingHeader("Physics"))
-            {
+            if (ImGui::CollapsingHeader("Physics")) {
                 ImGui::Checkbox("Anchored", &physicsComp.anchored);
             }
         }
@@ -303,15 +303,13 @@ void MakeGui::MakeIMGui(
         ImGuiTreeNodeFlags_OpenOnArrow
     );
 
-    if (ImGui::IsItemClicked())
-    {
+    if (ImGui::IsItemClicked()) {
         ecs.DeselectAll();
 
         ecs.GetComponent<EditorSettingsComponent>(world).selected = true;
     }
 
-    if (ecs.GetComponent<EditorSettingsComponent>(world).selected)
-    {
+    if (ecs.GetComponent<EditorSettingsComponent>(world).selected) {
         CreatePlusButton(world, selectedInst, plusbutton, plusGuiOpen, screen_w, screen_h);
     }
 
@@ -375,9 +373,9 @@ void MakeGui::MakeIMGui(
         ImGui::SetNextWindowSize(ImVec2(200, 300), ImGuiCond_Once);
         ImGui::Begin("Add a instance", &plusGuiOpen);
 
-        if (ImGui::Selectable("Object")) {
+        if (ImGui::Selectable("Part")) {
             EntityECS inst = engine->AddAMesh(
-                ecs,"\\Cube.obj", "Object", { 0,5,0 }, { 2,2,2 }, false, false,true
+                ecs, assets / "Cube.obj", "Part", { 0,5,0 }, { 2,2,2 }, false, false,true
             );
             if (selectedInst && inst) {
                 ecs.GetComponent<HierarchyComponent>(inst).parent = selectedInst;

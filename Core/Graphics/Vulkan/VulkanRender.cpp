@@ -13,7 +13,7 @@
 #include <string>
 #include "Logger/Logger.h"
 #include "Mesh/Vulkan/MeshVulkan.h"
-#include <CameraControl.h>
+#include "CameraControl.h"
 #include "imgui.h"
 #include <imgui_impl_vulkan.h>
 #include "Components.h"
@@ -900,15 +900,25 @@ BML::Matrix4x4 VulkanRender::CreateVulkanPerspective(float fovY, float aspect, f
     return result;
 }
 
+float CosDegrees(float degrees) {
+    return cosf(degrees * (PI / 180.0f));
+}
+
+float SinDegrees(float degrees) {
+    return sinf(degrees * (PI / 180.0f));
+}
+
 BML::Matrix4x4 VulkanRender::createModelMatrix(BML::Vector3 orientation, BML::Vector3 scale, BML::Vector3 pos) { //Add to mathlib
     BML::Matrix4x4 model;
 
-    float cx = cosf(orientation.x());
-    float sx = sinf(orientation.x());
-    float cy = cosf(orientation.y());
-    float sy = sinf(orientation.y());
-    float cz = cosf(orientation.z());
-    float sz = sinf(orientation.z());
+    float cx = CosDegrees(orientation.x());
+    float sx = SinDegrees(orientation.x());
+
+    float cy = CosDegrees(orientation.y());
+    float sy = SinDegrees(orientation.y());
+
+    float cz = CosDegrees(orientation.z());
+    float sz = SinDegrees(orientation.z());
 
     BML::Matrix4x4 rot;
 

@@ -16,7 +16,7 @@
 
 #include "IRenderer.h"
 
-Window::Window(const int& p_height, const int& p_width, const std::string& p_name) {
+Window::Window(const int& p_width, const int& p_height, const std::string& p_name) {
     if (!m_inited) [[unlikely]] {
         if (!glfwInit()) [[unlikely]] {
             CreateError("Failed to initialize GLFW");

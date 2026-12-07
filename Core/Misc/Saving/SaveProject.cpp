@@ -172,50 +172,15 @@ EntityECS AddAMesh(
         }
     #endif
 
-    ecs.AddComponent(
-        entity,
-        basicComp
-    );
-
-    ecs.AddComponent(
-        entity,
-        colorComp
-    );
-
-    ecs.AddComponent(
-        entity,
-        transformComp
-    );
-
-    ecs.AddComponent(
-        entity,
-        physicsComp
-    );
-
-    ecs.AddComponent(
-        entity,
-        objectComp
-    );
-
-    ecs.AddComponent(
-        entity,
-        hierarcyComp
-    );
-
-    ecs.AddComponent(
-        entity,
-        editorComp
-    );
-
-    ecs.AddComponent(
-        entity,
-        textureComp
-    );
-
-    ecs.AddComponent(
-        entity,
-        instTypeComp
-    );
+    ecs.AddComponent(entity, basicComp);
+    ecs.AddComponent(entity, colorComp);
+    ecs.AddComponent(entity, transformComp);
+    ecs.AddComponent(entity, physicsComp);
+    ecs.AddComponent(entity, objectComp);
+    ecs.AddComponent(entity, hierarcyComp);
+    ecs.AddComponent(entity, editorComp);
+    ecs.AddComponent(entity, textureComp);
+    ecs.AddComponent(entity, instTypeComp);
 
     #if VULKAN == 1
         if (UsesTexture) {
@@ -228,7 +193,14 @@ EntityECS AddAMesh(
 
 void SaveProject::Load(ECS& p_ecs, Window& p_window, EntityECS p_world) {
     CreateInfo("Loading project path: ", savings / g_projectName / "save.BGEproject");
-    std::ifstream file(savings / g_projectName / "save.BGEproject");
+    
+#if INEDITOR == 1
+    std::ifstream file(savings / g_projectName / "save.BGEproject"); //Ineditor
+#else
+    std::filesystem::path exePath = std::filesystem::current_path(); //In the game
+
+    std::ifstream file( exePath / "Game" / "save.BGEproject" );
+#endif
 
     if (!file.is_open()) {
         CreateInfo("File not found");
