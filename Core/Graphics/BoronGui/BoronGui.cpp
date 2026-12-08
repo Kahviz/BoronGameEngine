@@ -13,11 +13,11 @@ std::vector<uint32_t> BoronGui::m_indicies{};
 
 bool BoronGui::m_inited = false;
 
-void BoronGui::UpdatePerFrameOBJ(PerFrameStuct& p_perFrameStuct) {
+void BoronGui::UpdatePerFrameOBJ(Borongui::PerFrameStuct& p_perFrameStuct) {
 	m_backend->UpdatePerFrameOBJ(p_perFrameStuct);
 }
 
-void BoronGui::InitBoronGui(BoronGuiNeeds& p_boronGuiNeeds) {
+void BoronGui::InitBoronGui(Borongui::BoronGuiNeeds& p_boronGuiNeeds) {
 	bool Inited = false;
 
 	#if VULKAN == 1

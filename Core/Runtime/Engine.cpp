@@ -58,6 +58,17 @@ Engine::Engine()
 
     m_boronRobotoFont.Load(fontPath.string());
 
+    //Font to gpu
+    Borongui::FontLoadingStruct fontLoadingStruct{};
+
+    fontLoadingStruct.device = window.getGraphics()->getDevice();
+    fontLoadingStruct.font = m_boronRobotoFont;
+
+    std::unique_ptr<Borongui::IFontLoader> fontLoader = Borongui::Creators::CreateFontLoader();
+
+    fontLoader->load(fontLoadingStruct);
+
+
     if (!ImGuiInited) {
         std::cout << "ImGui version: " << IMGUI_VERSION << std::endl;
         IMGUI_CHECKVERSION();
@@ -185,7 +196,7 @@ int Engine::EngineRun() {
     
     auto lastFrameTime = clock::now();
 
-    BoronGuiNeeds boronGuiNeeds{};
+    Borongui::BoronGuiNeeds boronGuiNeeds{};
 
     #if VULKAN == 1
         boronGuiNeeds.commandPool = window.getGraphics()->getCommandPool();

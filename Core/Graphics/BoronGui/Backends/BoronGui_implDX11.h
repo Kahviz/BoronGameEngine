@@ -16,8 +16,8 @@ public:
     void InitGraphics();
     void CreateSamplerState();
     void ReSizeViewport(GPUVector2 p_newSize) override;
-    void SetBoronGuiNeeds(BoronGuiNeeds& p_boronGuiNeeds) override;
-    void UpdatePerFrameOBJ(PerFrameStuct& p_perFrameStuct) override;
+    void SetBoronGuiNeeds(Borongui::BoronGuiNeeds& p_boronGuiNeeds) override;
+    void UpdatePerFrameOBJ(Borongui::PerFrameStuct& p_perFrameStuct) override;
     void Destroy() override;
 
     void SetScissorRect(const BML::Vec2& p_pos, const BML::Vec2& p_size);
@@ -33,7 +33,7 @@ public:
     void ReSizeViewport(const BML::Vec2& p_newSize);
     void CreateDepthStencilState();
 private:
-    static BoronGuiNeeds s_boronGuiNeeds;
+    static  Borongui::BoronGuiNeeds s_boronGuiNeeds;
     static ComPtr<ID3D11Buffer> s_vertexBuffer;
     static ComPtr<ID3D11Buffer> s_indexBuffer;
     static ComPtr<ID3D11InputLayout> s_inputLayout;

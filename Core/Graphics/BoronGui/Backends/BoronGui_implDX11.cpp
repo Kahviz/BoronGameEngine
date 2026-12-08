@@ -6,7 +6,7 @@
 #include "GuiTexture/GuiTextureManager.h"
 
 #if DIRECTX11 == 1
-BoronGuiNeeds BoronGui_implDX11::s_boronGuiNeeds{};
+Borongui::BoronGuiNeeds BoronGui_implDX11::s_boronGuiNeeds{};
 
 ComPtr<ID3D11Buffer> BoronGui_implDX11::s_vertexBuffer{};
 ComPtr<ID3D11Buffer> BoronGui_implDX11::s_indexBuffer{};
@@ -266,13 +266,11 @@ void BoronGui_implDX11::InitGraphics() {
     CreateInfo("BoronGui DX11 graphics init");
 }
 
-void BoronGui_implDX11::SetBoronGuiNeeds(BoronGuiNeeds& p_boronGuiNeeds) {
+void BoronGui_implDX11::SetBoronGuiNeeds(Borongui::BoronGuiNeeds& p_boronGuiNeeds) {
 	s_boronGuiNeeds = p_boronGuiNeeds;
 }
 
-void BoronGui_implDX11::UpdatePerFrameOBJ(PerFrameStuct& p_perFrameStuct) {
-
-}
+void BoronGui_implDX11::UpdatePerFrameOBJ(Borongui::PerFrameStuct& p_perFrameStuct) {}
 
 void BoronGui_implDX11::SetScissorRect(const BML::Vec2& p_pos, const BML::Vec2& p_size) {
     D3D11_RECT rect{};

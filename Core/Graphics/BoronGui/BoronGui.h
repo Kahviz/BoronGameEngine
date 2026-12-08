@@ -1,22 +1,30 @@
 #pragma once
 
-#include "Widgets/Widgets.h"
 #include <vector>
+
+#include "Multiplatform/BoronPlatform.h"
+
+#include "Widgets/Widgets.h"
 #include "Widgets/Widget.h"
 
 #include "Backends/Backends.h"
 #include "Backends/BoronGui_implVulkan.h"
+
+#ifdef BGE_WIN
 #include "Backends/BoronGui_implDX11.h"
+#endif
 
 #include "BoronGuiTypes.h"
 
 #include "Layout/VerticalLayout.h"
 #include "Layout/HorizontalLayout.h"
 
+#include "Font/IFontLoader.h"
+
 class BoronGui {
 public:
-	static void UpdatePerFrameOBJ(PerFrameStuct& p_perFrameStuct);
-	static void InitBoronGui(BoronGuiNeeds& p_boronGuiNeeds);
+	static void UpdatePerFrameOBJ(Borongui::PerFrameStuct& p_perFrameStuct);
+	static void InitBoronGui(Borongui::BoronGuiNeeds& p_boronGuiNeeds);
 	static void SubmitWidget(Borongui::Widget& p_widget);
 	static void EndFrame();
 	static void Destroy();

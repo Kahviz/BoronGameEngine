@@ -7,10 +7,10 @@
 
 namespace fs = std::filesystem;
 
-#define INEDITOR 0
+#define INEDITOR 1
 
-#define DIRECTX11 0
-#define VULKAN 1
+#define DIRECTX11 1
+#define VULKAN 0
 
 #define BGE_VERSION 1.3
 #define DEBUGFILEMAKING 0
