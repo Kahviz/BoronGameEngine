@@ -2,7 +2,7 @@
 
 #include "BoronMathLibrary.h"
 
-class FontVertex {
+struct FontVertex {
 	GPUVector2 position{};
 	GPUVector2 uv{};
 
