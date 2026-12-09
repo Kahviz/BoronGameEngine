@@ -1,26 +1,20 @@
 #pragma once
 
 #include <vector>
+#include <stdint.h>
 
 #include "BoronMathLibrary.h"
 #include "Font/Font.h"
 
+#include "FontVertex.h"
+
 namespace Borongui {
-    struct TextVertex {
-        BML::Vec2 pos{};
-        BML::Vec2 uv{};
-    };
-
-    struct TextMesh {
-        std::vector<TextVertex> vertices{};
-        std::vector<uint32_t> indices{};
-    };
-
 	class TextLayout {
 	public:
-        bool Build(const std::string& p_text, const Borongui::Font& p_font, const int& p_lineHeight);
+        const bool& Build(const std::string& p_text, const Borongui::Font& p_font, const int& p_lineHeight);
 	private:
-        TextMesh m_mesh;
+        std::vector<FontVertex> m_mesh{};
+        std::vector<uint32_t> m_indices{};
 
         char m_previousCharacter = '\0';
     };

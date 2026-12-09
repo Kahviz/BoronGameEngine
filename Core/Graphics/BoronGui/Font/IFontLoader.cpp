@@ -47,6 +47,7 @@ std::unique_ptr<Borongui::IFontLoader> Borongui::Creators::CreateFontLoader() {
 	#if DIRECTX11 == 1
 		return std::make_unique<Borongui::FontLoaderDX11>();
 	#else
+		#error "Not implemented yet the text"
 		return nullptr;
 	#endif
 }

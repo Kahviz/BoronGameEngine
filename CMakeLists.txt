@@ -236,6 +236,9 @@ add_executable(BoronEngine
 
     Core/Graphics/BoronGui/Font/FontVertex.h
 
+    Core/Graphics/BoronGui/Font/IFontRenderer.h
+    Core/Graphics/BoronGui/Font/IFontRenderer.cpp
+
     #backends
     Core/Graphics/BoronGui/Backends/BoronGui_implVulkan.h
     Core/Graphics/BoronGui/Backends/BoronGui_implVulkan.cpp
@@ -302,6 +305,9 @@ if(WIN32)
 
         Core/Graphics/BoronGui/Backends/FontLoaderDX11.h
         Core/Graphics/BoronGui/Backends/FontLoaderDX11.cpp 
+
+        Core/Graphics/BoronGui/Backends/FontRendererDX11.h
+        Core/Graphics/BoronGui/Backends/FontRendererDX11.cpp
     )
 endif()
 

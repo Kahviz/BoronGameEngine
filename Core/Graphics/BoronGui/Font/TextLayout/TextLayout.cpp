@@ -2,17 +2,18 @@
 
 #include "Logger/Logger.h"
 
-bool Borongui::TextLayout::Build(const std::string& p_text, const Borongui::Font& p_font, const int& p_lineHeight) {
+const bool& Borongui::TextLayout::Build(const std::string& p_text, const Borongui::Font& p_font, const int& p_lineHeight) {
+    m_mesh.clear();
+    m_indices.clear();
+
 	if (!p_font.isLoaded()) {
 		CreateError("Font has to be loadded before building text");
+        return false;
 	}
 
 	if (p_text.empty()) {
 		return true;
 	}
-
-	m_mesh.indices.clear();
-	m_mesh.vertices.clear();
 
 	float cursorX = 0.0f;
 	float cursorY = 0.0f;
@@ -38,25 +39,27 @@ bool Borongui::TextLayout::Build(const std::string& p_text, const Borongui::Font
             float x1 = x0 + glyph.size.x();
             float y1 = y0 + glyph.size.y();
 
-            uint32_t startIndex = static_cast<uint32_t>(m_mesh.vertices.size());
+            uint32_t startIndex = static_cast<uint32_t>(m_mesh.size());
 
-            m_mesh.vertices.push_back({ x0, y0 });
-            m_mesh.vertices.push_back({ x1, y0 });
-            m_mesh.vertices.push_back({ x1, y1 });
-            m_mesh.vertices.push_back({ x0, y1 });
+            m_mesh.emplace_back(GPUVector2(x0, y0), GPUVector2(glyph.uv1.x(), glyph.uv1.y()));
+            m_mesh.emplace_back(GPUVector2(x1, y0), GPUVector2(glyph.uv2.x(), glyph.uv1.y()));
+            m_mesh.emplace_back(GPUVector2(x1, y1), GPUVector2(glyph.uv2.x(), glyph.uv2.y()));
+            m_mesh.emplace_back(GPUVector2(x0, y1), GPUVector2(glyph.uv1.x(), glyph.uv2.y()));
 
-            m_mesh.indices.push_back(startIndex + 0);
-            m_mesh.indices.push_back(startIndex + 1);
-            m_mesh.indices.push_back(startIndex + 2);
+            m_indices.push_back(startIndex + 0);
+            m_indices.push_back(startIndex + 1);
+            m_indices.push_back(startIndex + 2);
 
-            m_mesh.indices.push_back(startIndex + 2);
-            m_mesh.indices.push_back(startIndex + 3);
-            m_mesh.indices.push_back(startIndex + 0);
+            m_indices.push_back(startIndex + 2);
+            m_indices.push_back(startIndex + 3);
+            m_indices.push_back(startIndex + 0);
         }
 
         cursorX += glyph.advanceWidth;
         m_previousCharacter = character;
     }
+
+    m_previousCharacter = '\0';
 
 	return true;
 }
