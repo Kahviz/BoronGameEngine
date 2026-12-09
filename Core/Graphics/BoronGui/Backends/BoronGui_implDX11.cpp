@@ -193,6 +193,8 @@ void BoronGui_implDX11::InitShaders() {
         ), "Failed to create vertexShader!"
     );
 
+    CreateInfo("VertexShader compiled successfully!");
+
     BGE_ASSERT_HRESULT(
         s_boronGuiNeeds.device->CreatePixelShader(
             s_pixelShaderBlob->GetBufferPointer(),
@@ -202,7 +204,7 @@ void BoronGui_implDX11::InitShaders() {
         ), "Failed to create pixelShader!"
     );
 
-    CreateInfo("Vertex Shader compiled successfully!");
+    CreateInfo("PixelShader compiled successfully!");
 }
 
 void BoronGui_implDX11::CreateBlendState() {
