@@ -11,6 +11,6 @@ public:
 	const bool& UploadText(const Borongui::TextLayout& p_textLayout) override;
 	const bool& DrawText(const Borongui::Font& p_font) override;
 private:
-
+	const bool& CompileShaders();
 };
 };

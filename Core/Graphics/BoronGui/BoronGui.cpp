@@ -1,61 +1,61 @@
 #include "BoronGui.h"
 #include "BGE_ASSERTS.h"
 #include "Logger/Logger.h"
-#include "Backends/Backends.h"
+#include "Backends/IBackend.h"
 
 #include "Mouse/Mouse.h"
 
-std::unique_ptr<BoronGuiBackends::Backends> BoronGui::m_backend{};
-std::vector<Borongui::Widget*> BoronGui::widgets{};
+std::unique_ptr<BoronGuiBackends::IBackend> BoronGui::s_backend{};
+std::vector<Borongui::Widget*> BoronGui::s_widgets{};
 
-std::vector<Vertex2d> BoronGui::m_vertices{};
-std::vector<uint32_t> BoronGui::m_indicies{};
+std::vector<Vertex2d> BoronGui::s_vertices{};
+std::vector<uint32_t> BoronGui::s_indicies{};
 
-bool BoronGui::m_inited = false;
+bool BoronGui::s_inited = false;
 
 void BoronGui::UpdatePerFrameOBJ(Borongui::PerFrameStuct& p_perFrameStuct) {
-	m_backend->UpdatePerFrameOBJ(p_perFrameStuct);
+    s_backend->UpdatePerFrameOBJ(p_perFrameStuct);
 }
 
 void BoronGui::InitBoronGui(Borongui::BoronGuiNeeds& p_boronGuiNeeds) {
 	bool Inited = false;
 
 	#if VULKAN == 1
-		m_backend = std::make_unique<BoronGui_implVulkan>();
+        s_backend = std::make_unique<BoronGui_implVulkan>();
 		Inited = true;
 	#endif
 
 	#if DIRECTX11 == 1
-        m_backend = std::make_unique<BoronGui_implDX11>();
+        s_backend = std::make_unique<BoronGui_implDX11>();
         Inited = true;
 	#endif
 
 	if (Inited) {
-		m_backend->SetBoronGuiNeeds(p_boronGuiNeeds);
-		m_backend->Init();
+        s_backend->SetBoronGuiNeeds(p_boronGuiNeeds);
+        s_backend->Init();
 
 		CreateInfo("Initing BoronGui");
 
-        m_inited = true;
+        s_inited = true;
 	}
 }
 
 void BoronGui::SubmitWidget(Borongui::Widget& p_widget) {
 	BGE_ASSERT_PTR(&p_widget, "Widget cannot be nullptr!");
 
-	widgets.push_back(&p_widget);
+    s_widgets.push_back(&p_widget);
 }
 
 void BoronGui::EndFrame() {
-	m_indicies.clear();
-	m_vertices.clear();
+    s_indicies.clear();
+    s_vertices.clear();
 
-	widgets.clear();
+    s_widgets.clear();
 }
 
 void BoronGui::Destroy() {
-    if (m_inited) {
-        m_backend->Destroy();
+    if (s_inited) {
+        s_backend->Destroy();
     }
     else {
         CreateWarning("Cannot destroy borongui because its not inited");
@@ -63,8 +63,8 @@ void BoronGui::Destroy() {
 }
 
 void BoronGui::ReSizeViewport(GPUVector2 p_newSize) {
-    if (m_inited) {
-        m_backend->ReSizeViewport(p_newSize);
+    if (s_inited) {
+        s_backend->ReSizeViewport(p_newSize);
     }
     else {
         CreateWarning("Cannot resize viewport because its not inited");
@@ -88,13 +88,13 @@ void BoronGui::DrawWidgets() {
 
     int biggestZindex = -1;
 
-    for (Borongui::Widget* widget : widgets) {
+    for (Borongui::Widget* widget : s_widgets) {
         if (widget->m_zIndex > biggestZindex) {
             biggestZindex = widget->m_zIndex;
         }
     }
 
-    std::sort(widgets.begin(), widgets.end(),
+    std::sort(s_widgets.begin(), s_widgets.end(),
         [](Borongui::Widget* a, Borongui::Widget* b) {
             if (a->m_bringToFront != b->m_bringToFront) {
                 return !a->m_bringToFront;
@@ -104,7 +104,7 @@ void BoronGui::DrawWidgets() {
         }
     );
 
-    for (auto it = widgets.rbegin(); it != widgets.rend(); ++it) { //input loop
+    for (auto it = s_widgets.rbegin(); it != s_widgets.rend(); ++it) { //input loop
         Borongui::Widget* widget = *it;
 
         if (!widget->m_enabled) {
@@ -156,20 +156,20 @@ void BoronGui::DrawWidgets() {
         }
     }
 
-    std::sort(widgets.begin(), widgets.end(), //z-Index sorting
+    std::sort(s_widgets.begin(), s_widgets.end(), //z-Index sorting
         [](Borongui::Widget* a, Borongui::Widget* b) {
             return a->m_zIndex < b->m_zIndex;
         }
     );
 
-    for (auto it = widgets.begin(); it != widgets.end(); ++it) { //rendering loop
+    for (auto it = s_widgets.begin(); it != s_widgets.end(); ++it) { //rendering loop
         Borongui::Widget* widget = *it;
 
         if (!widget->m_visible || !widget->m_enabled) {
             continue;
         }
 
-        uint32_t vertexOffset = static_cast<uint32_t>(m_vertices.size());
+        uint32_t vertexOffset = static_cast<uint32_t>(s_vertices.size());
 
         GPUVector4 color = GPUVector4(widget->getColor().x() / 255.0f, widget->getColor().y() / 255.0f,
             widget->getColor().z() / 255.0f, widget->getColor().w()
@@ -196,14 +196,18 @@ void BoronGui::DrawWidgets() {
             guiVertex.textureID = widget->m_textureID;
             guiVertex.uv = vertex.uv;
 
-            m_vertices.push_back(guiVertex);
+            s_vertices.push_back(guiVertex);
         }
 
         for (auto index : widget->getIndices()) {
-            m_indicies.push_back(vertexOffset + index);
+            s_indicies.push_back(vertexOffset + index);
         }
     }
     
-    m_backend->UploadBatch(m_vertices, m_indicies);
-    m_backend->DrawBatch();
+    s_backend->UploadBatch(s_vertices, s_indicies);
+    s_backend->DrawBatch();
+}
+
+std::unique_ptr<BoronGuiBackends::IBackend>& BoronGui::getBackend() {
+    return s_backend;
 }

@@ -6,27 +6,29 @@
 #pragma comment(lib,"d3d11.lib")
 #pragma comment(lib,"d3dcompiler.lib")
 
-#include "Backends.h"
+#include "IBackend.h"
 
-class BoronGui_implDX11 : public BoronGuiBackends::Backends {
+class BoronGui_implDX11 : public BoronGuiBackends::IBackend {
 public:
     void Init() override;
-    void CreateViewportConstantBuffer();
-    void UpdateViewportConstantBuffer(GPUVector2 p_size);
-    void InitGraphics();
-    void CreateSamplerState();
+    void Destroy() override;
     void ReSizeViewport(GPUVector2 p_newSize) override;
     void SetBoronGuiNeeds(Borongui::BoronGuiNeeds& p_boronGuiNeeds) override;
     void UpdatePerFrameOBJ(Borongui::PerFrameStuct& p_perFrameStuct) override;
-    void Destroy() override;
-
-    void SetScissorRect(const BML::Vec2& p_pos, const BML::Vec2& p_size);
-
     void UploadBatch(const std::vector<Vertex2d>& p_vertices, const std::vector<uint32_t>& p_indices) override;
     void DrawBatch() override;
 
+    Borongui::BoronGuiNeeds& getBoronGuiNeeds() override;
+
+    void InitGraphics();
     void InitInputLayout();
     void InitShaders();
+
+    void CreateViewportConstantBuffer();
+    void UpdateViewportConstantBuffer(GPUVector2 p_size);
+    void CreateSamplerState();
+
+    void SetScissorRect(const BML::Vec2& p_pos, const BML::Vec2& p_size);
 
     void CreateBlendState();
     void CreateRasterizerState();

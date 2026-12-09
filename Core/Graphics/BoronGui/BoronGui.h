@@ -7,7 +7,7 @@
 #include "Widgets/Widgets.h"
 #include "Widgets/Widget.h"
 
-#include "Backends/Backends.h"
+#include "Backends/IBackend.h"
 #include "Backends/BoronGui_implVulkan.h"
 
 #ifdef BGE_WIN
@@ -23,19 +23,22 @@
 
 class BoronGui {
 public:
-	static void UpdatePerFrameOBJ(Borongui::PerFrameStuct& p_perFrameStuct);
 	static void InitBoronGui(Borongui::BoronGuiNeeds& p_boronGuiNeeds);
+	static void Destroy();
+
+	static void UpdatePerFrameOBJ(Borongui::PerFrameStuct& p_perFrameStuct);
 	static void SubmitWidget(Borongui::Widget& p_widget);
 	static void EndFrame();
-	static void Destroy();
 	static void ReSizeViewport(GPUVector2 p_newSize);
 	static void DrawWidgets();
+
+	static std::unique_ptr<BoronGuiBackends::IBackend>& getBackend();
 private:
-	static std::unique_ptr<BoronGuiBackends::Backends> m_backend;
+	static std::unique_ptr<BoronGuiBackends::IBackend> s_backend;
 
-	static std::vector<Vertex2d> m_vertices;
-	static std::vector<uint32_t> m_indicies;
+	static std::vector<Vertex2d> s_vertices;
+	static std::vector<uint32_t> s_indicies;
 
-	static std::vector<Borongui::Widget*> widgets;
-	static bool m_inited;
+	static std::vector<Borongui::Widget*> s_widgets;
+	static bool s_inited;
 };

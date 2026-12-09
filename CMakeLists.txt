@@ -204,7 +204,7 @@ add_executable(BoronEngine
     Core/Graphics/BoronGui/BoronGui.cpp
     Core/Graphics/BoronGui/Widgets/Frame.cpp
 
-    Core/Graphics/BoronGui/Backends/Backends.h
+    "Core/Graphics/BoronGui/Backends/IBackend.h"
 
     Core/Graphics/BoronGui/Widgets/Widget.cpp
 

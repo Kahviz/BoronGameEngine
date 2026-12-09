@@ -2,7 +2,7 @@
 
 #include <filesystem>
 
-#include "Backends.h"
+#include "IBackend.h"
 #include "GuiTexture/GuiTextureManager.h"
 
 #if DIRECTX11 == 1
@@ -268,6 +268,10 @@ void BoronGui_implDX11::InitGraphics() {
 
 void BoronGui_implDX11::SetBoronGuiNeeds(Borongui::BoronGuiNeeds& p_boronGuiNeeds) {
 	s_boronGuiNeeds = p_boronGuiNeeds;
+}
+
+Borongui::BoronGuiNeeds& BoronGui_implDX11::getBoronGuiNeeds() {
+    return s_boronGuiNeeds;
 }
 
 void BoronGui_implDX11::UpdatePerFrameOBJ(Borongui::PerFrameStuct& p_perFrameStuct) {}
