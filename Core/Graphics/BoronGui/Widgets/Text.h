@@ -8,7 +8,6 @@ namespace Borongui {
 	class Text : public Widget {
 	public:
 		Text() {
-
 		}
 
 		void updateSettings() override;
@@ -17,7 +16,7 @@ namespace Borongui {
 	private:
 		std::string m_text{};
 		Borongui::TextLayout m_textLayout{};
-
+		
 		int m_lineHeight = 20;
 	};
 }

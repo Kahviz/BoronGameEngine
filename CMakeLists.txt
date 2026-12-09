@@ -234,6 +234,8 @@ add_executable(BoronEngine
     Core/Graphics/BoronGui/Font/IFontLoader.h
     Core/Graphics/BoronGui/Font/IFontLoader.cpp
 
+    Core/Graphics/BoronGui/Font/FontVertex.h
+
     #backends
     Core/Graphics/BoronGui/Backends/BoronGui_implVulkan.h
     Core/Graphics/BoronGui/Backends/BoronGui_implVulkan.cpp
