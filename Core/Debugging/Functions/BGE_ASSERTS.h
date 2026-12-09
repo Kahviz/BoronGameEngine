@@ -14,13 +14,12 @@
 
 #ifdef _DEBUG
 	template<typename T>
-	void BGE_ASSERT_PTR_IMPL(
+	bool BGE_ASSERT_PTR_IMPL(
 		const T& ptr,
 		const std::string& message,
 		const std::source_location& location = std::source_location::current())
 	{
-		if (ptr == nullptr)
-		{
+		if (ptr == nullptr) {
 			std::string errorMsg = std::format(
 				"BGE_ASSERT_PTR failed: pointer is nullptr!\n"
 				"Message: {}\n"
@@ -31,11 +30,15 @@
 			);
 
 			CreateError(errorMsg);
+
+			return false;
 		}
+
+		return true;
 	}
 
 	template<typename T>
-	void BGE_ASSERT_CONDITION_IMPL(T&& condition, const std::string& message,
+	bool BGE_ASSERT_CONDITION_IMPL(T&& condition, const std::string& message,
 		const std::string& conditionStr,
 		const std::source_location& location = std::source_location::current()) {
 		if (!condition) {
@@ -43,12 +46,16 @@
 				conditionStr, message,
 				location.file_name(), location.line());
 			CreateError(errorMsg);
+
+			return false;
 		}
+
+		return true;
 	}
 
 
 	template<typename Result>
-	void BGE_ASSERT_VKRESULT_IMPL(Result result, const std::string& message,
+	bool BGE_ASSERT_VKRESULT_IMPL(Result result, const std::string& message,
 		const std::string& conditionStr = "",
 		const std::source_location& location = std::source_location::current()) {
 
@@ -82,19 +89,19 @@
 					std::exit(-100);
 				}
 		#endif
+
+		return true;
 	}
 
 	template<typename HResult>
-	void BGE_ASSERT_HRESULT_IMPL(
+	bool BGE_ASSERT_HRESULT_IMPL(
 		HResult result,
 		const std::string& message,
 		const std::string& conditionStr = "",
 		const std::source_location& location = std::source_location::current())
 	{
 		#if DIRECTX11 == 1
-
-			if (FAILED(result))
-			{
+			if (FAILED(result)) {
 				_com_error err(result);
 				std::string errorName = err.ErrorMessage();
 
@@ -111,21 +118,30 @@
 				);
 
 				CreateError(errorMsg);
+
+				return false;
 			}
 
 		#endif
+
+		return true;
 	}
 	template<typename T>
-	void BGE_ASSERT_VK_HANDLE_IMPL(T handle, const std::string& message,
+	bool BGE_ASSERT_VK_HANDLE_IMPL(T handle, const std::string& message,
 		const std::source_location& location = std::source_location::current()) {
 		#if VULKAN == 1
-				if (handle == VK_NULL_HANDLE) {
-					std::string errorMsg = std::format("BGE_ASSERT failed: Vulkan handle is VK_NULL_HANDLE!\nMessage: {}\nFile: {} (line: {})",
-						message,
-						location.file_name(), location.line());
-					CreateError(errorMsg);
-				}
+			if (handle == VK_NULL_HANDLE) {
+				std::string errorMsg = std::format("BGE_ASSERT failed: Vulkan handle is VK_NULL_HANDLE!\nMessage: {}\nFile: {} (line: {})",
+					message,
+					location.file_name(), location.line());
+
+				CreateError(errorMsg);
+
+				return false;
+			}
 		#endif
+
+		return true;
 	}
 
 	#define BGE_VK_ASSERT(handle, message) \

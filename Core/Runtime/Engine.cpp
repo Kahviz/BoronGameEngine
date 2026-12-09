@@ -68,10 +68,10 @@ Engine::Engine()
 
     fontLoader->load(fontLoadingStruct);
 
-
     if (!ImGuiInited) {
         std::cout << "ImGui version: " << IMGUI_VERSION << std::endl;
         IMGUI_CHECKVERSION();
+
         ImGuiContext* context = ImGui::CreateContext();
 
         ImGui::SetCurrentContext(context);
