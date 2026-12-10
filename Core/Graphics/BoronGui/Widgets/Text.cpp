@@ -19,3 +19,7 @@ void Borongui::Text::setLineHeight(const int& p_lineHeight) {
 
 	m_lineHeight = p_lineHeight;
 }
+
+const Borongui::TextLayout& Borongui::Text::getTextLayout() const {
+	return m_textLayout;
+}

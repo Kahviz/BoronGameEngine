@@ -3,9 +3,11 @@
 #include <string>
 #include <vector>
 #include <unordered_map>
+#include <memory>
 
 #include <stb_truetype.h>
 
+#include "IFontLoader.h"
 #include "BoronMathLibrary.h"
 
 namespace Borongui {
@@ -39,12 +41,13 @@ namespace Borongui {
         const std::vector<unsigned char>& getAtlasPixels() const;
 
         const stbtt_fontinfo& getFontInfo() const;
-        const int& getFontSize() const;
         const GPUVector2& getAtlasSize() const;
 
         const Borongui::Glyph& getGlyph(const char& p_character) const;
 
         const int& getKerning(char p_first, char p_second) const;
+        const int& getFontSize() const;
+
         const float& getScale() const;
     private:
         std::unordered_map<char, Glyph> m_glyphs{};
@@ -58,6 +61,6 @@ namespace Borongui {
         float m_scale = 0;
         bool m_isLoaded = false;
 
-        GPUVector2 m_atlasSize{ 512,512 };
+        GPUVector2 m_atlasSize{ 512,512 }
     };
 };

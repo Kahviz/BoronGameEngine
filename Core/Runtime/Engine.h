@@ -53,6 +53,7 @@ public:
 
     //BoronGui
     Borongui::Font m_boronRobotoFont{};
+    std::unique_ptr<Borongui::IFontLoader> m_fontLoader = Borongui::Creators::CreateFontLoader();
 
     //ECS
     ECS m_ecs{};

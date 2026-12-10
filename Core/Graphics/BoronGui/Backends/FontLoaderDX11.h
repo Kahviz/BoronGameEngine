@@ -9,7 +9,7 @@ class FontLoaderDX11 : public Borongui::IFontLoader {
 public:
 	const bool& ILoad(Borongui::FontLoadingStruct& p_fontLoadingStruct) override;
 
-	const ID3D11ShaderResourceView& getFontTextureSRV() const;
+	ID3D11ShaderResourceView& getFontTextureSRV() const;
 	const Borongui::FontLoadingStruct& getFontLoadingStruct() const;
 private:
 	const bool& CreateFontTexture();

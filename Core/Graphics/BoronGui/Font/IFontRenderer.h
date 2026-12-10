@@ -1,6 +1,13 @@
 #pragma once
+
 #include "Font.h"
+
 #include "TextLayout/TextLayout.h"
+#include "Widgets/Text.h"
+
+#ifdef DrawText //Some windows shii
+#undef DrawText
+#endif
 
 namespace Borongui {
 class IFontRenderer {
@@ -8,8 +15,7 @@ public:
 	const bool& Init();
 	virtual const bool& Destroy() = 0;
 
-	virtual const bool& UploadText(const Borongui::TextLayout& p_textLayout) = 0;
-	virtual const bool& DrawText(const Borongui::Font& p_font) = 0;
+	virtual const bool& DrawText(const Borongui::Text& p_text) = 0;
 
 	const bool& isInited();
 private:

@@ -52,7 +52,7 @@ const bool& Borongui::FontLoaderDX11::CreateFontTexture() {
     return true;
 }
 
-const ID3D11ShaderResourceView& Borongui::FontLoaderDX11::getFontTextureSRV() const {
+ID3D11ShaderResourceView& Borongui::FontLoaderDX11::getFontTextureSRV() const {
     return *m_fontTextureSRV.Get();
 }
 

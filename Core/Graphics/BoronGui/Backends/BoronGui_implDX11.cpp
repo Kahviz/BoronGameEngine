@@ -79,13 +79,9 @@ void BoronGui_implDX11::CreateSamplerState() {
     desc.MinLOD = 0.0f;
     desc.MaxLOD = D3D11_FLOAT32_MAX;
 
-    BGE_ASSERT_HRESULT(
-        s_boronGuiNeeds.device->CreateSamplerState(
-            &desc,
-            &s_samplerState
-        ), "Failed to create samplerState"
-    );
+    BGE_ASSERT_HRESULT(s_boronGuiNeeds.device->CreateSamplerState(&desc, &s_samplerState), "Failed to create samplerState");
 }
+
 void BoronGui_implDX11::CreateViewportConstantBuffer() {
     D3D11_BUFFER_DESC desc{};
 
@@ -255,15 +251,11 @@ void BoronGui_implDX11::InitGraphics() {
     D3D11_BUFFER_DESC indexBufferDesc{};
 
     indexBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
-    indexBufferDesc.ByteWidth = sizeof(uint32_t) * 1000;
+    indexBufferDesc.ByteWidth = sizeof(uint32_t) * 1000; //Gotta make it auto resize itself 1000 indices is too low
     indexBufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
     indexBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
 
-    BGE_ASSERT_HRESULT(s_boronGuiNeeds.device->CreateBuffer(
-        &indexBufferDesc,
-        nullptr,
-        &s_indexBuffer
-    ), "Failed to create indexBuffer");
+    BGE_ASSERT_HRESULT(s_boronGuiNeeds.device->CreateBuffer(&indexBufferDesc, nullptr, &s_indexBuffer), "Failed to create indexBuffer");
 
     CreateInfo("BoronGui DX11 graphics init");
 }

@@ -3,7 +3,7 @@
 #include "Logger/Logger.h"
 
 const bool& Borongui::TextLayout::Build(const std::string& p_text, const Borongui::Font& p_font, const int& p_lineHeight) {
-    m_mesh.clear();
+    m_vertices.clear();
     m_indices.clear();
 
 	if (!p_font.isLoaded()) {
@@ -39,12 +39,12 @@ const bool& Borongui::TextLayout::Build(const std::string& p_text, const Borongu
             float x1 = x0 + glyph.size.x();
             float y1 = y0 + glyph.size.y();
 
-            uint32_t startIndex = static_cast<uint32_t>(m_mesh.size());
+            uint32_t startIndex = static_cast<uint32_t>(m_vertices.size());
 
-            m_mesh.emplace_back(GPUVector2(x0, y0), GPUVector2(glyph.uv1.x(), glyph.uv1.y()));
-            m_mesh.emplace_back(GPUVector2(x1, y0), GPUVector2(glyph.uv2.x(), glyph.uv1.y()));
-            m_mesh.emplace_back(GPUVector2(x1, y1), GPUVector2(glyph.uv2.x(), glyph.uv2.y()));
-            m_mesh.emplace_back(GPUVector2(x0, y1), GPUVector2(glyph.uv1.x(), glyph.uv2.y()));
+            m_vertices.emplace_back(GPUVector2(x0, y0), GPUVector2(glyph.uv1.x(), glyph.uv1.y()));
+            m_vertices.emplace_back(GPUVector2(x1, y0), GPUVector2(glyph.uv2.x(), glyph.uv1.y()));
+            m_vertices.emplace_back(GPUVector2(x1, y1), GPUVector2(glyph.uv2.x(), glyph.uv2.y()));
+            m_vertices.emplace_back(GPUVector2(x0, y1), GPUVector2(glyph.uv1.x(), glyph.uv2.y()));
 
             m_indices.push_back(startIndex + 0);
             m_indices.push_back(startIndex + 1);
@@ -62,4 +62,12 @@ const bool& Borongui::TextLayout::Build(const std::string& p_text, const Borongu
     m_previousCharacter = '\0';
 
 	return true;
+}
+
+const std::vector<FontVertex>& Borongui::TextLayout::getVertices() const {
+    return m_vertices;
+}
+
+const std::vector<uint32_t>& Borongui::TextLayout::getIndices() const {
+    return m_indices;
 }

@@ -58,15 +58,12 @@ Engine::Engine()
 
     m_boronRobotoFont.Load(fontPath.string());
 
-    //Font to gpu
     Borongui::FontLoadingStruct fontLoadingStruct{};
 
     fontLoadingStruct.device = window.getGraphics()->getDevice();
     fontLoadingStruct.font = m_boronRobotoFont;
 
-    std::unique_ptr<Borongui::IFontLoader> fontLoader = Borongui::Creators::CreateFontLoader();
-
-    fontLoader->load(fontLoadingStruct);
+    m_fontLoader->load(fontLoadingStruct);
 
     if (!ImGuiInited) {
         std::cout << "ImGui version: " << IMGUI_VERSION << std::endl;

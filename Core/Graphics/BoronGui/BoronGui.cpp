@@ -34,14 +34,16 @@ void BoronGui::InitBoronGui(Borongui::BoronGuiNeeds& p_boronGuiNeeds) {
         s_backend->SetBoronGuiNeeds(p_boronGuiNeeds);
         s_backend->Init();
 
-		CreateInfo("Initing BoronGui");
+		CreateInfo("Initing BoronGui was succesful");
 
         s_inited = true;
 	}
 }
 
 void BoronGui::SubmitWidget(Borongui::Widget& p_widget) {
-	BGE_ASSERT_PTR(&p_widget, "Widget cannot be nullptr!");
+    if (BGE_ASSERT_PTR(&p_widget, "Widget cannot be nullptr!")) {
+        return;
+    }
 
     s_widgets.push_back(&p_widget);
 }
