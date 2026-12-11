@@ -56,15 +56,6 @@ Engine::Engine()
 
     fs::path fontPath = fonts / "RobotoFont.ttf";
 
-    m_boronRobotoFont.Load(fontPath.string());
-
-    Borongui::FontLoadingStruct fontLoadingStruct{};
-
-    fontLoadingStruct.device = window.getGraphics()->getDevice();
-    fontLoadingStruct.font = m_boronRobotoFont;
-
-    m_fontLoader->load(fontLoadingStruct);
-
     if (!ImGuiInited) {
         std::cout << "ImGui version: " << IMGUI_VERSION << std::endl;
         IMGUI_CHECKVERSION();
@@ -211,6 +202,21 @@ int Engine::EngineRun() {
     #endif
 
     BoronGui::InitBoronGui(boronGuiNeeds);
+    if (!m_fontRenderer->Init()) {
+        CreateError("FontRenderer initialization failed");
+        return 1;
+    };
+
+    fs::path fontPath = fonts / "RobotoFont.ttf";
+
+    m_boronRobotoFont.Load(fontPath.string());
+
+    Borongui::FontLoadingStruct fontLoadingStruct{};
+
+    fontLoadingStruct.device = window.getGraphics()->getDevice();
+    fontLoadingStruct.font = m_boronRobotoFont;
+
+    m_fontLoader->load(fontLoadingStruct);
 
     while (!glfwWindowShouldClose(glfwWND)) {
         glfwPollEvents();
@@ -517,7 +523,22 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
         
         static Borongui::Text text{};
 
-        text.setText("\n", m_boronRobotoFont);
+        text.setText("Hello you shit ass screen", m_boronRobotoFont);
+
+        Borongui::FontDrawingStruct fontDrawingStruct{};
+
+        fontDrawingStruct.text = text;
+        fontDrawingStruct.fontLoader = m_fontLoader.get();
+
+#if INEDITOR == 1
+        if (ImGuiInited) {
+            renderer.setRenderTargetToBackBuffer();
+            ImGui::Render();
+            ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+        }
+#endif
+
+        m_fontRenderer->DrawText(fontDrawingStruct); //PLS work like it shou
 
         makeGui.RenderPopUps(deltatime);
     #endif

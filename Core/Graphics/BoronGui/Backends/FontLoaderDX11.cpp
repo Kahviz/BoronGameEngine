@@ -5,7 +5,7 @@
 
 #include <vector>
 
-const bool& Borongui::FontLoaderDX11::ILoad(Borongui::FontLoadingStruct& p_fontLoadingStruct) {
+bool Borongui::FontLoaderDX11::ILoad(Borongui::FontLoadingStruct& p_fontLoadingStruct) {
     m_fontLoadingStruct = p_fontLoadingStruct;
 
     if (!CreateFontTexture()) {
@@ -16,7 +16,7 @@ const bool& Borongui::FontLoaderDX11::ILoad(Borongui::FontLoadingStruct& p_fontL
 	return true;
 }
 
-const bool& Borongui::FontLoaderDX11::CreateFontTexture() {
+bool Borongui::FontLoaderDX11::CreateFontTexture() {
     D3D11_TEXTURE2D_DESC desc{};
 
     desc.Width = m_fontLoadingStruct.font.getAtlasSize().x;

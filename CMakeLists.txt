@@ -204,7 +204,7 @@ add_executable(BoronEngine
     Core/Graphics/BoronGui/BoronGui.cpp
     Core/Graphics/BoronGui/Widgets/Frame.cpp
 
-    "Core/Graphics/BoronGui/Backends/IBackend.h"
+    Core/Graphics/BoronGui/Backends/IBackend.h
 
     Core/Graphics/BoronGui/Widgets/Widget.cpp
 
@@ -238,6 +238,9 @@ add_executable(BoronEngine
 
     Core/Graphics/BoronGui/Font/IFontRenderer.h
     Core/Graphics/BoronGui/Font/IFontRenderer.cpp
+
+    #structs
+    Core/Graphics/BoronGui/Structs/FontLoadingStruct.h
 
     #backends
     Core/Graphics/BoronGui/Backends/BoronGui_implVulkan.h
@@ -364,6 +367,7 @@ target_include_directories(BoronEngine PRIVATE
     #Borongui
     Core/Graphics/BoronGui/
     Core/Graphics/BoronGui/Font/
+    Core/Graphics/BoronGui/Structs/
 )
 
 set(IMGUI_SOURCES

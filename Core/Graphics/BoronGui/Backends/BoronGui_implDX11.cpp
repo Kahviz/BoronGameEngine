@@ -384,7 +384,7 @@ void Borongui::BoronGui_implDX11::DrawBatch() {
 
     s_boronGuiNeeds.deviceContext->PSSetSamplers(0, 1, s_samplerState.GetAddressOf());
 
-    s_boronGuiNeeds.deviceContext->PSSetShaderResources(0,static_cast<UINT>(s_textures.size()), s_textures.data());
+    s_boronGuiNeeds.deviceContext->PSSetShaderResources(0, static_cast<UINT>(s_textures.size()), s_textures.data());
 
     s_boronGuiNeeds.deviceContext->VSSetConstantBuffers(0, 1, &cb);
 
@@ -402,6 +402,15 @@ void Borongui::BoronGui_implDX11::DrawBatch() {
     s_boronGuiNeeds.deviceContext->PSSetShader(s_pixelShader.Get(), nullptr, 0);
 
     s_boronGuiNeeds.deviceContext->DrawIndexed(s_indexCount, 0, 0);
+
+    ID3D11ShaderResourceView* nullSRV = nullptr;
+    s_boronGuiNeeds.deviceContext->PSSetShaderResources(0, 1, &nullSRV);
+
+    ID3D11Buffer* nullCB = nullptr;
+    s_boronGuiNeeds.deviceContext->VSSetConstantBuffers(0, 1, &nullCB);
+
+    s_boronGuiNeeds.deviceContext->VSSetShader(nullptr, nullptr, 0);
+    s_boronGuiNeeds.deviceContext->PSSetShader(nullptr, nullptr, 0);
 }
 
 void Borongui::BoronGui_implDX11::Destroy() {

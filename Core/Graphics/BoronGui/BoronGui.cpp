@@ -213,3 +213,7 @@ void BoronGui::DrawWidgets() {
 std::unique_ptr<BoronGuiBackends::IBackend>& BoronGui::getBackend() {
     return s_backend;
 }
+
+const bool& BoronGui::isInited() {
+    return s_inited;
+}

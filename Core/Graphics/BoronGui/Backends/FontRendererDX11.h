@@ -14,27 +14,36 @@
 namespace Borongui {
 class FontRendrerDX11 : public Borongui::IFontRenderer {
 public:
-	const bool& IInit() override;
-	const bool& Destroy() override;
+	FontRendrerDX11() = default;
 
-	const bool& DrawText(const Borongui::Text& p_text) override;
+	FontRendrerDX11(const FontRendrerDX11&) = delete;
+	FontRendrerDX11& operator=(const FontRendrerDX11&) = delete;
+
+	FontRendrerDX11(FontRendrerDX11&&) = delete;
+	FontRendrerDX11& operator=(FontRendrerDX11&&) = delete;
+
+	bool IInit() override;
+	bool Destroy() override;
+
+	bool DrawText(const FontDrawingStruct& p_fontDrawingStructt) override;
 private:
-	const bool& CompileShaders();
+	bool CompileShaders();
 
-	const bool& CreateInputLayout();
-	const bool& CreateBuffers();
-	const bool& CreateConstantBuffer();
-	const bool& CreateSamplerState();
+	bool CreateInputLayout();
+	bool CreateBuffers();
+	bool CreateConstantBuffer();
+	bool CreateSamplerState();
 
-	const bool& ResizeBuffers();
+	bool ResizeBuffers();
 
-	const bool& UploadText(const Borongui::TextLayout& p_textLayout);
-	const bool& BindShaders();
-	const bool& BindInputLayout();
-	const bool& BindBuffers();
-	const bool& BindFontTexture(const Borongui::FontLoaderDX11& p_fontLoader);
-	const bool& BindSampler();
-
+	bool UploadText(const Borongui::TextLayout& p_textLayout);
+	bool BindShaders();
+	bool BindInputLayout();
+	bool BindBuffers();
+	bool BindFontTexture(const Borongui::FontLoaderDX11& p_fontLoader);
+	bool BindSampler();
+	bool Draw();
+	bool UpdateConstantBuffers();
 	Microsoft::WRL::ComPtr<ID3DBlob> m_vertexShaderBlob{};
 	Microsoft::WRL::ComPtr<ID3DBlob> m_pixelShaderBlob{};
 

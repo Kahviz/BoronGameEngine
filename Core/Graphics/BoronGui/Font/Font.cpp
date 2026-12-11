@@ -151,7 +151,7 @@ void Borongui::Font::Destroy() {
 	m_isLoaded = false;
 }
 
-const bool& Borongui::Font::isLoaded() const {
+bool Borongui::Font::isLoaded() const {
 	return m_isLoaded;
 }
 

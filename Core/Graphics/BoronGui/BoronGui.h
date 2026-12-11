@@ -33,6 +33,7 @@ public:
 	static void DrawWidgets();
 
 	static std::unique_ptr<BoronGuiBackends::IBackend>& getBackend();
+	static const bool& isInited();
 private:
 	static std::unique_ptr<BoronGuiBackends::IBackend> s_backend;
 

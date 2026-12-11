@@ -2,8 +2,7 @@
 
 #include "Font.h"
 
-#include "TextLayout/TextLayout.h"
-#include "Widgets/Text.h"
+#include "BoronGuiTypes.h"
 
 #ifdef DrawText //Some windows shii
 #undef DrawText
@@ -12,14 +11,14 @@
 namespace Borongui {
 class IFontRenderer {
 public:
-	const bool& Init();
-	virtual const bool& Destroy() = 0;
+	bool Init();
+	virtual bool Destroy() = 0;
 
-	virtual const bool& DrawText(const Borongui::Text& p_text) = 0;
+	virtual bool DrawText(const FontDrawingStruct& p_fontDrawingStruct) = 0;
 
-	const bool& isInited();
+	bool isInited();
 private:
-	virtual const bool& IInit() = 0;
+	virtual bool IInit() = 0;
 
 	bool m_inited = false;
 };

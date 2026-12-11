@@ -2,7 +2,7 @@
 
 #include "Logger/Logger.h"
 
-const bool& Borongui::TextLayout::Build(const std::string& p_text, const Borongui::Font& p_font, const int& p_lineHeight) {
+bool Borongui::TextLayout::Build(const std::string& p_text, const Borongui::Font& p_font, const int& p_lineHeight) {
     m_vertices.clear();
     m_indices.clear();
 

@@ -6,6 +6,10 @@
 #include "GraphicsBackends.h"
 #include "Font.h"
 
+#include "Widgets/Text.h"
+
+#include "IFontLoader.h"
+
 namespace Borongui {
 #if DIRECTX11 == 1
     struct PerFrameStuct {
@@ -19,10 +23,9 @@ namespace Borongui {
         IDXGISwapChain* swapChain = nullptr;
     };
 
-    struct FontLoadingStruct {
-        ID3D11Device* device = nullptr;
-
-        Borongui::Font font{};
+    struct FontDrawingStruct {
+        Borongui::IFontLoader* fontLoader = nullptr;
+        Borongui::Text text;
     };
 #endif
 

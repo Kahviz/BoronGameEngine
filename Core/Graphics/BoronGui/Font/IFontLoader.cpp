@@ -8,8 +8,9 @@
 #include "Backends/FontLoaderDX11.h"
 #endif
 
-const bool& Borongui::IFontLoader::load(Borongui::FontLoadingStruct& p_fontLoadingStruct) {
+bool Borongui::IFontLoader::load(Borongui::FontLoadingStruct& p_fontLoadingStruct) {
 	if (isLoaded()) {
+		CreateError("Already loaded");
 		return false;
 	}
 
@@ -31,14 +32,22 @@ const bool& Borongui::IFontLoader::load(Borongui::FontLoadingStruct& p_fontLoadi
 		return false;
 	}
 
-	if (!fontPixels.data()) {
-		CreateError("fontPixels.data() cannot be nullptr");
+	if (fontPixels.empty()) {
+		CreateError("Font pixel data is empty");
+		return false;
 	}
 
-	return ILoad(p_fontLoadingStruct);
+	if (!ILoad(p_fontLoadingStruct)) {
+		CreateError("Failed to load the font with the backend");
+		return false;
+	}
+
+	m_loaded = true;
+
+	return true;
 }
 
-const bool& Borongui::IFontLoader::isLoaded() const {
+bool Borongui::IFontLoader::isLoaded() const {
 	return m_loaded;
 }
 

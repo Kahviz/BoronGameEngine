@@ -32,7 +32,7 @@ namespace Borongui {
         bool Load(const std::string& p_path);
         void Destroy();
 
-        const bool& isLoaded() const;
+        bool isLoaded() const;
 
         const std::unordered_map<char, Glyph>& getGlyphs();
 

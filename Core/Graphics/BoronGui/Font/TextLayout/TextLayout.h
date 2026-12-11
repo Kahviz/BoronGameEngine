@@ -11,7 +11,7 @@
 namespace Borongui {
 	class TextLayout {
 	public:
-        const bool& Build(const std::string& p_text, const Borongui::Font& p_font, const int& p_lineHeight);
+        bool Build(const std::string& p_text, const Borongui::Font& p_font, const int& p_lineHeight);
         const std::vector<FontVertex>& getVertices() const;
         const std::vector<uint32_t>& getIndices() const;
 	private:

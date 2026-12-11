@@ -14,7 +14,7 @@
 
 #include "Logger/Logger.h"
 
-const bool& Borongui::IFontRenderer::Init() {
+bool Borongui::IFontRenderer::Init() {
 	if (m_inited) {
 		CreateError("Already inited");
 		return false;
@@ -25,7 +25,7 @@ const bool& Borongui::IFontRenderer::Init() {
 	return IInit();
 }
 
-const bool& Borongui::IFontRenderer::isInited() {
+bool Borongui::IFontRenderer::isInited() {
 	return m_inited;
 }
 

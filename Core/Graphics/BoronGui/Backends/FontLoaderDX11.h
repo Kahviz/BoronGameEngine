@@ -3,16 +3,17 @@
 #include <d3d11.h>
 
 #include "Font/IFontLoader.h"
+#include "BoronGuiTypes.h"
 
 namespace Borongui {
 class FontLoaderDX11 : public Borongui::IFontLoader {
 public:
-	const bool& ILoad(Borongui::FontLoadingStruct& p_fontLoadingStruct) override;
+	bool ILoad(Borongui::FontLoadingStruct& p_fontLoadingStruct) override;
 
 	ID3D11ShaderResourceView& getFontTextureSRV() const;
 	const Borongui::FontLoadingStruct& getFontLoadingStruct() const;
 private:
-	const bool& CreateFontTexture();
+	bool CreateFontTexture();
 
 	Borongui::FontLoadingStruct m_fontLoadingStruct{};
 

@@ -3,7 +3,9 @@
 #include "BoronGui.h"
 #include "FontLoaderDX11.h"
 
-const bool& Borongui::FontRendrerDX11::IInit() {
+#include "GLOBALS.h"
+
+bool Borongui::FontRendrerDX11::IInit() {
 	if (!CompileShaders()) {
 		CreateError("Failed to compile dx11 text shaders");
 		return false;
@@ -28,28 +30,45 @@ const bool& Borongui::FontRendrerDX11::IInit() {
         CreateError("Failed to create samplerState");
         return false;
     }
+    
     CreateInfo("FontRenderer for DX11 text is inited");
 
 	return true;
 }
 
-const bool& Borongui::FontRendrerDX11::Destroy() {
+bool Borongui::FontRendrerDX11::Destroy() {
+    m_currentIndexCount = 0;
+    m_allocetedIndexCount = 0;
+
+    m_currentVertexCount = 0;
+    m_allocetedVertexCount = 0;
+
 	return true;
 }
 
-const bool& Borongui::FontRendrerDX11::UploadText(const Borongui::TextLayout& p_textLayout) {
+bool Borongui::FontRendrerDX11::UploadText(const Borongui::TextLayout& p_textLayout) {
     const std::vector<FontVertex>& vertices = p_textLayout.getVertices();
     const std::vector<uint32_t>& indices = p_textLayout.getIndices();
 
     if (vertices.empty() || indices.empty()) {
+        CreateInfo("Verts or indices are empty");
+        return false;
+    }
+
+    if (m_vertexBuffer.Get() == nullptr || m_indexBuffer == nullptr) {
+        CreateError("VertexBuffer or indexbuffer is nullptr");
+
         return false;
     }
 
     const UINT vertexSize = static_cast<UINT>(vertices.size() * sizeof(FontVertex));
     const UINT indexSize = static_cast<UINT>(indices.size() * sizeof(uint32_t));
 
-    if (indexSize >= m_allocetedIndexCount || vertexSize >= m_allocetedVertexCount) {
-        ResizeBuffers();
+    if (vertices.size() > m_allocetedVertexCount || indices.size() > m_allocetedIndexCount) {
+        CreateError("Resize!");
+        if (!ResizeBuffers()) {
+            return false;
+        }
     }
 
     ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext;
@@ -61,25 +80,34 @@ const bool& Borongui::FontRendrerDX11::UploadText(const Borongui::TextLayout& p_
 
     D3D11_MAPPED_SUBRESOURCE mapped{};
 
-    context->Map(m_vertexBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped);
+    BGE_ASSERT_HRESULT(context->Map(m_vertexBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped), "Failed to map vertexBuffer");
 
     memcpy(mapped.pData, vertices.data(), vertexSize);
+
     context->Unmap(m_vertexBuffer.Get(), 0);
 
-    context->Map(m_indexBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped);
+    BGE_ASSERT_HRESULT(context->Map(m_indexBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped), "Failed to map indexBuffer");
 
     memcpy(mapped.pData, indices.data(), indexSize);
     context->Unmap(m_indexBuffer.Get(), 0);
 
+    m_currentIndexCount = static_cast<uint32_t>(indices.size());
+    m_currentVertexCount = static_cast<uint32_t>(vertices.size());
+
 	return true;
 }
 
-const bool& Borongui::FontRendrerDX11::DrawText(const Borongui::Text& p_text) {
-    if (!UploadText(p_text.getTextLayout())) {
+bool Borongui::FontRendrerDX11::DrawText(const FontDrawingStruct& p_fontDrawingStruct) {
+    if (!UploadText(p_fontDrawingStruct.text.getTextLayout())) {
         CreateError("Failed to UploadText");
         return false;
     }
     
+    if (!UpdateConstantBuffers()) {
+        CreateError("Failed to UpdateConstantBuffers");
+        return false;
+    }
+
     if (!BindShaders()) {
         CreateError("Failed to BindShaders");
         return false;
@@ -100,10 +128,26 @@ const bool& Borongui::FontRendrerDX11::DrawText(const Borongui::Text& p_text) {
         return false;
     }
 
+    auto* fontLoader = dynamic_cast<const Borongui::FontLoaderDX11*>(p_fontDrawingStruct.fontLoader); //TODO: MAKE THIS NOT USE THIS SHITTY CAST
+
+    if (!fontLoader) {
+        return false;
+    }
+
+    if (!BindFontTexture(*fontLoader)) {
+        CreateError("Failed to bindFontTexture");
+        return false;
+    }
+
+    if (!Draw()) {
+        CreateError("Failed to Draw");
+        return false;
+    }
+
     return true;
 }
 
-const bool& Borongui::FontRendrerDX11::BindShaders() {
+bool Borongui::FontRendrerDX11::BindShaders() {
     ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext;
 
     if (!context) {
@@ -117,7 +161,7 @@ const bool& Borongui::FontRendrerDX11::BindShaders() {
     return true;
 }
 
-const bool& Borongui::FontRendrerDX11::BindInputLayout() {
+bool Borongui::FontRendrerDX11::BindInputLayout() {
     ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext;
 
     if (!context) {
@@ -130,7 +174,7 @@ const bool& Borongui::FontRendrerDX11::BindInputLayout() {
     return true;
 }
 
-const bool& Borongui::FontRendrerDX11::BindBuffers() {
+bool Borongui::FontRendrerDX11::BindBuffers() {
     ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext;
 
     if (!context) {
@@ -138,18 +182,20 @@ const bool& Borongui::FontRendrerDX11::BindBuffers() {
         return false;
     }
 
-    context->PSSetConstantBuffers(0, 1, &m_viewportConstantBuffer);
+    context->VSSetConstantBuffers(0, 1, m_viewportConstantBuffer.GetAddressOf());
 
     UINT stride = sizeof(FontVertex);
     UINT offset = 0;
 
-    context->IASetVertexBuffers(0, 1, &m_vertexBuffer, &stride, &offset);
+    context->IASetVertexBuffers(0, 1, m_vertexBuffer.GetAddressOf(), &stride, &offset);
     context->IASetIndexBuffer(m_indexBuffer.Get(), DXGI_FORMAT_R32_UINT, 0);
+
+    context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
     return true;
 }
 
-const bool& Borongui::FontRendrerDX11::BindFontTexture(const FontLoaderDX11& p_fontLoader) {
+bool Borongui::FontRendrerDX11::BindFontTexture(const FontLoaderDX11& p_fontLoader) {
     ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext;
 
     if (!context) {
@@ -169,7 +215,7 @@ const bool& Borongui::FontRendrerDX11::BindFontTexture(const FontLoaderDX11& p_f
     return true;
 }
 
-const bool& Borongui::FontRendrerDX11::BindSampler() {
+bool Borongui::FontRendrerDX11::BindSampler() {
     ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext;
 
     if (!context) {
@@ -177,13 +223,53 @@ const bool& Borongui::FontRendrerDX11::BindSampler() {
         return false;
     }
 
-    context->PSSetSamplers(0, 1, &m_samplerState);
+    context->PSSetSamplers(0, 1, m_samplerState.GetAddressOf());
     return true;
 }
 
-const bool& Borongui::FontRendrerDX11::CreateInputLayout() {
+bool Borongui::FontRendrerDX11::Draw() {
+    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext;
+
+    if (!context) {
+        CreateError("Context doesnt exist");
+        return false;
+    }
+
+    context->DrawIndexed(m_currentIndexCount, 0, 0);
+
+    return true;
+}
+
+bool Borongui::FontRendrerDX11::UpdateConstantBuffers() {
+    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext;
+
+    if (!context) {
+        CreateError("Context is doesnt exist");
+        return false;
+    }
+
+    D3D11_MAPPED_SUBRESOURCE mapped{};
+
+    if (!BGE_ASSERT_HRESULT(context->Map(m_viewportConstantBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped),"Failed to map viewport constant buffer")) {
+        return false;
+    }
+
+    float viewportData[4] = {
+        static_cast<float>(screen_width),
+        static_cast<float>(screen_height),
+        0.0f,
+        0.0f
+    };
+
+    memcpy(mapped.pData, viewportData, sizeof(viewportData));
+    context->Unmap(m_viewportConstantBuffer.Get(), 0);
+    
+    return true;
+}
+
+bool Borongui::FontRendrerDX11::CreateInputLayout() {
     D3D11_INPUT_ELEMENT_DESC layout[] = {
-        { "POSITION", 0, DXGI_FORMAT_R32G32_FLOAT, 0, offsetof(FontVertex, uv), D3D11_INPUT_PER_VERTEX_DATA, 0},
+        { "POSITION", 0, DXGI_FORMAT_R32G32_FLOAT, 0, offsetof(FontVertex, position), D3D11_INPUT_PER_VERTEX_DATA, 0},
         { "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, offsetof(FontVertex, uv), D3D11_INPUT_PER_VERTEX_DATA, 0 }
     };
 
@@ -196,7 +282,12 @@ const bool& Borongui::FontRendrerDX11::CreateInputLayout() {
     return true;
 }
 
-const bool& Borongui::FontRendrerDX11::CompileShaders() {
+bool Borongui::FontRendrerDX11::CompileShaders() {
+    if (!BoronGui::isInited()) {
+        CreateError("Init Borongui before initing fontRendrer");
+        return false;
+    }
+
     Borongui::BoronGuiNeeds& boronGuiNeeds = BoronGui::getBackend()->getBoronGuiNeeds();
 
     ComPtr<ID3DBlob> errorBlob{};
@@ -247,7 +338,7 @@ const bool& Borongui::FontRendrerDX11::CompileShaders() {
 	return true;
 }
 
-const bool& Borongui::FontRendrerDX11::CreateBuffers() {
+bool Borongui::FontRendrerDX11::CreateBuffers() {
     D3D11_BUFFER_DESC vertexBufferDesc{};
 
     vertexBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
@@ -258,11 +349,12 @@ const bool& Borongui::FontRendrerDX11::CreateBuffers() {
     if (!BGE_ASSERT_HRESULT(BoronGui::getBackend()->getBoronGuiNeeds().device->CreateBuffer(&vertexBufferDesc, nullptr, &m_vertexBuffer), "Failed to create vertexBuffer")) {
         return false;
     }
-    
+    CreateInfo("VertexBuffer created succelful");
+
     D3D11_BUFFER_DESC indexBufferDesc{};
 
     indexBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
-    indexBufferDesc.ByteWidth = sizeof(uint32_t) * m_allocetedVertexCount;
+    indexBufferDesc.ByteWidth = sizeof(uint32_t) * m_allocetedIndexCount;
     indexBufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
     indexBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
 
@@ -270,22 +362,27 @@ const bool& Borongui::FontRendrerDX11::CreateBuffers() {
         return false;
     }
 
+    CreateInfo("IndexBuffer created succelful");
+
     return true;
 }
 
-const bool& Borongui::FontRendrerDX11::ResizeBuffers() {
+bool Borongui::FontRendrerDX11::ResizeBuffers() {
     m_vertexBuffer.Reset();
     m_indexBuffer.Reset();
 
     m_allocetedVertexCount += 120;
     m_allocetedIndexCount += 144;
 
-    CreateBuffers();
+    if (!CreateBuffers()) {
+        CreateError("Failed to resize buffers");
+        return false;
+    }
 
     return true;
 }
 
-const bool& Borongui::FontRendrerDX11::CreateConstantBuffer() {
+bool Borongui::FontRendrerDX11::CreateConstantBuffer() {
     D3D11_BUFFER_DESC desc{};
 
     desc.Usage = D3D11_USAGE_DYNAMIC;
@@ -302,7 +399,7 @@ const bool& Borongui::FontRendrerDX11::CreateConstantBuffer() {
     return true;
 }
 
-const bool& Borongui::FontRendrerDX11::CreateSamplerState() {
+bool Borongui::FontRendrerDX11::CreateSamplerState() {
     D3D11_SAMPLER_DESC desc{};
 
     desc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;

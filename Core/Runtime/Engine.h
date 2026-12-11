@@ -28,6 +28,7 @@
 #include "IRenderer.h"
 
 #include "BoronGui.h"
+#include "IFontRenderer.h"
 
 class Engine {
 public:
@@ -56,6 +57,7 @@ public:
     //BoronGui
     Borongui::Font m_boronRobotoFont{};
     std::unique_ptr<Borongui::IFontLoader> m_fontLoader = Borongui::Creators::CreateFontLoader();
+    std::unique_ptr<Borongui::IFontRenderer> m_fontRenderer = Borongui::Creators::CreateFontRenderer();
 
     //ECS
     ECS m_ecs{};

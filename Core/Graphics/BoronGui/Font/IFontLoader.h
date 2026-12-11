@@ -1,14 +1,14 @@
 #pragma once
 
-#include "BoronGuiTypes.h"
+#include "FontLoadingStruct.h"
 
 namespace Borongui {
 class IFontLoader {
 public:
-	const bool& load(Borongui::FontLoadingStruct& p_fontLoadingStruct);
-	const bool& isLoaded() const;
+	bool load(Borongui::FontLoadingStruct& p_fontLoadingStruct);
+	bool isLoaded() const;
 private:
-	virtual const bool& ILoad(Borongui::FontLoadingStruct& p_fontLoadingStruct) = 0;
+	virtual bool ILoad(Borongui::FontLoadingStruct& p_fontLoadingStruct) = 0;
 
 	bool m_loaded = false;
 };
