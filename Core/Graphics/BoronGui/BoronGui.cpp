@@ -21,12 +21,12 @@ void BoronGui::InitBoronGui(Borongui::BoronGuiNeeds& p_boronGuiNeeds) {
 	bool Inited = false;
 
 	#if VULKAN == 1
-        s_backend = std::make_unique<BoronGui_implVulkan>();
+        s_backend = std::make_unique<Borongui::BoronGui_implVulkan>();
 		Inited = true;
 	#endif
 
 	#if DIRECTX11 == 1
-        s_backend = std::make_unique<BoronGui_implDX11>();
+        s_backend = std::make_unique<Borongui::BoronGui_implDX11>();
         Inited = true;
 	#endif
 

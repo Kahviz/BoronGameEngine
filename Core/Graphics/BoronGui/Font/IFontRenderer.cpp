@@ -9,7 +9,7 @@
 #endif
 
 #if VULKAN == 1
-#error "implement"
+//#error "implement"
 #endif
 
 #include "Logger/Logger.h"

@@ -6,35 +6,35 @@
 #include "GuiTexture/GuiTextureManager.h"
 
 #if DIRECTX11 == 1
-Borongui::BoronGuiNeeds BoronGui_implDX11::s_boronGuiNeeds{};
+Borongui::BoronGuiNeeds Borongui::BoronGui_implDX11::s_boronGuiNeeds{};
 
-ComPtr<ID3D11Buffer> BoronGui_implDX11::s_vertexBuffer{};
-ComPtr<ID3D11Buffer> BoronGui_implDX11::s_indexBuffer{};
+ComPtr<ID3D11Buffer> Borongui::BoronGui_implDX11::s_vertexBuffer{};
+ComPtr<ID3D11Buffer> Borongui::BoronGui_implDX11::s_indexBuffer{};
 
-ComPtr<ID3D11InputLayout> BoronGui_implDX11::s_inputLayout{};
+ComPtr<ID3D11InputLayout> Borongui::BoronGui_implDX11::s_inputLayout{};
 
-ComPtr<ID3D11VertexShader> BoronGui_implDX11::s_vertexShader{};
-ComPtr<ID3D11PixelShader> BoronGui_implDX11::s_pixelShader{};
+ComPtr<ID3D11VertexShader> Borongui::BoronGui_implDX11::s_vertexShader{};
+ComPtr<ID3D11PixelShader> Borongui::BoronGui_implDX11::s_pixelShader{};
 
-ComPtr<ID3DBlob> BoronGui_implDX11::s_vertexShaderBlob{};
-ComPtr<ID3DBlob> BoronGui_implDX11::s_pixelShaderBlob{};
+ComPtr<ID3DBlob> Borongui::BoronGui_implDX11::s_vertexShaderBlob{};
+ComPtr<ID3DBlob> Borongui::BoronGui_implDX11::s_pixelShaderBlob{};
 
-ComPtr<ID3D11BlendState> BoronGui_implDX11::s_blendState{};
+ComPtr<ID3D11BlendState> Borongui::BoronGui_implDX11::s_blendState{};
 
-ComPtr<ID3D11RasterizerState> BoronGui_implDX11::s_rasterizerState{};
+ComPtr<ID3D11RasterizerState> Borongui::BoronGui_implDX11::s_rasterizerState{};
 
-UINT BoronGui_implDX11::s_indexCount{};
+UINT Borongui::BoronGui_implDX11::s_indexCount{};
 
-ComPtr<ID3D11Buffer> BoronGui_implDX11::s_viewportConstantBuffer{};
+ComPtr<ID3D11Buffer> Borongui::BoronGui_implDX11::s_viewportConstantBuffer{};
 
-GPUVector2 BoronGui_implDX11::s_viewportSize{};
+GPUVector2 Borongui::BoronGui_implDX11::s_viewportSize{};
 
-std::vector<ID3D11ShaderResourceView*> BoronGui_implDX11::s_textures{};
-ComPtr<ID3D11SamplerState> BoronGui_implDX11::s_samplerState{};
+std::vector<ID3D11ShaderResourceView*> Borongui::BoronGui_implDX11::s_textures{};
+ComPtr<ID3D11SamplerState> Borongui::BoronGui_implDX11::s_samplerState{};
 
-ComPtr<ID3D11DepthStencilState> BoronGui_implDX11::s_depthStencilState{};
+ComPtr<ID3D11DepthStencilState> Borongui::BoronGui_implDX11::s_depthStencilState{};
 
-void BoronGui_implDX11::Init() {
+void Borongui::BoronGui_implDX11::Init() {
     CreateInfo("Initing BoronGui DX11 backend!");
 
     if (!s_boronGuiNeeds.device || !s_boronGuiNeeds.deviceContext) {
@@ -57,7 +57,7 @@ void BoronGui_implDX11::Init() {
     InitInputLayout();
 }
 
-void BoronGui_implDX11::CreateSamplerState() {
+void Borongui::BoronGui_implDX11::CreateSamplerState() {
     D3D11_SAMPLER_DESC desc{};
 
     desc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
@@ -82,7 +82,7 @@ void BoronGui_implDX11::CreateSamplerState() {
     BGE_ASSERT_HRESULT(s_boronGuiNeeds.device->CreateSamplerState(&desc, &s_samplerState), "Failed to create samplerState");
 }
 
-void BoronGui_implDX11::CreateViewportConstantBuffer() {
+void Borongui::BoronGui_implDX11::CreateViewportConstantBuffer() {
     D3D11_BUFFER_DESC desc{};
 
     desc.Usage = D3D11_USAGE_DYNAMIC;
@@ -101,7 +101,7 @@ void BoronGui_implDX11::CreateViewportConstantBuffer() {
     CreateInfo("Viewport Constant Buffer created");
 }
 
-void BoronGui_implDX11::UpdateViewportConstantBuffer(GPUVector2 p_size) {
+void Borongui::BoronGui_implDX11::UpdateViewportConstantBuffer(GPUVector2 p_size) {
     s_viewportSize = p_size;
 
     if (s_viewportConstantBuffer.Get() == nullptr) {
@@ -128,7 +128,7 @@ void BoronGui_implDX11::UpdateViewportConstantBuffer(GPUVector2 p_size) {
     s_boronGuiNeeds.deviceContext->VSSetConstantBuffers(0, 1, &buffer);
 }
 
-void BoronGui_implDX11::InitInputLayout() {
+void Borongui::BoronGui_implDX11::InitInputLayout() {
     D3D11_INPUT_ELEMENT_DESC layout[] = {
          { "POSITION", 0, DXGI_FORMAT_R32G32_FLOAT, 0, offsetof(Vertex2d, pos), D3D11_INPUT_PER_VERTEX_DATA, 0},
          { "COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, offsetof(Vertex2d, color), D3D11_INPUT_PER_VERTEX_DATA, 0},
@@ -150,7 +150,7 @@ void BoronGui_implDX11::InitInputLayout() {
     );
 }
 
-void BoronGui_implDX11::InitShaders() {
+void Borongui::BoronGui_implDX11::InitShaders() {
     ComPtr<ID3DBlob> errorBlob{};
 
     std::filesystem::path vertexShaderPath = std::filesystem::path(BORONGUI_SHADER_DIR) / "DX11" / "VertexShader.hlsl";
@@ -203,7 +203,7 @@ void BoronGui_implDX11::InitShaders() {
     CreateInfo("PixelShader compiled successfully!");
 }
 
-void BoronGui_implDX11::CreateBlendState() {
+void Borongui::BoronGui_implDX11::CreateBlendState() {
     D3D11_BLEND_DESC desc{};
     desc.RenderTarget[0].BlendEnable = TRUE;
 
@@ -227,7 +227,7 @@ void BoronGui_implDX11::CreateBlendState() {
     );
 }
 
-void BoronGui_implDX11::CreateRasterizerState() {
+void Borongui::BoronGui_implDX11::CreateRasterizerState() {
     D3D11_RASTERIZER_DESC rasterizerDesc{};
 
     rasterizerDesc.CullMode = D3D11_CULL_NONE;
@@ -238,7 +238,7 @@ void BoronGui_implDX11::CreateRasterizerState() {
     BGE_ASSERT_HRESULT(s_boronGuiNeeds.device->CreateRasterizerState(&rasterizerDesc, &s_rasterizerState), "Failed to create Rasterizer State");
 }
 
-void BoronGui_implDX11::InitGraphics() {
+void Borongui::BoronGui_implDX11::InitGraphics() {
     D3D11_BUFFER_DESC vertexBufferDesc{};
 
     vertexBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
@@ -260,17 +260,17 @@ void BoronGui_implDX11::InitGraphics() {
     CreateInfo("BoronGui DX11 graphics init");
 }
 
-void BoronGui_implDX11::SetBoronGuiNeeds(Borongui::BoronGuiNeeds& p_boronGuiNeeds) {
+void Borongui::BoronGui_implDX11::SetBoronGuiNeeds(Borongui::BoronGuiNeeds& p_boronGuiNeeds) {
 	s_boronGuiNeeds = p_boronGuiNeeds;
 }
 
-Borongui::BoronGuiNeeds& BoronGui_implDX11::getBoronGuiNeeds() {
+Borongui::BoronGuiNeeds& Borongui::BoronGui_implDX11::getBoronGuiNeeds() {
     return s_boronGuiNeeds;
 }
 
-void BoronGui_implDX11::UpdatePerFrameOBJ(Borongui::PerFrameStuct& p_perFrameStuct) {}
+void Borongui::BoronGui_implDX11::UpdatePerFrameOBJ(Borongui::PerFrameStuct& p_perFrameStuct) {}
 
-void BoronGui_implDX11::SetScissorRect(const BML::Vec2& p_pos, const BML::Vec2& p_size) {
+void Borongui::BoronGui_implDX11::SetScissorRect(const BML::Vec2& p_pos, const BML::Vec2& p_size) {
     D3D11_RECT rect{};
 
     rect.left = static_cast<LONG>(p_pos.x());
@@ -281,7 +281,7 @@ void BoronGui_implDX11::SetScissorRect(const BML::Vec2& p_pos, const BML::Vec2& 
     s_boronGuiNeeds.deviceContext->RSSetScissorRects(1, &rect);
 }
 
-void BoronGui_implDX11::ReSizeViewport(GPUVector2 p_newSize) {
+void Borongui::BoronGui_implDX11::ReSizeViewport(GPUVector2 p_newSize) {
     D3D11_VIEWPORT viewport{};
 
     viewport.TopLeftX = 0.0f;
@@ -296,7 +296,7 @@ void BoronGui_implDX11::ReSizeViewport(GPUVector2 p_newSize) {
     UpdateViewportConstantBuffer(p_newSize);
 }
 
-void BoronGui_implDX11::UploadBatch(const std::vector<Vertex2d>& p_vertices, const std::vector<uint32_t>& p_indices) {
+void Borongui::BoronGui_implDX11::UploadBatch(const std::vector<Vertex2d>& p_vertices, const std::vector<uint32_t>& p_indices) {
     s_indexCount = 0;
     s_textures.clear();
 
@@ -350,20 +350,8 @@ void BoronGui_implDX11::UploadBatch(const std::vector<Vertex2d>& p_vertices, con
     }
 }
 
-void BoronGui_implDX11::ReSizeViewport(const BML::Vec2& p_newSize) {
-    D3D11_VIEWPORT viewport{};
 
-    viewport.TopLeftX = 0.0f;
-    viewport.TopLeftY = 0.0f;
-    viewport.Width = p_newSize.x();
-    viewport.Height = p_newSize.y();
-    viewport.MinDepth = 0.0f;
-    viewport.MaxDepth = 1.0f;
-
-    s_boronGuiNeeds.deviceContext->RSSetViewports(1, &viewport);
-}
-
-void BoronGui_implDX11::CreateDepthStencilState() {
+void Borongui::BoronGui_implDX11::CreateDepthStencilState() {
     D3D11_DEPTH_STENCIL_DESC desc{};
 
     desc.DepthEnable = FALSE;
@@ -380,7 +368,7 @@ void BoronGui_implDX11::CreateDepthStencilState() {
     );
 }
 
-void BoronGui_implDX11::DrawBatch() {
+void Borongui::BoronGui_implDX11::DrawBatch() {
     if (s_indexCount == 0) {
         return;
     }
@@ -416,7 +404,7 @@ void BoronGui_implDX11::DrawBatch() {
     s_boronGuiNeeds.deviceContext->DrawIndexed(s_indexCount, 0, 0);
 }
 
-void BoronGui_implDX11::Destroy() {
+void Borongui::BoronGui_implDX11::Destroy() {
     s_textures.clear();
 
     s_vertexShader.Reset();

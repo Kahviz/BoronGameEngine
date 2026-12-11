@@ -8,6 +8,7 @@
 
 #include "IBackend.h"
 
+namespace Borongui {
 class BoronGui_implDX11 : public BoronGuiBackends::IBackend {
 public:
     void Init() override;
@@ -32,7 +33,6 @@ public:
 
     void CreateBlendState();
     void CreateRasterizerState();
-    void ReSizeViewport(const BML::Vec2& p_newSize);
     void CreateDepthStencilState();
 private:
     static  Borongui::BoronGuiNeeds s_boronGuiNeeds;
@@ -58,5 +58,6 @@ private:
     static ComPtr<ID3D11SamplerState> s_samplerState;
 
     static ComPtr<ID3D11DepthStencilState> s_depthStencilState;
+};
 };
 #endif

@@ -7,7 +7,6 @@
 
 #include <stb_truetype.h>
 
-#include "IFontLoader.h"
 #include "BoronMathLibrary.h"
 
 namespace Borongui {
@@ -61,6 +60,6 @@ namespace Borongui {
         float m_scale = 0;
         bool m_isLoaded = false;
 
-        GPUVector2 m_atlasSize{ 512,512 }
+        GPUVector2 m_atlasSize{ 512,512 };
     };
 };

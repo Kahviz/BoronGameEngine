@@ -42,7 +42,7 @@ const bool& Borongui::FontRendrerDX11::UploadText(const Borongui::TextLayout& p_
     const std::vector<uint32_t>& indices = p_textLayout.getIndices();
 
     if (vertices.empty() || indices.empty()) {
-        return;
+        return false;
     }
 
     const UINT vertexSize = static_cast<UINT>(vertices.size() * sizeof(FontVertex));

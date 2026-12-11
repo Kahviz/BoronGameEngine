@@ -4,11 +4,12 @@
 
 #if VULKAN == 1
 #include "VulkanBuffer.h"
-#include "Backends.h"
+#include "IBackend.h"
 #include "BoronGuiTypes.h"
 #include "BoronMathLibrary.h"
 
-class BoronGui_implVulkan : public BoronGuiBackends::Backends {
+namespace Borongui {
+class BoronGui_implVulkan : public BoronGuiBackends::IBackend {
 public:
     static void BeginFrame();
     static void SetupRenderState(VkCommandBuffer commandBuffer);
@@ -19,13 +20,13 @@ public:
     static void createTextureDescriptorSet();
     static void resizeTextureDescriptorSet();
     static void updateTextureDescriptors();
-    static const BoronGuiNeeds& getGuiNeeds();
+    static const Borongui::BoronGuiNeeds& getGuiNeeds();
     static void allocateDescriptorSet();
     void Init() override;
     void Destroy() override;
     void ReSizeViewport(GPUVector2 p_newSize) override;
-    void SetBoronGuiNeeds(BoronGuiNeeds& p_boronGuiNeeds) override;
-    void UpdatePerFrameOBJ(PerFrameStuct& p_perFrameStuct) override;
+    void SetBoronGuiNeeds(Borongui::BoronGuiNeeds& p_boronGuiNeeds) override;
+    void UpdatePerFrameOBJ(Borongui::PerFrameStuct& p_perFrameStuct) override;
 
     void UploadBatch(const std::vector<Vertex2d>& p_vertices, const std::vector<uint32_t>& p_indices) override;
     void DrawBatch() override;
@@ -39,7 +40,7 @@ private:
     static GlobalPushConstant s_globalPushConstant;
     static VkShaderModule s_vertShaderModule;
     static VkShaderModule s_fragShaderModule;
-    static BoronGuiNeeds s_boronGuiNeeds;
+    static Borongui::BoronGuiNeeds s_boronGuiNeeds;
     static VkPipelineLayout s_pipelineLayout;
     static VkPipeline s_graphicsPipeline;
     static VulkanBuffer s_vkBuffer;
@@ -56,5 +57,6 @@ private:
     static VkDescriptorPool s_descriptorPool;
 
     static VkDescriptorSetLayout s_textureLayout;
+};
 };
 #endif

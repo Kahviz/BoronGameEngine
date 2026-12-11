@@ -1,10 +1,11 @@
 #pragma once
 
-#include "Font/IFontRenderer.h"
-
 #include <d3d11.h>
 #include <d3dcompiler.h>
 #include <wrl/client.h>
+
+#include "Font/IFontRenderer.h"
+#include "FontLoaderDX11.h"
 
 #ifdef DrawText //Some windows shii
 #undef DrawText
@@ -31,7 +32,7 @@ private:
 	const bool& BindShaders();
 	const bool& BindInputLayout();
 	const bool& BindBuffers();
-	const bool& BindFontTexture(const FontLoaderDX11& p_fontLoader);
+	const bool& BindFontTexture(const Borongui::FontLoaderDX11& p_fontLoader);
 	const bool& BindSampler();
 
 	Microsoft::WRL::ComPtr<ID3DBlob> m_vertexShaderBlob{};

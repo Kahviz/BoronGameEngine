@@ -27,6 +27,8 @@
 
 #include "IRenderer.h"
 
+#include "BoronGui.h"
+
 class Engine {
 public:
     Engine();

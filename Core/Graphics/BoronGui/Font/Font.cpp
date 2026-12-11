@@ -177,10 +177,6 @@ const float& Borongui::Font::getScale() const {
 	return m_scale;
 }
 
-const Borongui::IFontLoader& Borongui::Font::getFontLoader() const {
-	return *m_fontLoader.get();
-}
-
 const std::vector<unsigned char>& Borongui::Font::getFontData() const {
 	return m_fontData;
 }
