@@ -530,13 +530,6 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
         fontDrawingStruct.text = text;
         fontDrawingStruct.fontLoader = m_fontLoader.get();
 
-#if INEDITOR == 1
-        if (ImGuiInited) {
-            renderer.setRenderTargetToBackBuffer();
-            ImGui::Render();
-            ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
-        }
-#endif
 
         m_fontRenderer->DrawText(fontDrawingStruct); //PLS work like it shou
 
