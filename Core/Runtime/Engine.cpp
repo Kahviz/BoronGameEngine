@@ -32,7 +32,7 @@
 #include "Multiplatform/BoronPlatform.h"
 
 Engine::Engine()
-    : window(1280, 800, "BoronEngine")
+    : window(1280, 800, "BoronEngine v. " + std::format("{:.2f}", BGE_VERSION)) //2 decimals
 {
     #ifdef BGE_WIN
         CreateInfo("Win11 detected!");
