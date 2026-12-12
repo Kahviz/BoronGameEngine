@@ -12,12 +12,19 @@ void Borongui::Text::setText(const std::string& p_text) {
 	m_text = p_text;
 
 	if (m_font.isLoaded()) {
-		m_textLayout.Build(p_text, m_font, m_lineHeight);
+		m_textLayout.Build(m_color, p_text, m_font, m_lineHeight);
 	}
 }
 
 void Borongui::Text::setFont(const Borongui::Font p_font) {
 	m_font = p_font;
+}
+
+void Borongui::Text::setTextColor(const GPUVector4& p_color) {
+	m_color.x = p_color.x / 255.0f;
+	m_color.y = p_color.y / 255.0f;
+	m_color.z = p_color.z / 255.0f;
+	m_color.w = p_color.w / 255.0f;
 }
 
 void Borongui::Text::setLineHeight(const int& p_lineHeight) {

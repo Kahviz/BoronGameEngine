@@ -1,9 +1,11 @@
 struct VS_INPUT {
+    float4 color : COLOR;
     float2 position : POSITION;
     float2 uv : TEXCOORD;
 };
 
 struct VS_OUTPUT {
+    float4 color : COLOR;
     float4 position : SV_POSITION;
     float2 uv : TEXCOORD;
 };
@@ -22,6 +24,7 @@ VS_OUTPUT main(VS_INPUT input) {
 
     output.position = float4(ndc, 0.0f, 1.0f);
     output.uv = input.uv;
-
+    output.color = input.color;
+    
     return output;
 }

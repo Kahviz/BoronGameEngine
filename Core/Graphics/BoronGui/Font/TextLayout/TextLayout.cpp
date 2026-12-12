@@ -3,7 +3,7 @@
 #include "Logger/Logger.h"
 #include "Formats/UTF-8.h"
 
-bool Borongui::TextLayout::Build(const std::string& p_text, const Borongui::Font& p_font, const int& p_lineHeight) {
+bool Borongui::TextLayout::Build(const GPUVector4& p_color, const std::string& p_text, const Borongui::Font& p_font, const int& p_lineHeight) {
     m_vertices.clear();
     m_indices.clear();
 

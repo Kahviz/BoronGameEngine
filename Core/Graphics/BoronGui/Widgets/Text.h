@@ -15,12 +15,14 @@ namespace Borongui {
 		void updateSettings() override;
 		void setText(const std::string& p_text);
 		void setFont(const Borongui::Font p_font);
-
+		void setTextColor(const GPUVector4& p_color);
 		void setLineHeight(const int& p_lineHeight);
 
 		const Borongui::TextLayout& getTextLayout() const;
 		const Borongui::Font& getFont() const;
 	private:
+		GPUVector4 m_color{};
+
 		std::string m_text{};
 
 		Borongui::TextLayout m_textLayout{};
