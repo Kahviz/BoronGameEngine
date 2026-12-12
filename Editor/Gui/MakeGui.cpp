@@ -1,20 +1,21 @@
 #include "MakeGui.h"
 
-#include "GLOBALS.h"
-
 #include <algorithm>
 
 #include <imgui.h>
 #include <imgui_internal.h>
+
+#include "GLOBALS.h"
 
 #include "GraphicsBackends.h"
 #include "Runtime/Engine.h"
 #include "Components.h"
 
 struct MeshButton {
-    const char* label;
-    fs::path path;
-    const char* name;
+    const char* label{};
+    const char* name{};
+
+    fs::path path{};
 };
 
 void CreatePlusButton(
@@ -71,9 +72,9 @@ static bool InputTextStd(const char* label, std::string& str)
 }
 
 static MeshButton meshButtons[] = {
-    { "Cube",     assets / "Cube.obj","Cube" },
-    { "Ball",     assets / "Ball.obj",  "Ball" },
-    { "Cylinder", assets / "Cylinder.obj", "Cylinder"}
+    { "Cube","Cube", assets / "Cube.obj" },
+    { "Ball", "Ball", assets / "Ball.obj" },
+    { "Cylinder", "Cylinder", assets / "Cylinder.obj"}
 };
 
 void MakeChildrenNodes(ECS& ecs, EntityECS parent) {
@@ -96,18 +97,15 @@ void MakeChildrenNodes(ECS& ecs, EntityECS parent) {
             bool hasChildren = false;
             
             ecs.Each<HierarchyComponent>(
-                [&](HierarchyComponent& childHierarchy)
-                {
+                [&](HierarchyComponent& childHierarchy) {
                     if (childHierarchy.parent == entity) {
                         hasChildren = true;
                     }
                 }
             );
 
-            if (!hasChildren)
-            {
-                flags |= ImGuiTreeNodeFlags_Leaf |
-                    ImGuiTreeNodeFlags_NoTreePushOnOpen;
+            if (!hasChildren) {
+                flags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
             }
 
             bool open = ImGui::TreeNodeEx(
@@ -117,11 +115,9 @@ void MakeChildrenNodes(ECS& ecs, EntityECS parent) {
                 basic.Name.c_str()
             );
 
-            if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
-            {
+            if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                 ecs.Each<EditorSettingsComponent>(
-                    [&](EntityECS other,
-                        EditorSettingsComponent& otherEditor)
+                    [&](EditorSettingsComponent& otherEditor)
                     {
                         otherEditor.selected = false;
                     }

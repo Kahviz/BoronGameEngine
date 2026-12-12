@@ -476,7 +476,6 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
             makeGui.MakeIMGui(
                 m_ecs,
                 *wnd,
-                reinterpret_cast<float*>(&Color3),
                 false,
                 this,
                 world,
