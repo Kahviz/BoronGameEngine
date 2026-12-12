@@ -583,13 +583,21 @@ void MakeGui::MakeIMViewPort(Window& wnd) {
         }
     }
 
-    #if DIRECTX11 == 1
-        ImGui::Image((ImTextureID)wnd.getGraphics()->getViewport()->GetTextureComPtr().Get(), size);
-    #endif
+    auto* viewport = wnd.getGraphics()->getViewport();
 
-    #if VULKAN == 1
-        ImGui::Image(wnd.getGraphics()->getViewport()->getImGuiTexture(), size);
-    #endif
+    if (viewport) {
+        #if DIRECTX11 == 1
+                auto tex = viewport->GetTextureComPtr();
+                if (tex) {
+                    ImGui::Image((ImTextureID)tex.Get(), size);
+                }
+        #endif
+
+        #if VULKAN == 1
+                ImGui::Image(viewport->getImGuiTexture(), size);
+        #endif
+    }
+
 
     ImGui::End();
 }

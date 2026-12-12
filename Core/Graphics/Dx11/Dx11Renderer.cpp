@@ -270,15 +270,23 @@ void Dx11Renderer::RenderShadowMap(ECS& p_ecs) {
     }
 }
 
-void Dx11Renderer::setRenderTargetToScene() {
-    m_context->OMSetRenderTargets(1, m_sceneRTV.GetAddressOf(), m_sceneDepthStencilView.Get());
-}
-
 void Dx11Renderer::setRenderTargetToBackBuffer() {
-    m_context->OMSetRenderTargets(1, m_target.GetAddressOf(), m_depthStencilView.Get());
+    m_context->OMSetRenderTargets(1, m_target.GetAddressOf(), nullptr);
+
+    D3D11_VIEWPORT vp{ 0, 0, (float)screen_width, (float)screen_height, 0.0f, 1.0f };
+    m_context->RSSetViewports(1, &vp);
 }
 
-void Dx11Renderer::CreateDeviceAndSwapChain(const int p_width, int p_height, HWND p_hWnd) {
+void Dx11Renderer::setRenderTargetToScene() {
+    if (!m_sceneRTV || !m_sceneDepthStencilView) return;
+
+    m_context->OMSetRenderTargets(1, m_sceneRTV.GetAddressOf(), m_sceneDepthStencilView.Get());
+
+    D3D11_VIEWPORT vp{ 0, 0, (float)viewport_width, (float)viewport_height, 0.0f, 1.0f };
+    m_context->RSSetViewports(1, &vp);
+}
+
+void Dx11Renderer::CreateDeviceAndSwapChain(const int& p_width, const int& p_height, HWND p_hWnd) {
     DXGI_SWAP_CHAIN_DESC scd = {};
 
     scd.BufferDesc.Width = p_width;
@@ -580,7 +588,6 @@ void Dx11Renderer::ReSizeWindow(int p_width, int p_height, Window* p_window) {
 
     float aspect = static_cast<float>(p_width) / static_cast<float>(p_height);
 
-    CreateSceneResources(p_width, p_height);
     m_camera.SetProjectionValues(g_FOV, aspect, ZNEAR, ZFAR);
 }
 
@@ -589,6 +596,7 @@ void Dx11Renderer::CreateSceneDepthStencil(int p_width, int p_height) {
     m_sceneDepthStencilView.Reset();
 
     D3D11_TEXTURE2D_DESC desc = {};
+
     desc.Width = static_cast<UINT>(p_width);
     desc.Height = static_cast<UINT>(p_height);
     desc.MipLevels = 1;

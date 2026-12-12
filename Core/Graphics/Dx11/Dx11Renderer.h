@@ -76,7 +76,8 @@ public:
     void CreateShadowResources();
     void RenderShadowMap(ECS& p_ecs);
 private:
-    void CreateDeviceAndSwapChain(const int p_width, int p_height, HWND p_hWnd);
+    void CreateDeviceAndSwapChain(const int& p_width, const int& p_height, HWND p_hWnd);
+
     void CreateViewport(const int& p_width, int p_height);
     void CreateDepthStencil(const int& p_width, int p_height);
     void CreateRenderTarget();

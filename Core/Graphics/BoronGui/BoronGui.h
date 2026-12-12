@@ -20,6 +20,7 @@
 #include "Layout/HorizontalLayout.h"
 
 #include "Font/IFontLoader.h"
+#include "IFontRenderer.h"
 
 class BoronGui {
 public:
@@ -42,4 +43,9 @@ private:
 
 	static std::vector<Borongui::Widget*> s_widgets;
 	static bool s_inited;
+
+	static std::unique_ptr<Borongui::IFontRenderer> s_fontRenderer;
+
+	static std::unique_ptr<Borongui::IFontLoader> s_fontLoader;
+	static Borongui::Font s_font;
 };

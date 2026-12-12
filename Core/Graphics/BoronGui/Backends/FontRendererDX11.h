@@ -6,6 +6,7 @@
 
 #include "Font/IFontRenderer.h"
 #include "FontLoaderDX11.h"
+#include "FontDrawingStruct.h"
 
 #ifdef DrawText //Some windows shii
 #undef DrawText
@@ -24,8 +25,9 @@ public:
 
 	bool IInit() override;
 	bool Destroy() override;
+	bool ReSize(const GPUVector2& p_newSize) override;
 
-	bool DrawText(const FontDrawingStruct& p_fontDrawingStructt) override;
+	bool DrawText(const Borongui::FontDrawingStruct& p_fontDrawingStruct) override;
 private:
 	bool CompileShaders();
 
@@ -64,5 +66,7 @@ private:
 
 	uint32_t m_allocetedVertexCount = 120;
 	uint32_t m_allocetedIndexCount = 144;
+
+	GPUVector2 m_lastSize = { 0,0 };
 };
 };

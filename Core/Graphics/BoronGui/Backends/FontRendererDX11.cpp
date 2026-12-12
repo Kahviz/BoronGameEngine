@@ -46,6 +46,21 @@ bool Borongui::FontRendrerDX11::Destroy() {
 	return true;
 }
 
+bool Borongui::FontRendrerDX11::ReSize(const GPUVector2& p_newSize) {
+    if (m_lastSize.x == p_newSize.x || m_lastSize.y == p_newSize.y) {
+        return false;
+    }
+
+    m_lastSize = p_newSize;
+
+    if (!UpdateConstantBuffers()) {
+        CreateError("Failed to UpdateConstantBuffers");
+        return false;
+    }
+
+    return true;
+}
+
 bool Borongui::FontRendrerDX11::UploadText(const Borongui::TextLayout& p_textLayout) {
     const std::vector<FontVertex>& vertices = p_textLayout.getVertices();
     const std::vector<uint32_t>& indices = p_textLayout.getIndices();
@@ -97,13 +112,10 @@ bool Borongui::FontRendrerDX11::UploadText(const Borongui::TextLayout& p_textLay
 }
 
 bool Borongui::FontRendrerDX11::DrawText(const FontDrawingStruct& p_fontDrawingStruct) {
+    ID3D11DeviceContext* ctx = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext;
+
     if (!UploadText(p_fontDrawingStruct.text.getTextLayout())) {
         CreateError("Failed to UploadText");
-        return false;
-    }
-    
-    if (!UpdateConstantBuffers()) {
-        CreateError("Failed to UpdateConstantBuffers");
         return false;
     }
 
@@ -194,7 +206,7 @@ bool Borongui::FontRendrerDX11::BindBuffers() {
     return true;
 }
 
-bool Borongui::FontRendrerDX11::BindFontTexture(const FontLoaderDX11& p_fontLoader) {
+bool Borongui::FontRendrerDX11::BindFontTexture(const Borongui::FontLoaderDX11& p_fontLoader) {
     ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext;
 
     if (!context) {
@@ -249,7 +261,7 @@ bool Borongui::FontRendrerDX11::UpdateConstantBuffers() {
 
     D3D11_MAPPED_SUBRESOURCE mapped{};
 
-    if (!BGE_ASSERT_HRESULT(context->Map(m_viewportConstantBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped),"Failed to map viewport constant buffer")) {
+    if (!BGE_ASSERT_HRESULT(context->Map(m_viewportConstantBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped), "Failed to map viewport constant buffer")) {
         return false;
     }
 

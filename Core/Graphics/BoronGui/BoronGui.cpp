@@ -4,12 +4,18 @@
 #include "Backends/IBackend.h"
 
 #include "Mouse/Mouse.h"
+#include <FontDrawingStruct.h>
 
-std::unique_ptr<BoronGuiBackends::IBackend> BoronGui::s_backend{};
 std::vector<Borongui::Widget*> BoronGui::s_widgets{};
 
 std::vector<Vertex2d> BoronGui::s_vertices{};
 std::vector<uint32_t> BoronGui::s_indicies{};
+
+std::unique_ptr<BoronGuiBackends::IBackend> BoronGui::s_backend{};
+Borongui::Font BoronGui::s_font{};
+
+std::unique_ptr<Borongui::IFontRenderer> BoronGui::s_fontRenderer = Borongui::Creators::CreateFontRenderer();
+std::unique_ptr<Borongui::IFontLoader> BoronGui::s_fontLoader = Borongui::Creators::CreateFontLoader();
 
 bool BoronGui::s_inited = false;
 
@@ -33,15 +39,20 @@ void BoronGui::InitBoronGui(Borongui::BoronGuiNeeds& p_boronGuiNeeds) {
 	if (Inited) {
         s_backend->SetBoronGuiNeeds(p_boronGuiNeeds);
         s_backend->Init();
+        s_inited = true;
+
+        fs::path fontPath = fonts / "RobotoFont.ttf";
+
+        s_font.Load(fontPath.string());
 
 		CreateInfo("Initing BoronGui was succesful");
 
-        s_inited = true;
+        s_fontRenderer->Init();
 	}
 }
 
 void BoronGui::SubmitWidget(Borongui::Widget& p_widget) {
-    if (BGE_ASSERT_PTR(&p_widget, "Widget cannot be nullptr!")) {
+    if (!BGE_ASSERT_PTR(&p_widget, "Widget cannot be nullptr!")) {
         return;
     }
 
@@ -67,6 +78,7 @@ void BoronGui::Destroy() {
 void BoronGui::ReSizeViewport(GPUVector2 p_newSize) {
     if (s_inited) {
         s_backend->ReSizeViewport(p_newSize);
+        s_fontRenderer->ReSize(p_newSize);
     }
     else {
         CreateWarning("Cannot resize viewport because its not inited");
@@ -203,6 +215,26 @@ void BoronGui::DrawWidgets() {
 
         for (auto index : widget->getIndices()) {
             s_indicies.push_back(vertexOffset + index);
+        }
+
+        Borongui::Text* text = dynamic_cast<Borongui::Text*>(widget);
+
+        if (text) {
+            Borongui::FontLoadingStruct fontLoadingStruct{};
+
+            fontLoadingStruct.device = s_backend->getBoronGuiNeeds().device;
+            fontLoadingStruct.font = text->getFont();
+
+            if (!s_fontLoader->isLoaded()) {
+                s_fontLoader->load(fontLoadingStruct);
+            }
+
+            Borongui::FontDrawingStruct fontDrawingStruct{};
+
+            fontDrawingStruct.text = *text;
+            fontDrawingStruct.fontLoader = s_fontLoader.get();
+
+            s_fontRenderer->DrawText(fontDrawingStruct);
         }
     }
     

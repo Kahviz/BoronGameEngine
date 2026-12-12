@@ -22,11 +22,6 @@ namespace Borongui {
 
         IDXGISwapChain* swapChain = nullptr;
     };
-
-    struct FontDrawingStruct {
-        Borongui::IFontLoader* fontLoader = nullptr;
-        Borongui::Text text;
-    };
 #endif
 
 #if VULKAN == 1

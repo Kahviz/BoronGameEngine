@@ -1,5 +1,7 @@
 #pragma once
 
+#include <memory>
+
 #include "Widget.h"
 
 #include "TextLayout/TextLayout.h"
@@ -11,13 +13,19 @@ namespace Borongui {
 		}
 
 		void updateSettings() override;
-		void setText(const std::string& p_text, const Borongui::Font p_font);
+		void setText(const std::string& p_text);
+		void setFont(const Borongui::Font p_font);
+
 		void setLineHeight(const int& p_lineHeight);
+
 		const Borongui::TextLayout& getTextLayout() const;
+		const Borongui::Font& getFont() const;
 	private:
 		std::string m_text{};
+
 		Borongui::TextLayout m_textLayout{};
-		
+		Borongui::Font m_font{};
+
 		int m_lineHeight = 20;
 	};
 }

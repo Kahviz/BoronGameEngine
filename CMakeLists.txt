@@ -293,7 +293,7 @@ add_executable(BoronEngine
 
     Core/BoronPhysics/Volume/CubeVolume.h
     Core/BoronPhysics/Volume/CubeVolume.cpp
-)
+  "Core/Graphics/BoronGui/Structs/FontDrawingStruct.h")
 
 if(WIN32)
     target_sources(BoronEngine PRIVATE        

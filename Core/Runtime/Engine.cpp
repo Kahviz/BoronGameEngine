@@ -202,21 +202,10 @@ int Engine::EngineRun() {
     #endif
 
     BoronGui::InitBoronGui(boronGuiNeeds);
-    if (!m_fontRenderer->Init()) {
-        CreateError("FontRenderer initialization failed");
-        return 1;
-    };
 
     fs::path fontPath = fonts / "RobotoFont.ttf";
 
     m_boronRobotoFont.Load(fontPath.string());
-
-    Borongui::FontLoadingStruct fontLoadingStruct{};
-
-    fontLoadingStruct.device = window.getGraphics()->getDevice();
-    fontLoadingStruct.font = m_boronRobotoFont;
-
-    m_fontLoader->load(fontLoadingStruct);
 
     while (!glfwWindowShouldClose(glfwWND)) {
         glfwPollEvents();
@@ -339,7 +328,7 @@ EntityECS Engine::AddAMesh(ECS& ecs, const fs::path& Path, const std::string& Na
     return entity;
 }
 
-void ScreenResizerDetector(Window* wnd) {
+void Engine::ScreenResizerDetector(Window* wnd) {
     static int lastWidth = 0, lastHeight = 0;
     glfwGetFramebufferSize(wnd->getWindow(), &screen_width, &screen_height);
 
@@ -357,8 +346,7 @@ void ScreenResizerDetector(Window* wnd) {
     int window_width, window_height;
     glfwGetWindowSize(wnd->getWindow(), &window_width, &window_height);
 
-    io.DisplayFramebufferScale = ImVec2(
-        window_width > 0 ? (float)screen_width / (float)window_width : 1.0f,
+    io.DisplayFramebufferScale = ImVec2(window_width > 0 ? (float)screen_width / (float)window_width : 1.0f,
         window_height > 0 ? (float)screen_height / (float)window_height : 1.0f
     );
 }
@@ -523,14 +511,10 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
         
         static Borongui::Text text{};
 
-        text.setText("Hello you shit ass screen", m_boronRobotoFont);
+        text.setFont(m_boronRobotoFont);
+        text.setText("abc");//defghijklmnopqrstuvwxyzåäö_ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ
 
-        Borongui::FontDrawingStruct fontDrawingStruct{};
-
-        fontDrawingStruct.text = text;
-        fontDrawingStruct.fontLoader = m_fontLoader.get();
-
-        m_fontRenderer->DrawText(fontDrawingStruct); //PLS work like it shou
+        BoronGui::SubmitWidget(text);
 
         makeGui.RenderPopUps(deltatime);
     #endif

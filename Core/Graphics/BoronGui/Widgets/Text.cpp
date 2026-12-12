@@ -2,14 +2,22 @@
 
 #include "TextLayout/TextLayout.h"
 
+#include "BoronGui.h"
+
 void Borongui::Text::updateSettings() {
 	
 }
 
-void Borongui::Text::setText(const std::string& p_text, const Borongui::Font p_font) {
+void Borongui::Text::setText(const std::string& p_text) {
 	m_text = p_text;
 
-	m_textLayout.Build(p_text, p_font, m_lineHeight);
+	if (m_font.isLoaded()) {
+		m_textLayout.Build(p_text, m_font, m_lineHeight);
+	}
+}
+
+void Borongui::Text::setFont(const Borongui::Font p_font) {
+	m_font = p_font;
 }
 
 void Borongui::Text::setLineHeight(const int& p_lineHeight) {
@@ -22,4 +30,8 @@ void Borongui::Text::setLineHeight(const int& p_lineHeight) {
 
 const Borongui::TextLayout& Borongui::Text::getTextLayout() const {
 	return m_textLayout;
+}
+
+const Borongui::Font& Borongui::Text::getFont() const {
+	return m_font;
 }

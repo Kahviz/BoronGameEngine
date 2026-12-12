@@ -40,6 +40,8 @@ public:
     void EngineDoFrame(Window* wnd, float deltatime);
     bool ImGuiInited = false;
 
+    void ScreenResizerDetector(Window* wnd);
+
     Physics physics;
     Profiler profiler;
 #if INEDITOR == 1
@@ -56,8 +58,6 @@ public:
 
     //BoronGui
     Borongui::Font m_boronRobotoFont{};
-    std::unique_ptr<Borongui::IFontLoader> m_fontLoader = Borongui::Creators::CreateFontLoader();
-    std::unique_ptr<Borongui::IFontRenderer> m_fontRenderer = Borongui::Creators::CreateFontRenderer();
 
     //ECS
     ECS m_ecs{};
