@@ -5,9 +5,10 @@
 #include "Enums.h"
 
 struct ConsoleLine {
-	Boron::Enums::ConsoleLineType type = Boron::Enums::ConsoleLineType::Info;
 	std::string text = "NULL";
 	std::string timestamp = "NULL";
+
+	Boron::Enums::ConsoleLineType type = Boron::Enums::ConsoleLineType::Info;
 };
 
 class Console {
@@ -19,7 +20,8 @@ public:
 	const std::vector<ConsoleLine>& getConsoleLog();
 	bool isWrited();
 private:
-	bool m_writed = false;
-	int m_maxConsoleSize = 100;
 	std::vector<ConsoleLine> m_consoleLog;
+
+	int m_maxConsoleSize = 100;
+	bool m_writed = false;
 };

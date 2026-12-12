@@ -14,8 +14,8 @@ public:
     virtual ~Widget() = default;
     virtual void updateSettings() = 0;
 
-    const bool isClicked() const;
-    const bool isHovered() const;
+    const bool& isClicked() const;
+    const bool& isHovered() const;
     
     void lockInitialization(const bool& p_value);
     void setZIndex(const int& p_value);

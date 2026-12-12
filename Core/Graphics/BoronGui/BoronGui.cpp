@@ -19,7 +19,7 @@ std::unique_ptr<Borongui::IFontLoader> BoronGui::s_fontLoader = Borongui::Creato
 
 bool BoronGui::s_inited = false;
 
-void BoronGui::UpdatePerFrameOBJ(Borongui::PerFrameStuct& p_perFrameStuct) {
+void BoronGui::UpdatePerFrameOBJ(Borongui::PerFrameStruct& p_perFrameStuct) {
     s_backend->UpdatePerFrameOBJ(p_perFrameStuct);
 }
 
@@ -85,7 +85,7 @@ void BoronGui::ReSizeViewport(GPUVector2 p_newSize) {
     }
 }
 
-bool checkAABB(BML::Vec2 p_a, Borongui::Widget& p_widget) {
+static bool checkAABB(BML::Vec2 p_a, Borongui::Widget& p_widget) {
 	return (
 		p_a.x() >= p_widget.m_position.x() &&
 		p_a.x() <= p_widget.m_position.x() + p_widget.m_size.x() &&
@@ -222,7 +222,7 @@ void BoronGui::DrawWidgets() {
         if (text) {
             Borongui::FontLoadingStruct fontLoadingStruct{};
 
-            fontLoadingStruct.device = s_backend->getBoronGuiNeeds().device;
+            fontLoadingStruct.device = s_backend->getBoronGuiNeeds().device.Get();
             fontLoadingStruct.font = text->getFont();
 
             if (!s_fontLoader->isLoaded()) {

@@ -148,13 +148,13 @@ Engine::~Engine() {
 
     dcPresence.Destroy();
     BoronGui::Destroy();
-
+    
     if (ImGuiInited) {
         #if DIRECTX11 == 1
             ImGui_ImplDX11_Shutdown();
         #endif //Vulkan Does it in CleanUp
 
-        #if VULKAN == 1
+        #if VULKAN == 1 //TODO: Make it texture->Cleanup its destructor
             m_ecs.Each<TextureComponent>(
                 [&](EntityECS entity, TextureComponent& textureComponent) {
                     if (textureComponent.texture->IsLoaded()) {
@@ -351,14 +351,14 @@ void Engine::ScreenResizerDetector(Window* wnd) {
     );
 }
 
-float GetRandomFloat(float min, float max) { //Mathlib
+static float GetRandomFloat(float min, float max) { //Mathlib
     static std::random_device rd;
     static std::mt19937 gen(rd());
     std::uniform_real_distribution<float> dist(min, max);
     return dist(gen);
 }
 
-void ImGui_Impl_NewFrame() {
+static void ImGui_Impl_NewFrame() {
     #if DIRECTX11 == 1
         ImGui_ImplDX11_NewFrame();
     #endif

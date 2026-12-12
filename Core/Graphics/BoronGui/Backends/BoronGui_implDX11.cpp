@@ -29,7 +29,7 @@ ComPtr<ID3D11Buffer> Borongui::BoronGui_implDX11::s_viewportConstantBuffer{};
 
 GPUVector2 Borongui::BoronGui_implDX11::s_viewportSize{};
 
-std::vector<ID3D11ShaderResourceView*> Borongui::BoronGui_implDX11::s_textures{};
+std::vector<ComPtr<ID3D11ShaderResourceView>> Borongui::BoronGui_implDX11::s_textures{};
 ComPtr<ID3D11SamplerState> Borongui::BoronGui_implDX11::s_samplerState{};
 
 ComPtr<ID3D11DepthStencilState> Borongui::BoronGui_implDX11::s_depthStencilState{};
@@ -268,7 +268,7 @@ Borongui::BoronGuiNeeds& Borongui::BoronGui_implDX11::getBoronGuiNeeds() {
     return s_boronGuiNeeds;
 }
 
-void Borongui::BoronGui_implDX11::UpdatePerFrameOBJ(Borongui::PerFrameStuct& p_perFrameStuct) {}
+void Borongui::BoronGui_implDX11::UpdatePerFrameOBJ(Borongui::PerFrameStruct& p_perFrameStuct) {}
 
 void Borongui::BoronGui_implDX11::SetScissorRect(const BML::Vec2& p_pos, const BML::Vec2& p_size) {
     D3D11_RECT rect{};
@@ -384,7 +384,7 @@ void Borongui::BoronGui_implDX11::DrawBatch() {
 
     s_boronGuiNeeds.deviceContext->PSSetSamplers(0, 1, s_samplerState.GetAddressOf());
 
-    s_boronGuiNeeds.deviceContext->PSSetShaderResources(0, static_cast<UINT>(s_textures.size()), s_textures.data());
+    s_boronGuiNeeds.deviceContext->PSSetShaderResources(0, static_cast<UINT>(s_textures.size()), s_textures.data()->GetAddressOf());
 
     s_boronGuiNeeds.deviceContext->VSSetConstantBuffers(0, 1, &cb);
 
@@ -404,7 +404,9 @@ void Borongui::BoronGui_implDX11::DrawBatch() {
     s_boronGuiNeeds.deviceContext->DrawIndexed(s_indexCount, 0, 0);
 
     ID3D11ShaderResourceView* nullSRV = nullptr;
-    s_boronGuiNeeds.deviceContext->PSSetShaderResources(0, 1, &nullSRV);
+    std::vector<ID3D11ShaderResourceView*> nullTextures{ s_textures.size(), nullptr };
+
+    s_boronGuiNeeds.deviceContext->PSSetShaderResources(0, static_cast<UINT>(nullTextures.size()), nullTextures.data());
 
     ID3D11Buffer* nullCB = nullptr;
     s_boronGuiNeeds.deviceContext->VSSetConstantBuffers(0, 1, &nullCB);

@@ -15,7 +15,7 @@ public:
     void Destroy() override;
     void ReSizeViewport(GPUVector2 p_newSize) override;
     void SetBoronGuiNeeds(Borongui::BoronGuiNeeds& p_boronGuiNeeds) override;
-    void UpdatePerFrameOBJ(Borongui::PerFrameStuct& p_perFrameStuct) override;
+    void UpdatePerFrameOBJ(Borongui::PerFrameStruct& p_perFrameStuct) override;
     void UploadBatch(const std::vector<Vertex2d>& p_vertices, const std::vector<uint32_t>& p_indices) override;
     void DrawBatch() override;
 
@@ -35,7 +35,8 @@ public:
     void CreateRasterizerState();
     void CreateDepthStencilState();
 private:
-    static  Borongui::BoronGuiNeeds s_boronGuiNeeds;
+    static Borongui::BoronGuiNeeds s_boronGuiNeeds;
+
     static ComPtr<ID3D11Buffer> s_vertexBuffer;
     static ComPtr<ID3D11Buffer> s_indexBuffer;
     static ComPtr<ID3D11InputLayout> s_inputLayout;
@@ -54,7 +55,7 @@ private:
 
     static GPUVector2 s_viewportSize;
 
-    static std::vector<ID3D11ShaderResourceView*> s_textures;
+    static std::vector<ComPtr<ID3D11ShaderResourceView>> s_textures;
     static ComPtr<ID3D11SamplerState> s_samplerState;
 
     static ComPtr<ID3D11DepthStencilState> s_depthStencilState;

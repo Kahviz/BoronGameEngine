@@ -10,11 +10,11 @@ Borongui::Widget::Widget() {
 	m_zIndex = currentzIndex;
 }
 
-const bool Borongui::Widget::isClicked() const {
+const bool& Borongui::Widget::isClicked() const {
 	return m_isClicked;
 }
 
-const bool Borongui::Widget::isHovered() const {
+const bool& Borongui::Widget::isHovered() const {
     return m_isHovered;
 }
 

@@ -1,4 +1,4 @@
-﻿cmake_minimum_required(VERSION 3.10)
+﻿cmake_minimum_required(VERSION 3.31)
 cmake_policy(SET CMP0175 NEW)
 project(BoronEngine)
 
@@ -296,7 +296,7 @@ add_executable(BoronEngine
     Core/BoronPhysics/Volume/CubeVolume.cpp
 
     Core/Formats/UTF-8.h
-)
+ "Core/Graphics/BoronGui/Structs/PerFrameStruct.h")
 
 if(WIN32)
     target_sources(BoronEngine PRIVATE        

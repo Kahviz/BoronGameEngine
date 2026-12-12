@@ -22,12 +22,14 @@
 #include "Font/IFontLoader.h"
 #include "IFontRenderer.h"
 
+#include "Structs/PerFrameStruct.h"
+
 class BoronGui {
 public:
 	static void InitBoronGui(Borongui::BoronGuiNeeds& p_boronGuiNeeds);
 	static void Destroy();
 
-	static void UpdatePerFrameOBJ(Borongui::PerFrameStuct& p_perFrameStuct);
+	static void UpdatePerFrameOBJ(Borongui::PerFrameStruct& p_perFrameStuct);
 	static void SubmitWidget(Borongui::Widget& p_widget);
 	static void EndFrame();
 	static void ReSizeViewport(GPUVector2 p_newSize);

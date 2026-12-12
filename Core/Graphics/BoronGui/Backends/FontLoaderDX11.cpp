@@ -19,8 +19,8 @@ bool Borongui::FontLoaderDX11::ILoad(Borongui::FontLoadingStruct& p_fontLoadingS
 bool Borongui::FontLoaderDX11::CreateFontTexture() {
     D3D11_TEXTURE2D_DESC desc{};
 
-    desc.Width = m_fontLoadingStruct.font.getAtlasSize().x;
-    desc.Height = m_fontLoadingStruct.font.getAtlasSize().y;
+    desc.Width = static_cast<UINT>(m_fontLoadingStruct.font.getAtlasSize().x);
+    desc.Height = static_cast<UINT>(m_fontLoadingStruct.font.getAtlasSize().y);
 
     desc.MipLevels = 1;
     desc.ArraySize = 1;

@@ -19,7 +19,7 @@ struct Vertex2d {
 
     Vertex2d() = default;
 
-    Vertex2d(float b, const GPUVector2& p, const GPUVector4& c, const GPUVector3& n)
+    Vertex2d(float b, const GPUVector2& p, const GPUVector4& c)
         : brightness(b), pos(p), color(c), uv{ 0.0f, 0.0f }, size(100, 100), guiPos(100, 100) {
     }
 

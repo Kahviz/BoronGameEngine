@@ -96,7 +96,7 @@ void MakeChildrenNodes(ECS& ecs, EntityECS parent) {
             bool hasChildren = false;
             
             ecs.Each<HierarchyComponent>(
-                [&](EntityECS child, HierarchyComponent& childHierarchy)
+                [&](HierarchyComponent& childHierarchy)
                 {
                     if (childHierarchy.parent == entity) {
                         hasChildren = true;
@@ -163,7 +163,6 @@ void MakeFloat3Edit(EntityECS entity,std::string Name, BML::Vector3& vec) {
 void MakeGui::MakeIMGui(
     ECS& ecs,
     Window& wnd,
-    float* Color3,
     bool Selec,
     Engine* engine,
     EntityECS world,

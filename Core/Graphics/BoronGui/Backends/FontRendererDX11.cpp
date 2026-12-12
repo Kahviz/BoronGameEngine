@@ -85,7 +85,7 @@ bool Borongui::FontRendrerDX11::UploadText(const Borongui::TextLayout& p_textLay
         }
     }
 
-    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext;
+    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext.Get();
 
     if (!context) {
         CreateError("Context is doesnt exist");
@@ -112,8 +112,6 @@ bool Borongui::FontRendrerDX11::UploadText(const Borongui::TextLayout& p_textLay
 }
 
 bool Borongui::FontRendrerDX11::DrawText(const FontDrawingStruct& p_fontDrawingStruct) {
-    ID3D11DeviceContext* ctx = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext;
-
     if (!UploadText(p_fontDrawingStruct.text.getTextLayout())) {
         CreateError("Failed to UploadText");
         return false;
@@ -159,7 +157,7 @@ bool Borongui::FontRendrerDX11::DrawText(const FontDrawingStruct& p_fontDrawingS
 }
 
 bool Borongui::FontRendrerDX11::BindShaders() {
-    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext;
+    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext.Get();
 
     if (!context) {
         CreateError("Context is doesnt exist");
@@ -173,7 +171,7 @@ bool Borongui::FontRendrerDX11::BindShaders() {
 }
 
 bool Borongui::FontRendrerDX11::BindInputLayout() {
-    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext;
+    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext.Get();
 
     if (!context) {
         CreateError("Context is doesnt exist");
@@ -186,7 +184,7 @@ bool Borongui::FontRendrerDX11::BindInputLayout() {
 }
 
 bool Borongui::FontRendrerDX11::BindBuffers() {
-    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext;
+    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext.Get();
 
     if (!context) {
         CreateError("Context is doesnt exist");
@@ -207,7 +205,7 @@ bool Borongui::FontRendrerDX11::BindBuffers() {
 }
 
 bool Borongui::FontRendrerDX11::BindFontTexture(const Borongui::FontLoaderDX11& p_fontLoader) {
-    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext;
+    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext.Get();
 
     if (!context) {
         CreateError("Context is doesnt exist");
@@ -227,7 +225,7 @@ bool Borongui::FontRendrerDX11::BindFontTexture(const Borongui::FontLoaderDX11& 
 }
 
 bool Borongui::FontRendrerDX11::BindSampler() {
-    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext;
+    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext.Get();
 
     if (!context) {
         CreateError("Context is doesnt exist");
@@ -239,7 +237,7 @@ bool Borongui::FontRendrerDX11::BindSampler() {
 }
 
 bool Borongui::FontRendrerDX11::Draw() {
-    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext;
+    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext.Get();
 
     if (!context) {
         CreateError("Context doesnt exist");
@@ -252,7 +250,7 @@ bool Borongui::FontRendrerDX11::Draw() {
 }
 
 bool Borongui::FontRendrerDX11::UpdateConstantBuffers() {
-    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext;
+    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext.Get();
 
     if (!context) {
         CreateError("Context is doesnt exist");

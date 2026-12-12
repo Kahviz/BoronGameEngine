@@ -5,6 +5,8 @@ class Camera
 {
 public:
     Camera();
+    Camera& operator=(const Camera&) = delete;
+
     void SetProjectionValues(float fovDegrees, float aspectRatio, float nearZ, float farZ);
 
     const BML::Matrix4x4& getViewMatrix() const;

@@ -4,31 +4,18 @@
 #include "BoronMathLibrary.h"
 
 #include "GraphicsBackends.h"
-#include "Font.h"
-
-#include "Widgets/Text.h"
-
-#include "IFontLoader.h"
 
 namespace Borongui {
 #if DIRECTX11 == 1
-    struct PerFrameStuct {
-        ID3D11RenderTargetView* renderTargetView = nullptr;
-    };
-
     struct BoronGuiNeeds {
-        ID3D11Device* device = nullptr;
-        ID3D11DeviceContext* deviceContext = nullptr;
+        Microsoft::WRL::ComPtr<ID3D11Device> device = nullptr;
+        Microsoft::WRL::ComPtr<ID3D11DeviceContext> deviceContext = nullptr;
 
-        IDXGISwapChain* swapChain = nullptr;
+        Microsoft::WRL::ComPtr<IDXGISwapChain> swapChain = nullptr;
     };
 #endif
 
 #if VULKAN == 1
-    struct PerFrameStuct {
-        VkCommandBuffer commandBuffer = VK_NULL_HANDLE;
-    };
-
     struct BoronGuiNeeds {
         VkDevice device = VK_NULL_HANDLE;
         VkPhysicalDevice physicalDevice = VK_NULL_HANDLE;
