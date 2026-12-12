@@ -246,6 +246,10 @@ std::unique_ptr<BoronGuiBackends::IBackend>& BoronGui::getBackend() {
     return s_backend;
 }
 
+const std::vector<Borongui::Widget*>& BoronGui::getWidgets() {
+    return s_widgets;
+}
+
 const bool& BoronGui::isInited() {
     return s_inited;
 }
