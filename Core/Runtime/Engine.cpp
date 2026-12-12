@@ -530,7 +530,6 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
         fontDrawingStruct.text = text;
         fontDrawingStruct.fontLoader = m_fontLoader.get();
 
-
         m_fontRenderer->DrawText(fontDrawingStruct); //PLS work like it shou
 
         makeGui.RenderPopUps(deltatime);

@@ -65,7 +65,6 @@ bool Borongui::FontRendrerDX11::UploadText(const Borongui::TextLayout& p_textLay
     const UINT indexSize = static_cast<UINT>(indices.size() * sizeof(uint32_t));
 
     if (vertices.size() > m_allocetedVertexCount || indices.size() > m_allocetedIndexCount) {
-        CreateError("Resize!");
         if (!ResizeBuffers()) {
             return false;
         }
