@@ -61,43 +61,15 @@ bool Borongui::Font::Load(const std::string& p_path) {
 
 	stbtt_GetFontVMetrics(&m_fontInfo, &ascent, &descent, &lineGap);
 
-	float ascentPx = ascent * m_scale;
-	float descentPx = descent * m_scale;
-	float lineGapPx = lineGap * m_scale;
-
-	for (int character = 0; character < 127; character++) {
-		int advanceWidth = 0;
-		int leftSideBearing = 0;
-
-		int width = 0;
-		int height = 0;
-		int xOffset = 0;
-		int yOffset = 0;
-
-		stbtt_GetCodepointHMetrics(&m_fontInfo, character, &advanceWidth, &leftSideBearing);
-
-		unsigned char* bitmap = stbtt_GetCodepointBitmap(&m_fontInfo, m_scale, m_scale, character, &width, &height, &xOffset, &yOffset);
-
-		Glyph glyph{};
-		
-		if (width > 0 && height > 0) {
-			if (!bitmap) {
-				CreateError("Bitmap is nullptr for character: ", character);
-				return false;
-			}
-
-			glyph.bitmap.assign(bitmap, bitmap + (width * height));
-		}
-		
-		glyph.advanceWidth = advanceWidth * m_scale;
-		glyph.size = BML::Int2{ width,height };
-		glyph.leftSideBearing = leftSideBearing * m_scale;
-		glyph.offset = BML::Int2{ xOffset,yOffset };
-
-		m_glyphs.emplace(character, glyph);
-
-		stbtt_FreeBitmap(bitmap, nullptr);
+	for (uint32_t c = 32; c <= 126; c++) {
+		LoadCharacter(c);
 	}
+
+	for (uint32_t c = 160; c <= 255; c++) {
+		LoadCharacter(c);
+	}
+
+	LoadCharacter(0x20AC);
 
 	m_atlasPixels.resize(m_atlasSize.x * m_atlasSize.y, 0);
 
@@ -119,6 +91,7 @@ bool Borongui::Font::Load(const std::string& p_path) {
 			CreateError("Font atlas is too small increase m_atlasWidth or m_atlasHeight");
 			return false;
 		}
+
 		glyph.atlasPos = BML::Int2{ currentX,currentY };
 
 		currentX += glyph.size.x() + 1;
@@ -142,6 +115,40 @@ bool Borongui::Font::Load(const std::string& p_path) {
 	return true;
 }
 
+void Borongui::Font::LoadCharacter(const uint32_t& p_character) {
+	if (stbtt_FindGlyphIndex(&m_fontInfo, p_character) == 0) {
+		CreateError("Font does not contain glyph: ", p_character);
+		return;
+	}
+
+	int advanceWidth = 0;
+	int leftSideBearing = 0;
+
+	int width = 0;
+	int height = 0;
+	int xOffset = 0;
+	int yOffset = 0;
+
+	stbtt_GetCodepointHMetrics(&m_fontInfo, p_character, &advanceWidth, &leftSideBearing);
+
+	unsigned char* bitmap = stbtt_GetCodepointBitmap(&m_fontInfo, m_scale, m_scale, p_character, &width, &height, &xOffset, &yOffset);
+
+	Glyph glyph{};
+
+	if (width > 0 && height > 0 && bitmap) {
+		glyph.bitmap.assign(bitmap, bitmap + (width * height));
+	}
+
+	glyph.advanceWidth = advanceWidth * m_scale;
+	glyph.size = BML::Int2{ width, height };
+	glyph.leftSideBearing = leftSideBearing * m_scale;
+	glyph.offset = BML::Int2{ xOffset, yOffset };
+
+	m_glyphs.emplace(p_character, std::move(glyph));
+
+	stbtt_FreeBitmap(bitmap, nullptr);
+}
+
 void Borongui::Font::Destroy() {
 	m_glyphs.clear();
 	m_atlasPixels.clear();
@@ -155,11 +162,11 @@ bool Borongui::Font::isLoaded() const {
 	return m_isLoaded;
 }
 
-const std::unordered_map<char, Borongui::Glyph>& Borongui::Font::getGlyphs() {
+const std::unordered_map<uint32_t, Borongui::Glyph>& Borongui::Font::getGlyphs() {
 	return m_glyphs;
 }
 
-const Borongui::Glyph& Borongui::Font::getGlyph(const char& p_character) const {
+const Borongui::Glyph& Borongui::Font::getGlyph(const uint32_t& p_character) const {
 	auto it = m_glyphs.find(p_character);
 
 	if (it == m_glyphs.end()) {
@@ -169,7 +176,7 @@ const Borongui::Glyph& Borongui::Font::getGlyph(const char& p_character) const {
 	return it->second;
 }
 
-const int& Borongui::Font::getKerning(char p_first, char p_second) const {
+int Borongui::Font::getKerning(const uint32_t& p_first, const uint32_t& p_second) const {
 	return stbtt_GetCodepointKernAdvance(&m_fontInfo, p_first, p_second);
 }
 

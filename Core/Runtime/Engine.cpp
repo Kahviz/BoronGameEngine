@@ -512,7 +512,13 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
         static Borongui::Text text{};
 
         text.setFont(m_boronRobotoFont);
-        text.setText("abc");//defghijklmnopqrstuvwxyzåäö_ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ
+        text.setText(
+            "abcdefghijklmnopqrstuvwxyzåäö "
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ "
+            "0123456789 "
+            "!\"#¤%&/()=?@£$€{[]}\\<>| "
+            ".,:;_-+*'~^"
+        );
 
         BoronGui::SubmitWidget(text);
 

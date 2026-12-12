@@ -29,12 +29,15 @@ namespace Borongui {
 
     class Font {
     public:
-        bool Load(const std::string& p_path);
+        bool Load(const std::string& p_path); 
+        void LoadCharacter(const uint32_t& p_character);
+
         void Destroy();
+
 
         bool isLoaded() const;
 
-        const std::unordered_map<char, Glyph>& getGlyphs();
+        const std::unordered_map<uint32_t, Glyph>& getGlyphs();
 
         const std::vector<unsigned char>& getFontData() const;
         const std::vector<unsigned char>& getAtlasPixels() const;
@@ -42,14 +45,14 @@ namespace Borongui {
         const stbtt_fontinfo& getFontInfo() const;
         const GPUVector2& getAtlasSize() const;
 
-        const Borongui::Glyph& getGlyph(const char& p_character) const;
+        const Borongui::Glyph& getGlyph(const uint32_t& p_character) const;
 
-        const int& getKerning(char p_first, char p_second) const;
+        int getKerning(const uint32_t& p_first, const uint32_t& p_second) const;
         const int& getFontSize() const;
 
         const float& getScale() const;
     private:
-        std::unordered_map<char, Glyph> m_glyphs{};
+        std::unordered_map<uint32_t, Glyph> m_glyphs{};
 
         std::vector<unsigned char> m_fontData{};
         std::vector<unsigned char> m_atlasPixels{};

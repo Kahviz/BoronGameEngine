@@ -239,14 +239,15 @@ add_executable(BoronEngine
     Core/Graphics/BoronGui/Font/IFontRenderer.h
     Core/Graphics/BoronGui/Font/IFontRenderer.cpp
 
-    #structs
+    #Structs
     Core/Graphics/BoronGui/Structs/FontLoadingStruct.h
+    Core/Graphics/BoronGui/Structs/FontDrawingStruct.h
 
-    #backends
+    #Backends
     Core/Graphics/BoronGui/Backends/BoronGui_implVulkan.h
     Core/Graphics/BoronGui/Backends/BoronGui_implVulkan.cpp
 
-    #backend includers
+    #Backend includers
     Core/Graphics/Vulkan/Vulkan.h 
     Core/Graphics/Dx11/DX11.h
 
@@ -293,7 +294,9 @@ add_executable(BoronEngine
 
     Core/BoronPhysics/Volume/CubeVolume.h
     Core/BoronPhysics/Volume/CubeVolume.cpp
-  "Core/Graphics/BoronGui/Structs/FontDrawingStruct.h")
+
+    Core/Formats/UTF-8.h
+)
 
 if(WIN32)
     target_sources(BoronEngine PRIVATE        

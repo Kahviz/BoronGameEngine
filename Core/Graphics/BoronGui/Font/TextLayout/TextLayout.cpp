@@ -1,6 +1,7 @@
 #include "TextLayout.h"
 
 #include "Logger/Logger.h"
+#include "Formats/UTF-8.h"
 
 bool Borongui::TextLayout::Build(const std::string& p_text, const Borongui::Font& p_font, const int& p_lineHeight) {
     m_vertices.clear();
@@ -18,7 +19,17 @@ bool Borongui::TextLayout::Build(const std::string& p_text, const Borongui::Font
 	float cursorX = 0.0f;
 	float cursorY = 0.0f;
 
-    for (char character : p_text) {
+    std::vector<uint32_t> characters = UTF8::DecodeUTF8(p_text);
+
+    int ascent = 0;
+    int descent = 0;
+    int lineGap = 0;
+
+    stbtt_GetFontVMetrics(&p_font.getFontInfo(), &ascent, &descent, &lineGap);
+
+    float baseline = ascent * p_font.getScale();
+
+    for (uint32_t character : characters) {
         if (character == '\n') {
             cursorX = 0.0f;
             cursorY -= p_lineHeight;
@@ -34,7 +45,7 @@ bool Borongui::TextLayout::Build(const std::string& p_text, const Borongui::Font
 
         if (character != ' ') {
             float x0 = cursorX + glyph.offset.x();
-            float y0 = cursorY - glyph.offset.y();
+            float y0 = cursorY + baseline + glyph.offset.y();
 
             float x1 = x0 + glyph.size.x();
             float y1 = y0 + glyph.size.y();
