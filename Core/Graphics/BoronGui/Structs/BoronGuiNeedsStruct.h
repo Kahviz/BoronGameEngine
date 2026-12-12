@@ -1,13 +1,19 @@
 #pragma once
 
 #include "GLOBALS.h"
-#include "BoronMathLibrary.h"
 
-#include "GraphicsBackends.h"
+#if DIRECTX11 == 1
+#include <d3d11.h>
+#include <wrl/client.h>
+#endif
+
+#if VULKAN == 1
+#include "vulkan.h"
+#endif
 
 namespace Borongui {
 #if DIRECTX11 == 1
-    struct BoronGuiNeeds {
+    struct BoronGuiNeedsStruct {
         Microsoft::WRL::ComPtr<ID3D11Device> device = nullptr;
         Microsoft::WRL::ComPtr<ID3D11DeviceContext> deviceContext = nullptr;
 

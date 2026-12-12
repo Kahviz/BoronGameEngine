@@ -1,9 +1,9 @@
 #pragma once
 
 #include <d3d11.h>
+#include <wrl/client.h>
 
 #include "Font/IFontLoader.h"
-#include "BoronGuiTypes.h"
 
 namespace Borongui {
 class FontLoaderDX11 : public Borongui::IFontLoader {

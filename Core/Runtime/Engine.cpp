@@ -184,7 +184,7 @@ int Engine::EngineRun() {
     
     auto lastFrameTime = clock::now();
 
-    Borongui::BoronGuiNeeds boronGuiNeeds{};
+    Borongui::BoronGuiNeedsStruct boronGuiNeeds{};
 
     #if VULKAN == 1
         boronGuiNeeds.commandPool = window.getGraphics()->getCommandPool();

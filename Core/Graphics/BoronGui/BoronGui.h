@@ -14,8 +14,6 @@
 #include "Backends/BoronGui_implDX11.h"
 #endif
 
-#include "BoronGuiTypes.h"
-
 #include "Layout/VerticalLayout.h"
 #include "Layout/HorizontalLayout.h"
 
@@ -23,10 +21,11 @@
 #include "IFontRenderer.h"
 
 #include "Structs/PerFrameStruct.h"
+#include "Structs/BoronGuiNeedsStruct.h"
 
 class BoronGui {
 public:
-	static void InitBoronGui(Borongui::BoronGuiNeeds& p_boronGuiNeeds);
+	static void InitBoronGui(Borongui::BoronGuiNeedsStruct& p_boronGuiNeeds);
 	static void Destroy();
 
 	static void UpdatePerFrameOBJ(Borongui::PerFrameStruct& p_perFrameStuct);

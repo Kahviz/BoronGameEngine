@@ -6,7 +6,7 @@
 #include "GuiTexture/GuiTextureManager.h"
 
 #if DIRECTX11 == 1
-Borongui::BoronGuiNeeds Borongui::BoronGui_implDX11::s_boronGuiNeeds{};
+Borongui::BoronGuiNeedsStruct Borongui::BoronGui_implDX11::s_boronGuiNeeds{};
 
 ComPtr<ID3D11Buffer> Borongui::BoronGui_implDX11::s_vertexBuffer{};
 ComPtr<ID3D11Buffer> Borongui::BoronGui_implDX11::s_indexBuffer{};
@@ -260,11 +260,11 @@ void Borongui::BoronGui_implDX11::InitGraphics() {
     CreateInfo("BoronGui DX11 graphics init");
 }
 
-void Borongui::BoronGui_implDX11::SetBoronGuiNeeds(Borongui::BoronGuiNeeds& p_boronGuiNeeds) {
+void Borongui::BoronGui_implDX11::SetBoronGuiNeeds(Borongui::BoronGuiNeedsStruct& p_boronGuiNeeds) {
 	s_boronGuiNeeds = p_boronGuiNeeds;
 }
 
-Borongui::BoronGuiNeeds& Borongui::BoronGui_implDX11::getBoronGuiNeeds() {
+Borongui::BoronGuiNeedsStruct& Borongui::BoronGui_implDX11::getBoronGuiNeeds() {
     return s_boronGuiNeeds;
 }
 

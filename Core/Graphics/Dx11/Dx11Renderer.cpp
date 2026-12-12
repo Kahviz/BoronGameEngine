@@ -776,15 +776,14 @@ void Dx11Renderer::DrawFrame(float p_deltaTime, ECS& p_ecs) {
         aspect = static_cast<float>(screen_width) / static_cast<float>(screen_height);
     #endif
 
-    FRUSTRUM.createFrustumFromCamera(m_camera, aspect, FOVY * 1.3f, ZNEAR, ZFAR);
+    FRUSTRUM.createFrustumFromCamera(m_camera, aspect, FOVY, ZNEAR, ZFAR);
 
     p_ecs.Each<TextureComponent, ObjectComponent, TransformComponent, ColorComponent>(
-        [&](EntityECS entity, TextureComponent& textureComponent, ObjectComponent& objectComponent, TransformComponent& transformComponent, ColorComponent& colorComponent)
-        {
+        [&](EntityECS entity, TextureComponent& textureComponent, ObjectComponent& objectComponent, TransformComponent& transformComponent, ColorComponent& colorComponent) {
             CubeVolume cubeVolume = {};
 
             cubeVolume.m_pos = transformComponent.transform.Position;
-            cubeVolume.m_size = transformComponent.transform.Size;
+            cubeVolume.m_size = transformComponent.transform.Size * 3;
 
             if (!FRUSTRUM.intersects(cubeVolume)) {
                 return true;

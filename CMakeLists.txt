@@ -242,6 +242,8 @@ add_executable(BoronEngine
     #Structs
     Core/Graphics/BoronGui/Structs/FontLoadingStruct.h
     Core/Graphics/BoronGui/Structs/FontDrawingStruct.h
+    Core/Graphics/BoronGui/Structs/PerFrameStruct.h
+    Core/Graphics/BoronGui/Structs/BoronGuiNeedsStruct.h
 
     #Backends
     Core/Graphics/BoronGui/Backends/BoronGui_implVulkan.h
@@ -296,7 +298,7 @@ add_executable(BoronEngine
     Core/BoronPhysics/Volume/CubeVolume.cpp
 
     Core/Formats/UTF-8.h
- "Core/Graphics/BoronGui/Structs/PerFrameStruct.h")
+ )
 
 if(WIN32)
     target_sources(BoronEngine PRIVATE        

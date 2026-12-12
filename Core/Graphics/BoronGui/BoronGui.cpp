@@ -23,7 +23,7 @@ void BoronGui::UpdatePerFrameOBJ(Borongui::PerFrameStruct& p_perFrameStuct) {
     s_backend->UpdatePerFrameOBJ(p_perFrameStuct);
 }
 
-void BoronGui::InitBoronGui(Borongui::BoronGuiNeeds& p_boronGuiNeeds) {
+void BoronGui::InitBoronGui(Borongui::BoronGuiNeedsStruct& p_boronGuiNeeds) {
 	bool Inited = false;
 
 	#if VULKAN == 1

@@ -1,8 +1,9 @@
 #include "IFontLoader.h"
 
-#include "Multiplatform/BoronPlatform.h"
-
 #include "GLOBALS.h"
+
+#include "Multiplatform/BoronPlatform.h"
+#include "Logger/Logger.h"
 
 #if DIRECTX11 == 1
 #include "Backends/FontLoaderDX11.h"

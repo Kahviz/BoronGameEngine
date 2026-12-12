@@ -1,9 +1,11 @@
 #include "FontRendererDX11.h"
 
+#include "GLOBALS.h"
+
+#include "BGE_ASSERTS.h"
+
 #include "BoronGui.h"
 #include "FontLoaderDX11.h"
-
-#include "GLOBALS.h"
 
 bool Borongui::FontRendrerDX11::IInit() {
 	if (!CompileShaders()) {
@@ -297,9 +299,9 @@ bool Borongui::FontRendrerDX11::CompileShaders() {
         return false;
     }
 
-    Borongui::BoronGuiNeeds& boronGuiNeeds = BoronGui::getBackend()->getBoronGuiNeeds();
+    Borongui::BoronGuiNeedsStruct& boronGuiNeeds = BoronGui::getBackend()->getBoronGuiNeeds();
 
-    ComPtr<ID3DBlob> errorBlob{};
+    Microsoft::WRL::ComPtr<ID3DBlob> errorBlob{};
 
     std::filesystem::path vertexShaderPath = std::filesystem::path(BORONGUI_SHADER_DIR) / "DX11" / "TextVertexShader.hlsl";
     std::filesystem::path pixelShaderPath = std::filesystem::path(BORONGUI_SHADER_DIR) / "DX11" / "TextPixelShader.hlsl";
