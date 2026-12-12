@@ -97,7 +97,7 @@ void MakeChildrenNodes(ECS& ecs, EntityECS parent) {
             bool hasChildren = false;
             
             ecs.Each<HierarchyComponent>(
-                [&](HierarchyComponent& childHierarchy) {
+                [&](EntityECS entity, HierarchyComponent& childHierarchy) {
                     if (childHierarchy.parent == entity) {
                         hasChildren = true;
                     }
@@ -117,8 +117,7 @@ void MakeChildrenNodes(ECS& ecs, EntityECS parent) {
 
             if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) {
                 ecs.Each<EditorSettingsComponent>(
-                    [&](EditorSettingsComponent& otherEditor)
-                    {
+                    [&](EntityECS other, EditorSettingsComponent& otherEditor) {
                         otherEditor.selected = false;
                     }
                 );
