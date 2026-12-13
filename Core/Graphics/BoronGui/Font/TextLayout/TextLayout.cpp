@@ -52,10 +52,10 @@ bool Borongui::TextLayout::Build(const GPUVector4& p_color, const std::string& p
 
             uint32_t startIndex = static_cast<uint32_t>(m_vertices.size());
 
-            m_vertices.emplace_back(GPUVector2(x0, y0), GPUVector2(glyph.uv1.x(), glyph.uv1.y()));
-            m_vertices.emplace_back(GPUVector2(x1, y0), GPUVector2(glyph.uv2.x(), glyph.uv1.y()));
-            m_vertices.emplace_back(GPUVector2(x1, y1), GPUVector2(glyph.uv2.x(), glyph.uv2.y()));
-            m_vertices.emplace_back(GPUVector2(x0, y1), GPUVector2(glyph.uv1.x(), glyph.uv2.y()));
+            m_vertices.emplace_back(p_color, GPUVector2(x0, y0), GPUVector2(glyph.uv1.x(), glyph.uv1.y()));
+            m_vertices.emplace_back(p_color, GPUVector2(x1, y0), GPUVector2(glyph.uv2.x(), glyph.uv1.y()));
+            m_vertices.emplace_back(p_color, GPUVector2(x1, y1), GPUVector2(glyph.uv2.x(), glyph.uv2.y()));
+            m_vertices.emplace_back(p_color, GPUVector2(x0, y1), GPUVector2(glyph.uv1.x(), glyph.uv2.y()));
 
             m_indices.push_back(startIndex + 0);
             m_indices.push_back(startIndex + 1);

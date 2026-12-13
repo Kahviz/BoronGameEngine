@@ -9,12 +9,12 @@ struct FontVertex {
 	
 	FontVertex() = default;
 
-	FontVertex(GPUVector2 p_position, GPUVector2 p_uv)
+	FontVertex(const GPUVector2& p_position, const GPUVector2& p_uv)
 		: position(p_position), uv(p_uv) {
 	}
 
-	FontVertex(GPUVector4 color, GPUVector2 p_position, GPUVector2 p_uv)
-		: position(p_position), uv(p_uv) {
+	FontVertex(const GPUVector4& p_color, const GPUVector2& p_position, const GPUVector2& p_uv)
+		: color(p_color), position(p_position), uv(p_uv) {
 	}
 
 	const float& getPositionX() const {

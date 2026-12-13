@@ -24,7 +24,7 @@ void Borongui::Text::setTextColor(const GPUVector4& p_color) {
 	m_color.x = p_color.x / 255.0f;
 	m_color.y = p_color.y / 255.0f;
 	m_color.z = p_color.z / 255.0f;
-	m_color.w = p_color.w / 255.0f;
+	m_color.w = p_color.w;
 }
 
 void Borongui::Text::setLineHeight(const int& p_lineHeight) {
