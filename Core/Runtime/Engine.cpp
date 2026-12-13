@@ -494,33 +494,46 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
 
         frame.setPosition({ 100,100 });
         frame.setSize({ 200,200 });
-        frame.setColor({ 0,255,0,0.5f });
+        frame.setColor({ 0,255,0, 1.0f });
         frame.lockInitialization(true);
+        frame.setZIndex(3);
 
         BoronGui::SubmitWidget(frame);
 
         static Borongui::Frame frame2{};
 
         frame2.setPosition({ 200,100 });
-        frame2.setSize({ 200,200 });
-        frame2.setColor({ 255,0,0,0.5f });
+        frame2.setSize({ 100,100 });
+        frame2.setColor({ 255,0,0, 1.0f });
         frame2.lockInitialization(true);
+        frame2.setZIndex(2);
 
         BoronGui::SubmitWidget(frame2);
         
         static Borongui::Text text{};
 
+        text.setPosition({ 0,0 });
         text.setFont(m_boronRobotoFont);
-        text.setTextColor({255.0f, 0.0f ,0.0f, 0.5f});
-        text.setText(
-            "abcdefghijklmnopqrstuvwxyzåäö "
-            "ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ "
-            "0123456789 "
-            "!\"#¤%&/()=?@£$€{[]}\\<>| "
-            ".,:;_-+*'~^ \n line2"
-        );
+        text.setTextColor({ 255.0f,255.0f,255.0f, 1.0f});
+        text.setText("Hello I think this is usable now");
+        text.setZIndex(10);
+        text.setFontSize(20);
 
         BoronGui::SubmitWidget(text);
+
+        static Borongui::VerticalLayout vertLayout{};
+
+        vertLayout.setOwner(frame2);
+        vertLayout.add(frame);
+        vertLayout.add(text);
+        vertLayout.update();
+
+        static Borongui::HorizontalLayout horzLayout{};
+
+        horzLayout.setOwner(frame2);
+        horzLayout.add(frame);
+        horzLayout.add(text);
+        horzLayout.update();
 
         makeGui.RenderPopUps(deltatime);
     #endif

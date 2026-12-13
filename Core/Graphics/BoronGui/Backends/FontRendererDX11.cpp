@@ -282,6 +282,7 @@ bool Borongui::FontRendrerDX11::CreateInputLayout() {
     D3D11_INPUT_ELEMENT_DESC layout[] = {
         { "COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, offsetof(FontVertex, color), D3D11_INPUT_PER_VERTEX_DATA, 0},
         { "POSITION", 0, DXGI_FORMAT_R32G32_FLOAT, 0, offsetof(FontVertex, position), D3D11_INPUT_PER_VERTEX_DATA, 0},
+        { "GUIPOS", 0, DXGI_FORMAT_R32G32_FLOAT, 0, offsetof(FontVertex, guiPos), D3D11_INPUT_PER_VERTEX_DATA, 0},
         { "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, offsetof(FontVertex, uv), D3D11_INPUT_PER_VERTEX_DATA, 0 }
     };
 
@@ -381,8 +382,8 @@ bool Borongui::FontRendrerDX11::ResizeBuffers() {
     m_vertexBuffer.Reset();
     m_indexBuffer.Reset();
 
-    m_allocetedVertexCount += 120;
-    m_allocetedIndexCount += 144;
+    m_allocetedVertexCount *= 2;
+    m_allocetedIndexCount *= 2;
 
     if (!CreateBuffers()) {
         CreateError("Failed to resize buffers");

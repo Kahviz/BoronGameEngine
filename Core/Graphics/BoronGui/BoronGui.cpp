@@ -10,6 +10,7 @@ std::vector<Borongui::Widget*> BoronGui::s_widgets{};
 
 std::vector<Vertex2d> BoronGui::s_vertices{};
 std::vector<uint32_t> BoronGui::s_indicies{};
+std::vector<Borongui::FontDrawingStruct> BoronGui::s_texts{};
 
 std::unique_ptr<BoronGuiBackends::IBackend> BoronGui::s_backend{};
 Borongui::Font BoronGui::s_font{};
@@ -183,11 +184,36 @@ void BoronGui::DrawWidgets() {
             continue;
         }
 
+        Borongui::Text* text = dynamic_cast<Borongui::Text*>(widget);
+
+        if (text) {
+            for (auto& vertex : text->getTextLayout().getVertices()) {
+                vertex.guiPos = { text->getPosition().x(), text->getPosition().y() };
+            }
+
+            Borongui::FontLoadingStruct fontLoadingStruct{};
+
+            fontLoadingStruct.device = s_backend->getBoronGuiNeeds().device.Get();
+            fontLoadingStruct.font = text->getFont();
+
+            if (!s_fontLoader->isLoaded()) {
+                s_fontLoader->load(fontLoadingStruct);
+            }
+
+            Borongui::FontDrawingStruct fontDrawingStruct{};
+
+            fontDrawingStruct.text = *text;
+            fontDrawingStruct.fontLoader = s_fontLoader.get();
+
+            s_texts.push_back(fontDrawingStruct);
+
+            continue;
+        }
+
         uint32_t vertexOffset = static_cast<uint32_t>(s_vertices.size());
 
-        GPUVector4 color = GPUVector4(widget->getColor().x() / 255.0f, widget->getColor().y() / 255.0f,
-            widget->getColor().z() / 255.0f, widget->getColor().w()
-        );
+        GPUVector4 color = GPUVector4(widget->getColor().x() / 255.0f, widget->getColor().y() / 255.0f,widget->getColor().z() / 255.0f, widget->getColor().w());
+
         if (widget->isClicked()) {
             color = GPUVector4(widget->getClickColor().x() / 255.0f, widget->getClickColor().y() / 255.0f,
                 widget->getClickColor().z() / 255.0f, widget->getClickColor().w()
@@ -204,7 +230,7 @@ void BoronGui::DrawWidgets() {
 
             guiVertex.color = color;
             guiVertex.pos = vertex.pos;
-            guiVertex.size = GPUVector2(widget->getSize().x(),widget->getSize().y());
+            guiVertex.size = GPUVector2(widget->getSize().x(), widget->getSize().y());
             guiVertex.rounding = widget->getRounding();
             guiVertex.guiPos = GPUVector2(widget->getPosition().x(), widget->getPosition().y());
             guiVertex.textureID = widget->m_textureID;
@@ -216,30 +242,16 @@ void BoronGui::DrawWidgets() {
         for (auto index : widget->getIndices()) {
             s_indicies.push_back(vertexOffset + index);
         }
-
-        Borongui::Text* text = dynamic_cast<Borongui::Text*>(widget);
-
-        if (text) {
-            Borongui::FontLoadingStruct fontLoadingStruct{};
-
-            fontLoadingStruct.device = s_backend->getBoronGuiNeeds().device.Get();
-            fontLoadingStruct.font = text->getFont();
-
-            if (!s_fontLoader->isLoaded()) {
-                s_fontLoader->load(fontLoadingStruct);
-            }
-
-            Borongui::FontDrawingStruct fontDrawingStruct{};
-
-            fontDrawingStruct.text = *text;
-            fontDrawingStruct.fontLoader = s_fontLoader.get();
-
-            s_fontRenderer->DrawText(fontDrawingStruct);
-        }
     }
     
     s_backend->UploadBatch(s_vertices, s_indicies);
     s_backend->DrawBatch();
+
+    for (const auto& text : s_texts) {
+        s_fontRenderer->DrawText(text);
+    }
+
+    s_texts.clear();
 }
 
 std::unique_ptr<BoronGuiBackends::IBackend>& BoronGui::getBackend() {

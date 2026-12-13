@@ -20,7 +20,7 @@ void Borongui::VerticalLayout::update() {
 
 		float y = m_owner->getSize().y() / 2.0f - m_spacing;
 
-		child->setLocalPositionY(y, true);
+		child->setLocalPosition(y, true);
 	}
 
 	m_childs.clear();
@@ -31,6 +31,7 @@ void Borongui::VerticalLayout::add(Borongui::Widget& p_widget) {
 	BGE_ASSERT(&p_widget != nullptr, "p_widget cannot be nullptr!");
 
 	m_childs.push_back(&p_widget);
+	p_widget.m_parent = m_owner;
 }
 
 void Borongui::VerticalLayout::setPadding(const float& p_padding) {

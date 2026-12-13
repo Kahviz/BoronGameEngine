@@ -34,7 +34,6 @@ namespace Borongui {
 
         void Destroy();
 
-
         bool isLoaded() const;
 
         const std::unordered_map<uint32_t, Glyph>& getGlyphs();
@@ -50,10 +49,14 @@ namespace Borongui {
         int getKerning(const uint32_t& p_first, const uint32_t& p_second) const;
         const int& getFontSize() const;
 
+        void setFontSize(const int& p_newSize);
+
         const float& getScale() const;
+
+        const std::string& getPath() const;
     private:
         std::unordered_map<uint32_t, Glyph> m_glyphs{};
-
+        
         std::vector<unsigned char> m_fontData{};
         std::vector<unsigned char> m_atlasPixels{};
 
@@ -63,6 +66,8 @@ namespace Borongui {
         float m_scale = 0;
         bool m_isLoaded = false;
 
-        GPUVector2 m_atlasSize{ 512,512 };
+        GPUVector2 m_atlasSize{ 1024,1024 };
+
+        std::string m_path{};
     };
 };

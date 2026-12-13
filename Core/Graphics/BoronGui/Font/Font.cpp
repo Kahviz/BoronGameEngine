@@ -10,9 +10,14 @@
 #include "Logger/Logger.h"
 
 bool Borongui::Font::Load(const std::string& p_path) {
-	std::ifstream file(p_path, std::ios::binary);
+	m_path = p_path;
+	m_isLoaded = false;
 
 	m_glyphs.clear();
+	m_atlasPixels.clear();
+	m_fontData.clear();
+
+	std::ifstream file(p_path, std::ios::binary);
 
 	if (!file.is_open()) {
 		CreateError("Cannot open file: ", p_path, " for loading the font, make sure its there");
@@ -177,11 +182,15 @@ const Borongui::Glyph& Borongui::Font::getGlyph(const uint32_t& p_character) con
 }
 
 int Borongui::Font::getKerning(const uint32_t& p_first, const uint32_t& p_second) const {
-	return stbtt_GetCodepointKernAdvance(&m_fontInfo, p_first, p_second);
+	return stbtt_GetCodepointKernAdvance(&m_fontInfo, p_first, p_second) * m_scale;
 }
 
 const float& Borongui::Font::getScale() const {
 	return m_scale;
+}
+
+const std::string& Borongui::Font::getPath() const {
+	return m_path;
 }
 
 const std::vector<unsigned char>& Borongui::Font::getFontData() const {
@@ -198,6 +207,14 @@ const stbtt_fontinfo& Borongui::Font::getFontInfo() const {
 
 const int& Borongui::Font::getFontSize() const {
 	return m_fontSize;
+}
+
+void Borongui::Font::setFontSize(const int& p_newSize) {
+	if (p_newSize <= 0) {
+		return;
+	}
+
+	m_fontSize = p_newSize;
 }
 
 const GPUVector2& Borongui::Font::getAtlasSize() const {

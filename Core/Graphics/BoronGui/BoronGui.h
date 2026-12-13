@@ -51,4 +51,5 @@ private:
 
 	static std::unique_ptr<Borongui::IFontLoader> s_fontLoader;
 	static Borongui::Font s_font;
+	static std::vector<Borongui::FontDrawingStruct> s_texts;
 };
