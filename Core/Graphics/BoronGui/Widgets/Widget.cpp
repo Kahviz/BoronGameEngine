@@ -190,10 +190,22 @@ void Borongui::Widget::bringFront() {
 	m_bringToFront = true;
 }
 
-void Borongui::Widget::setParent(Borongui::Widget& p_parent) {
-	if (!m_initLocked) {
-		p_parent.m_children.push_back(this);
-		m_parent = &p_parent;
+Borongui::Widget* Borongui::Widget::getParent() const {
+	return m_parent;
+}
+
+void Borongui::Widget::setParent(Borongui::Widget* p_parent, const bool& p_force) {
+	if (m_parent == p_parent) {
+		return;
+	}
+
+	if (m_parent) {
+		std::erase(m_parent->m_children, this);
+	}
+
+	if (!m_initLocked || p_force) {
+		p_parent->m_children.push_back(this);
+		m_parent = p_parent;
 	}
 }
 

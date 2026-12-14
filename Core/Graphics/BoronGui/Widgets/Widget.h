@@ -63,8 +63,6 @@ public:
     //bring to front
     void bringFront();
 
-    void setParent(Borongui::Widget& p_parent);
-
     BML::Vec2 m_size = { 0,0 };
     BML::Vec2 m_position = { 0,0 };
 
@@ -110,6 +108,9 @@ public:
 
     std::vector<Widget*> m_children{};
 
+    void setParent(Borongui::Widget* p_parent, const bool& p_force);
+    Borongui::Widget* getParent() const;
+private:
     Borongui::Widget* m_parent = nullptr;
 };
 }

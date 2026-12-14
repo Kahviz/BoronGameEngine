@@ -493,7 +493,7 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
         static Borongui::Frame frame{};
 
         frame.setPosition({ 100,100 });
-        frame.setSize({ 200,200 });
+        frame.setSize({ 100,100 });
         frame.setColor({ 0,255,0, 1.0f });
         frame.lockInitialization(true);
         frame.setZIndex(3);
@@ -502,8 +502,8 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
 
         static Borongui::Frame frame2{};
 
-        frame2.setPosition({ 200,100 });
-        frame2.setSize({ 100,100 });
+        frame2.setPosition({ 100,100 });
+        frame2.setSize({ 200,200 });
         frame2.setColor({ 255,0,0, 1.0f });
         frame2.lockInitialization(true);
         frame2.setZIndex(2);
@@ -512,7 +512,7 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
         
         static Borongui::Text text{};
 
-        text.setPosition({ 0,0 });
+        text.setPosition({ 100,100 });
         text.setFont(m_boronRobotoFont);
         text.setTextColor({ 255.0f,255.0f,255.0f, 1.0f});
         text.setText("Hello I think this is usable now");
@@ -526,6 +526,7 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
         vertLayout.setOwner(frame2);
         vertLayout.add(frame);
         vertLayout.add(text);
+        vertLayout.setPadding(frame.getSize().y() / 2);
         vertLayout.update();
 
         static Borongui::HorizontalLayout horzLayout{};
@@ -533,6 +534,7 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
         horzLayout.setOwner(frame2);
         horzLayout.add(frame);
         horzLayout.add(text);
+        horzLayout.setPadding(frame.getSize().x() / 2);
         horzLayout.update();
 
         makeGui.RenderPopUps(deltatime);
