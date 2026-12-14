@@ -22,7 +22,7 @@ namespace Borongui {
 #endif
 
 #if VULKAN == 1
-    struct BoronGuiNeeds {
+    struct BoronGuiNeedsStruct {
         VkDevice device = VK_NULL_HANDLE;
         VkPhysicalDevice physicalDevice = VK_NULL_HANDLE;
 

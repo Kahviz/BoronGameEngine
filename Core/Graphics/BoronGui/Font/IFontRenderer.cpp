@@ -8,10 +8,6 @@
 #include "Backends/FontRendererDX11.h"
 #endif
 
-#if VULKAN == 1
-//#error "implement"
-#endif
-
 #include "Logger/Logger.h"
 
 bool Borongui::IFontRenderer::Init() {
@@ -33,7 +29,6 @@ std::unique_ptr<Borongui::IFontRenderer> Borongui::Creators::CreateFontRenderer(
 #if DIRECTX11 == 1
 	return std::make_unique<Borongui::FontRendrerDX11>();
 #else
-#error "Not implemented yet the text"
 	return nullptr;
 #endif
 }

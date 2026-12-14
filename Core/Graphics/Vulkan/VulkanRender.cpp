@@ -532,12 +532,12 @@ void VulkanRender::RecordCommandBuffer(const uint32_t& p_imageIndex, const bool&
         ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), cmd);
     }
 
-    PerFrameStuct perFrameStruct{};
+    Borongui::PerFrameStruct perFrameStruct{};
 
     perFrameStruct.commandBuffer = cmd;
 
     BoronGui::UpdatePerFrameOBJ(perFrameStruct);
-    BoronGui_implVulkan::SetupRenderState(cmd);
+    Borongui::BoronGui_implVulkan::SetupRenderState(cmd);
 
     BoronGui::DrawWidgets();
 

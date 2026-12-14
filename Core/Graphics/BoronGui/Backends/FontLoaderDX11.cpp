@@ -5,6 +5,7 @@
 
 #include <vector>
 
+#if DIRECTX11 == 1
 bool Borongui::FontLoaderDX11::ILoad(Borongui::FontLoadingStruct& p_fontLoadingStruct) {
     m_fontLoadingStruct = p_fontLoadingStruct;
 
@@ -59,3 +60,4 @@ ID3D11ShaderResourceView& Borongui::FontLoaderDX11::getFontTextureSRV() const {
 const Borongui::FontLoadingStruct& Borongui::FontLoaderDX11::getFontLoadingStruct() const {
     return m_fontLoadingStruct;
 }
+#endif

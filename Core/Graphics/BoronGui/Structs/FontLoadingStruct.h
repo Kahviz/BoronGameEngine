@@ -16,4 +16,11 @@ struct FontLoadingStruct {
     Borongui::Font font{};
 };
 #endif
+#if VULKAN == 1
+struct FontLoadingStruct {
+    VkDevice device = VK_NULL_HANDLE;
+
+    Borongui::Font font{};
+};
+#endif
 };

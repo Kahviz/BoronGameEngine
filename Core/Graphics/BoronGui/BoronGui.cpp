@@ -193,7 +193,13 @@ void BoronGui::DrawWidgets() {
 
             Borongui::FontLoadingStruct fontLoadingStruct{};
 
-            fontLoadingStruct.device = s_backend->getBoronGuiNeeds().device.Get();
+            #if DIRECTX11 == 1
+                fontLoadingStruct.device = s_backend->getBoronGuiNeeds().device.Get();
+            #endif
+            #if VULKAN == 1
+                fontLoadingStruct.device = s_backend->getBoronGuiNeeds().device;
+            #endif
+
             fontLoadingStruct.font = text->getFont();
 
             if (!s_fontLoader->isLoaded()) {

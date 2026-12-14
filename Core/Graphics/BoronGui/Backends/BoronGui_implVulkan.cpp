@@ -12,27 +12,27 @@
 #include "Widgets/Widgets.h"
 #include "GuiTexture/GuiTextureManager.h"
 
-BoronGuiNeeds BoronGui_implVulkan::s_boronGuiNeeds{};
-VkShaderModule BoronGui_implVulkan::s_vertShaderModule = VK_NULL_HANDLE;
-VkShaderModule BoronGui_implVulkan::s_fragShaderModule = VK_NULL_HANDLE;
-VkPipelineLayout BoronGui_implVulkan::s_pipelineLayout = VK_NULL_HANDLE;
-VkPipeline BoronGui_implVulkan::s_graphicsPipeline = VK_NULL_HANDLE;
-VulkanBuffer BoronGui_implVulkan::s_vkBuffer{};
-VulkanBuffer BoronGui_implVulkan::s_vkBufferIndex{};
-VkIndexType BoronGui_implVulkan::s_indexType = VK_INDEX_TYPE_UINT32;
-VkCommandBuffer BoronGui_implVulkan::s_commandBuffer;
-BoronGui_implVulkan::GlobalPushConstant BoronGui_implVulkan::s_globalPushConstant{};
-uint32_t BoronGui_implVulkan::s_indexCount = 0;
-uint32_t BoronGui_implVulkan::s_currentObjectCount = 1024;
-VkDescriptorSet BoronGui_implVulkan::s_textureDescriptorSet{};
-VkDescriptorPool BoronGui_implVulkan::s_descriptorPool{};
-VkDescriptorSetLayout BoronGui_implVulkan::s_textureLayout{};
+Borongui::BoronGuiNeedsStruct Borongui::BoronGui_implVulkan::s_boronGuiNeeds{};
+VkShaderModule Borongui::BoronGui_implVulkan::s_vertShaderModule = VK_NULL_HANDLE;
+VkShaderModule Borongui::BoronGui_implVulkan::s_fragShaderModule = VK_NULL_HANDLE;
+VkPipelineLayout Borongui::BoronGui_implVulkan::s_pipelineLayout = VK_NULL_HANDLE;
+VkPipeline Borongui::BoronGui_implVulkan::s_graphicsPipeline = VK_NULL_HANDLE;
+VulkanBuffer Borongui::BoronGui_implVulkan::s_vkBuffer{};
+VulkanBuffer Borongui::BoronGui_implVulkan::s_vkBufferIndex{};
+VkIndexType Borongui::BoronGui_implVulkan::s_indexType = VK_INDEX_TYPE_UINT32;
+VkCommandBuffer Borongui::BoronGui_implVulkan::s_commandBuffer;
+Borongui::BoronGui_implVulkan::GlobalPushConstant Borongui::BoronGui_implVulkan::s_globalPushConstant{};
+uint32_t Borongui::BoronGui_implVulkan::s_indexCount = 0;
+uint32_t Borongui::BoronGui_implVulkan::s_currentObjectCount = 1024;
+VkDescriptorSet Borongui::BoronGui_implVulkan::s_textureDescriptorSet{};
+VkDescriptorPool Borongui::BoronGui_implVulkan::s_descriptorPool{};
+VkDescriptorSetLayout Borongui::BoronGui_implVulkan::s_textureLayout{};
 
-void BoronGui_implVulkan::BeginFrame() {
+void Borongui::BoronGui_implVulkan::BeginFrame() {
 
 }
 
-void BoronGui_implVulkan::SetupRenderState(VkCommandBuffer commandBuffer) {
+void Borongui::BoronGui_implVulkan::SetupRenderState(VkCommandBuffer commandBuffer) {
     vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, s_graphicsPipeline);
 
     if (GuiTextureManager::getTextureCount() != s_currentObjectCount) {
@@ -97,10 +97,10 @@ void BoronGui_implVulkan::SetupRenderState(VkCommandBuffer commandBuffer) {
     );
 }
 
-void BoronGui_implVulkan::EndFrame() {
+void Borongui::BoronGui_implVulkan::EndFrame() {
 }
 
-void BoronGui_implVulkan::Init() {
+void Borongui::BoronGui_implVulkan::Init() {
 	CreateInfo("Initing BoronGui Vulkan backend!");
     
     createDescriptorPool(s_currentObjectCount);
@@ -109,11 +109,11 @@ void BoronGui_implVulkan::Init() {
     InitPipeline();
 }
 
-void BoronGui_implVulkan::Destroy() {
+void Borongui::BoronGui_implVulkan::Destroy() {
     CreateInfo("Destroy() called succelsful");
 }
 
-void BoronGui_implVulkan::resizeDescriptorPool(uint32_t p_newMaxTextures) {
+void Borongui::BoronGui_implVulkan::resizeDescriptorPool(uint32_t p_newMaxTextures) {
     s_currentObjectCount = p_newMaxTextures;
 
     if (s_descriptorPool != VK_NULL_HANDLE) {
@@ -144,14 +144,14 @@ void BoronGui_implVulkan::resizeDescriptorPool(uint32_t p_newMaxTextures) {
     allocateDescriptorSet();
 }
 
-void BoronGui_implVulkan::destroyDescriptorPool() {
+void Borongui::BoronGui_implVulkan::destroyDescriptorPool() {
     if (s_descriptorPool != VK_NULL_HANDLE) {
         vkDestroyDescriptorPool(s_boronGuiNeeds.device, s_descriptorPool, nullptr);
         s_descriptorPool = VK_NULL_HANDLE;
     }
 }
 
-void BoronGui_implVulkan::createTextureDescriptorSet() {
+void Borongui::BoronGui_implVulkan::createTextureDescriptorSet() {
     VkDescriptorSetLayoutBinding textureBinding{};
     textureBinding.binding = 0;
     textureBinding.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
@@ -166,7 +166,7 @@ void BoronGui_implVulkan::createTextureDescriptorSet() {
     BGE_ASSERT_VKRESULT(vkCreateDescriptorSetLayout(s_boronGuiNeeds.device, &layoutInfo, nullptr, &s_textureLayout), "Failed to create descriptor!");
 }
 
-void BoronGui_implVulkan::resizeTextureDescriptorSet() {
+void Borongui::BoronGui_implVulkan::resizeTextureDescriptorSet() {
     if (s_textureLayout != VK_NULL_HANDLE) {
         vkDestroyDescriptorSetLayout(s_boronGuiNeeds.device, s_textureLayout, nullptr);
         s_textureLayout = VK_NULL_HANDLE;
@@ -186,11 +186,11 @@ void BoronGui_implVulkan::resizeTextureDescriptorSet() {
     BGE_ASSERT_VKRESULT(vkCreateDescriptorSetLayout(s_boronGuiNeeds.device, &layoutInfo, nullptr, &s_textureLayout), "Failed to create descriptor!");
 }
 
-void BoronGui_implVulkan::updateTextureDescriptors() {
+void Borongui::BoronGui_implVulkan::updateTextureDescriptors() {
     
 }
 
-void BoronGui_implVulkan::createDescriptorPool(uint32_t p_maxObjects) {
+void Borongui::BoronGui_implVulkan::createDescriptorPool(uint32_t p_maxObjects) {
     std::array<VkDescriptorPoolSize, 1> poolSizes{};
 
     poolSizes[0].type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
@@ -215,11 +215,7 @@ void BoronGui_implVulkan::createDescriptorPool(uint32_t p_maxObjects) {
     s_currentObjectCount = p_maxObjects;
 }
 
-const BoronGuiNeeds& BoronGui_implVulkan::getGuiNeeds() {
-	return s_boronGuiNeeds;
-}
-
-void BoronGui_implVulkan::allocateDescriptorSet() {
+void Borongui::BoronGui_implVulkan::allocateDescriptorSet() {
     VkDescriptorSetAllocateInfo vkDescriptorSetAllocateInfo{};
 
     vkDescriptorSetAllocateInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
@@ -228,24 +224,27 @@ void BoronGui_implVulkan::allocateDescriptorSet() {
     vkDescriptorSetAllocateInfo.descriptorSetCount = 1;
     vkDescriptorSetAllocateInfo.pSetLayouts = &s_textureLayout;
 
-    BGE_ASSERT_VKRESULT(vkAllocateDescriptorSets(s_boronGuiNeeds.device, &vkDescriptorSetAllocateInfo, &s_textureDescriptorSet),
-        "Failed to allocate for descriptors");
+    BGE_ASSERT_VKRESULT(vkAllocateDescriptorSets(s_boronGuiNeeds.device, &vkDescriptorSetAllocateInfo, &s_textureDescriptorSet), "Failed to allocate for descriptors");
 }
 
-void BoronGui_implVulkan::ReSizeViewport(GPUVector2 p_newSize) {
+void Borongui::BoronGui_implVulkan::ReSizeViewport(GPUVector2 p_newSize) {
     s_boronGuiNeeds.swapchainExtent.width = static_cast<uint32_t>(p_newSize.x);
     s_boronGuiNeeds.swapchainExtent.height = static_cast<uint32_t>(p_newSize.y);
 }
 
-void BoronGui_implVulkan::SetBoronGuiNeeds(BoronGuiNeeds& p_boronGuiNeeds) {
+void Borongui::BoronGui_implVulkan::SetBoronGuiNeeds(Borongui::BoronGuiNeedsStruct& p_boronGuiNeeds) {
     s_boronGuiNeeds = p_boronGuiNeeds;
 }
 
-void BoronGui_implVulkan::UpdatePerFrameOBJ(PerFrameStuct& p_perFrameStuct) {
+Borongui::BoronGuiNeedsStruct& Borongui::BoronGui_implVulkan::getBoronGuiNeeds() {
+    return s_boronGuiNeeds;
+}
+
+void Borongui::BoronGui_implVulkan::UpdatePerFrameOBJ(Borongui::PerFrameStruct& p_perFrameStuct) {
     s_commandBuffer = p_perFrameStuct.commandBuffer;
 }
 
-void BoronGui_implVulkan::UploadBatch(const std::vector<Vertex2d>& p_vertices, const std::vector<uint32_t>& p_indices) {
+void Borongui::BoronGui_implVulkan::UploadBatch(const std::vector<Vertex2d>& p_vertices, const std::vector<uint32_t>& p_indices) {
     if (p_vertices.empty() || p_indices.empty()) {
         s_indexCount = 0;
         return;
@@ -267,11 +266,8 @@ void BoronGui_implVulkan::UploadBatch(const std::vector<Vertex2d>& p_vertices, c
 
     s_indexCount = static_cast<uint32_t>(p_indices.size());
 
-    const VkDeviceSize vertexSize =
-        p_vertices.size() * sizeof(Vertex2d);
-
-    const VkDeviceSize indexSize =
-        p_indices.size() * sizeof(uint32_t);
+    const VkDeviceSize vertexSize = p_vertices.size() * sizeof(Vertex2d);
+    const VkDeviceSize indexSize = p_indices.size() * sizeof(uint32_t);
 
     static VkDeviceSize lastVertexSize = 0;
     static VkDeviceSize lastIndexSize = 0;
@@ -339,7 +335,7 @@ void BoronGui_implVulkan::UploadBatch(const std::vector<Vertex2d>& p_vertices, c
     );
 }
 
-void BoronGui_implVulkan::DrawBatch() {
+void Borongui::BoronGui_implVulkan::DrawBatch() {
     vkCmdDrawIndexed(
         s_commandBuffer,
         s_indexCount,
@@ -350,7 +346,7 @@ void BoronGui_implVulkan::DrawBatch() {
     );
 }
 
-bool BoronGui_implVulkan::InitPipeline() {
+bool Borongui::BoronGui_implVulkan::InitPipeline() {
     CreateInfo("Initing VulkanPipeline!");
     
     auto vertShaderCode = ReadShader(VertexShader);
@@ -423,8 +419,7 @@ bool BoronGui_implVulkan::InitPipeline() {
     depthStencil.stencilTestEnable = VK_FALSE;
 
     VkPipelineColorBlendAttachmentState colorBlendAttachment{};
-    colorBlendAttachment.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT |
-        VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+    colorBlendAttachment.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
     colorBlendAttachment.blendEnable = VK_TRUE;
     colorBlendAttachment.srcColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
     colorBlendAttachment.dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;

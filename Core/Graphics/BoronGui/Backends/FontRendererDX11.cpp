@@ -2,6 +2,7 @@
 
 #include "GLOBALS.h"
 
+#if DIRECTX11 == 1
 #include "BGE_ASSERTS.h"
 
 #include "BoronGui.h"
@@ -436,3 +437,4 @@ bool Borongui::FontRendrerDX11::CreateSamplerState() {
 
     return true;
 }
+#endif
