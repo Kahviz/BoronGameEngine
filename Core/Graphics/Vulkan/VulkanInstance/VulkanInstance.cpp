@@ -32,7 +32,7 @@ bool VulkanInstance::Init() {
 
     BGE_ASSERT_VKRESULT(vkCreateInstance(&instInfo, nullptr, &instance), "Vulkan instance creation failed!");
 
-    CreateError("Vulkan instance created");
+    CreateInfo("Vulkan instance created");
 
     return true;
 }
