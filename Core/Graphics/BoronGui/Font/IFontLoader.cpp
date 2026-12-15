@@ -5,6 +5,9 @@
 #include "Multiplatform/BoronPlatform.h"
 #include "Logger/Logger.h"
 
+#if VULKAN == 1
+#include "Backends/FontLoaderVulkan.h"
+#endif
 #if DIRECTX11 == 1
 #include "Backends/FontLoaderDX11.h"
 #endif
@@ -57,7 +60,6 @@ std::unique_ptr<Borongui::IFontLoader> Borongui::Creators::CreateFontLoader() {
 	#if DIRECTX11 == 1
 		return std::make_unique<Borongui::FontLoaderDX11>();
 	#else
-		//#error "Not implemented yet the text"
-		return nullptr;
+		return std::make_unique<Borongui::FontLoaderVulkan>();
 	#endif
 }

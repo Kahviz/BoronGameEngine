@@ -1,10 +1,10 @@
 #include "VulkanInstance.h"
 #include <iostream>
+
 #include "Vulkan.h"
 #include "BGE_ASSERTS.h"
 
 #if VULKAN == 1
-
 bool VulkanInstance::Init() {
     uint32_t extCount = 0;
     const char** extensions = glfwGetRequiredInstanceExtensions(&extCount);
@@ -24,16 +24,25 @@ bool VulkanInstance::Init() {
     appInfo.apiVersion = apiVersion;
 
     VkInstanceCreateInfo instInfo{};
+
     instInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
     instInfo.pApplicationInfo = &appInfo;
     instInfo.enabledExtensionCount = extCount;
     instInfo.ppEnabledExtensionNames = extensions;
     instInfo.enabledLayerCount = 0;
 
-    BGE_ASSERT_VKRESULT(vkCreateInstance(&instInfo, nullptr, &instance), "Vulkan instance creation failed!");
+    BGE_ASSERT_VKRESULT(vkCreateInstance(&instInfo, nullptr, &m_instance), "Vulkan instance creation failed!");
 
     CreateInfo("Vulkan instance created");
 
     return true;
+}
+
+VkInstance& VulkanInstance::getInstance() {
+    return m_instance;
+}
+
+const VkInstance& VulkanInstance::getInstance() const {
+    return m_instance;
 }
 #endif

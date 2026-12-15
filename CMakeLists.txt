@@ -298,7 +298,7 @@ add_executable(BoronEngine
     Core/BoronPhysics/Volume/CubeVolume.cpp
 
     Core/Formats/UTF-8.h
- )
+  "Core/Graphics/BoronGui/Backends/FontRendererVulkan.cpp" "Core/Graphics/BoronGui/Backends/FontRendererVulkan.h" "Core/Graphics/BoronGui/Backends/FontLoaderVulkan.h" "Core/Graphics/BoronGui/Backends/FontLoaderVulkan.cpp")
 
 if(WIN32)
     target_sources(BoronEngine PRIVATE        

@@ -9,10 +9,10 @@
 class VulkanInstance {
 public:
 	bool Init();
-	//Getters
-	VkInstance& GetInstance() { return instance; }
-	const VkInstance& GetInstance() const { return instance; }
+
+	VkInstance& getInstance();
+	const VkInstance& getInstance() const;
 private:
-	VkInstance instance = VK_NULL_HANDLE;
+	VkInstance m_instance = VK_NULL_HANDLE;
 };
 #endif

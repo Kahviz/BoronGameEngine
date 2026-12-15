@@ -13,15 +13,15 @@
 #endif
 
 namespace Borongui {
-class FontRendrerDX11 : public Borongui::IFontRenderer {
+class FontRendererDX11 : public Borongui::IFontRenderer {
 public:
-	FontRendrerDX11() = default;
+	FontRendererDX11() = default;
 
-	FontRendrerDX11(const FontRendrerDX11&) = delete;
-	FontRendrerDX11& operator=(const FontRendrerDX11&) = delete;
+	FontRendererDX11(const FontRendererDX11&) = delete;
+	FontRendererDX11& operator=(const FontRendererDX11&) = delete;
 
-	FontRendrerDX11(FontRendrerDX11&&) = delete;
-	FontRendrerDX11& operator=(FontRendrerDX11&&) = delete;
+	FontRendererDX11(FontRendererDX11&&) = delete;
+	FontRendererDX11& operator=(FontRendererDX11&&) = delete;
 
 	bool IInit() override;
 	bool Destroy() override;

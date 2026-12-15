@@ -37,7 +37,7 @@ bool VulkanRender::Init(GLFWwindow* window) {
         return false;
     }
 
-    if (!vkDevice.Init(window, vkInstance.GetInstance())) {
+    if (!vkDevice.Init(window, vkInstance.getInstance())) {
         CreateError("A Unexpected error happened on vkDevice.Init");
         return false;
     }
@@ -48,7 +48,7 @@ bool VulkanRender::Init(GLFWwindow* window) {
     }
 
     uint32_t deviceCount = 0;
-    vkEnumeratePhysicalDevices(vkInstance.GetInstance(), &deviceCount, nullptr);
+    vkEnumeratePhysicalDevices(vkInstance.getInstance(), &deviceCount, nullptr);
 
     if (deviceCount == 0) {
         CreateInfo("No Vulkan GPU found");
@@ -256,7 +256,7 @@ VkPipeline VulkanRender::getPipeline() {
 }
 
 VkInstance& VulkanRender::getInstance() {
-    return vkInstance.GetInstance();
+    return vkInstance.getInstance();
 }
 
 VkDescriptorPool& VulkanRender::getImGuiPool() {
@@ -418,15 +418,15 @@ void VulkanRender::CleanUp() {
     }
 
     if (vkDevice.GetSurface() != VK_NULL_HANDLE) {
-        vkDestroySurfaceKHR(vkInstance.GetInstance(), vkDevice.GetSurface(), nullptr);
+        vkDestroySurfaceKHR(vkInstance.getInstance(), vkDevice.GetSurface(), nullptr);
     }
 
     if (vkDevice.GetDevice() != VK_NULL_HANDLE) {
         vkDestroyDevice(vkDevice.GetDevice(), nullptr);
     }
 
-    if (vkInstance.GetInstance() != VK_NULL_HANDLE) {
-        vkDestroyInstance(vkInstance.GetInstance(), nullptr);
+    if (vkInstance.getInstance() != VK_NULL_HANDLE) {
+        vkDestroyInstance(vkInstance.getInstance(), nullptr);
     }
 
     CreateInfo("Cleaned up successfully!");

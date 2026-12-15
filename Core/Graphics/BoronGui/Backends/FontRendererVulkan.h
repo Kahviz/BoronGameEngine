@@ -1,0 +1,16 @@
+#pragma once
+
+#include "IFontRenderer.h"
+
+namespace Borongui {
+class FontRendererVulkan : public IFontRenderer {
+public:
+	bool IInit() override;
+	bool Destroy() override;
+
+	bool DrawText(const Borongui::FontDrawingStruct& p_fontDrawingStruct) override;
+	bool ReSize(const GPUVector2& p_newSize) override;
+private:
+
+};
+}
