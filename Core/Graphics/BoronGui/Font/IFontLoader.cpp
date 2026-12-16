@@ -18,18 +18,13 @@ bool Borongui::IFontLoader::load(Borongui::FontLoadingStruct& p_fontLoadingStruc
 		return false;
 	}
 
-	if (p_fontLoadingStruct.device == nullptr) {
-		CreateError("FontloadingStruct.device is nullptr");
-		return false;
-	}
-
-	if (!p_fontLoadingStruct.font.isLoaded()) {
+	if (!p_fontLoadingStruct.font->isLoaded()) {
 		CreateError("Font must be loaded before sending it to the gpu");
 		return false;
 	}
 
-	const std::vector<unsigned char>& fontPixels = p_fontLoadingStruct.font.getAtlasPixels();
-	const GPUVector2& fontSize = p_fontLoadingStruct.font.getAtlasSize();
+	const std::vector<unsigned char>& fontPixels = p_fontLoadingStruct.font->getAtlasPixels();
+	const GPUVector2& fontSize = p_fontLoadingStruct.font->getAtlasSize();
 
 	if (fontSize.x <= 0 || fontSize.y <= 0) {
 		CreateError("Fontsize cannot be 0");

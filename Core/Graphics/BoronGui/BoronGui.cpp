@@ -196,11 +196,8 @@ void BoronGui::DrawWidgets() {
             #if DIRECTX11 == 1
                 fontLoadingStruct.device = s_backend->getBoronGuiNeeds().device.Get();
             #endif
-            #if VULKAN == 1
-                fontLoadingStruct.device = s_backend->getBoronGuiNeeds().device;
-            #endif
 
-            fontLoadingStruct.font = text->getFont();
+            fontLoadingStruct.font = &text->getFont();
 
             if (!s_fontLoader->isLoaded()) {
                 s_fontLoader->load(fontLoadingStruct);
@@ -208,7 +205,7 @@ void BoronGui::DrawWidgets() {
 
             Borongui::FontDrawingStruct fontDrawingStruct{};
 
-            fontDrawingStruct.text = *text;
+            fontDrawingStruct.text = text;
             fontDrawingStruct.fontLoader = s_fontLoader.get();
 
             s_texts.push_back(fontDrawingStruct);
@@ -218,7 +215,7 @@ void BoronGui::DrawWidgets() {
 
         uint32_t vertexOffset = static_cast<uint32_t>(s_vertices.size());
 
-        GPUVector4 color = GPUVector4(widget->getColor().x() / 255.0f, widget->getColor().y() / 255.0f,widget->getColor().z() / 255.0f, widget->getColor().w());
+        GPUVector4 color = GPUVector4(widget->getColor().x() / 255.0f, widget->getColor().y() / 255.0f, widget->getColor().z() / 255.0f, widget->getColor().w());
 
         if (widget->isClicked()) {
             color = GPUVector4(widget->getClickColor().x() / 255.0f, widget->getClickColor().y() / 255.0f,

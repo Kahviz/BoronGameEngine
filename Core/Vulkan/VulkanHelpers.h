@@ -39,8 +39,7 @@ inline std::vector<char> ReadFile(const std::string& filename) {
 }
 
 template<size_t N>
-std::vector<char> ReadShader(const uint32_t(&shader)[N])
-{
+std::vector<char> ReadShader(const uint32_t(&shader)[N]) {
     const char* data = reinterpret_cast<const char*>(shader);
 
     return std::vector<char>(data, data + N * sizeof(uint32_t));
@@ -58,19 +57,19 @@ inline VkShaderModule CreateShaderModule(VkDevice device, const std::vector<char
     return shaderModule;
 }
 
-inline uint32_t FindMemoryType(uint32_t typeFilter, VkMemoryPropertyFlags properties,VkPhysicalDevice physicalDevice) {
-    VkPhysicalDeviceMemoryProperties memProperties;
-    vkGetPhysicalDeviceMemoryProperties(physicalDevice, & memProperties);
+inline uint32_t FindMemoryType(uint32_t typeFilter, VkMemoryPropertyFlags properties, VkPhysicalDevice physicalDevice) {
+    VkPhysicalDeviceMemoryProperties memProperties{};
+    vkGetPhysicalDeviceMemoryProperties(physicalDevice, &memProperties);
 
     for (uint32_t i = 0; i < memProperties.memoryTypeCount; i++) {
-        if ((typeFilter & (1 << i)) &&
-            (memProperties.memoryTypes[i].propertyFlags & properties) == properties) {
+        if ((typeFilter & (1 << i)) && (memProperties.memoryTypes[i].propertyFlags & properties) == properties) {
             return i;
         }
     }
 
     CreateError("Failed to find suitable memory type!");
 }
+
 inline VkFormat FindDepthFormat(VkPhysicalDevice physicalDevice) {
     std::vector<VkFormat> candidates = {
         VK_FORMAT_D32_SFLOAT,
@@ -124,34 +123,38 @@ inline void EndSingleTimeCommands(VkCommandBuffer commandBuffer,VkQueue graphics
     vkFreeCommandBuffers(device, commandPool, 1, &commandBuffer);
 }
 
-inline void CreateBuffer(
-    VkDeviceSize size,
-    VkBufferUsageFlags usage,
-    VkMemoryPropertyFlags properties,
-    VkBuffer& buffer,
-    VkDeviceMemory& bufferMemory,
-    VkDevice device,
-    VkPhysicalDevice psyDevice
+inline bool CreateBuffer(
+    VkDeviceSize p_size,
+    VkBufferUsageFlags p_usage,
+    VkMemoryPropertyFlags p_properties,
+    VkBuffer& p_buffer,
+    VkDeviceMemory& p_bufferMemory,
+    VkDevice p_device,
+    VkPhysicalDevice p_physicalDevice
 ) {
     VkBufferCreateInfo bufferInfo{};
     bufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-    bufferInfo.size = size;
-    bufferInfo.usage = usage;
+    bufferInfo.size = p_size;
+    bufferInfo.usage = p_usage;
     bufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 
-    BGE_ASSERT_VKRESULT(vkCreateBuffer(device, &bufferInfo, nullptr, &buffer), "Failed to create buffer!");
+    if (!BGE_ASSERT_VKRESULT(vkCreateBuffer(p_device, &bufferInfo, nullptr, &p_buffer), "Failed to create buffer!")) {
+        return false;
+    }
 
-    VkMemoryRequirements memReq;
-    vkGetBufferMemoryRequirements(device, buffer, &memReq);
+    VkMemoryRequirements memReq{};
+    vkGetBufferMemoryRequirements(p_device, p_buffer, &memReq);
 
     VkMemoryAllocateInfo allocInfo{};
     allocInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
     allocInfo.allocationSize = memReq.size;
-    allocInfo.memoryTypeIndex = FindMemoryType(memReq.memoryTypeBits, properties, psyDevice);
+    allocInfo.memoryTypeIndex = FindMemoryType(memReq.memoryTypeBits, p_properties, p_physicalDevice);
 
-    BGE_ASSERT_VKRESULT(vkAllocateMemory(device, &allocInfo, nullptr, &bufferMemory), "Failed to allocate buffer memory!");
+    if (!BGE_ASSERT_VKRESULT(vkAllocateMemory(p_device, &allocInfo, nullptr, &p_bufferMemory), "Failed to allocate buffer memory!")) {
+        return false;
+    }
 
-    vkBindBufferMemory(device, buffer, bufferMemory, 0);
+    vkBindBufferMemory(p_device, p_buffer, p_bufferMemory, 0);
 }
 
 inline VkPushConstantRange CreatePushConstantRange(VkShaderStageFlags p_stageFlags, uint32_t p_offset, uint32_t p_size) {
@@ -163,13 +166,14 @@ inline VkPushConstantRange CreatePushConstantRange(VkShaderStageFlags p_stageFla
     return pushConstant;
 }
 
-inline void CopyBuffer(VkBuffer p_src, VkBuffer p_dst, VkDeviceSize p_size, VkCommandPool p_cmdp, VkDevice p_device, VkQueue p_gQ) {
-    VkCommandBuffer cmd = BeginSingleTimeCommands(p_cmdp, p_device);
+inline void CopyBuffer(VkBuffer p_src, VkBuffer p_dst, VkDeviceSize p_size, VkCommandPool p_commandPool, VkDevice p_device, VkQueue p_graphicsQueue) {
+    VkCommandBuffer commandPool = BeginSingleTimeCommands(p_commandPool, p_device);
 
     VkBufferCopy copy{};
     copy.size = p_size;
-    vkCmdCopyBuffer(cmd, p_src, p_dst, 1, &copy);
 
-    EndSingleTimeCommands(cmd, p_gQ, p_device, p_cmdp);
+    vkCmdCopyBuffer(commandPool, p_src, p_dst, 1, &copy);
+
+    EndSingleTimeCommands(commandPool, p_graphicsQueue, p_device, p_commandPool);
 }
 #endif

@@ -6,6 +6,6 @@
 namespace Borongui {
     struct FontDrawingStruct {
         Borongui::IFontLoader* fontLoader{};
-        Borongui::Text text;
+        const Text* text = nullptr;
     };
 };

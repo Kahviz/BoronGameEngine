@@ -388,19 +388,39 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
 
     static int cubes = 0;
 
-    if (ctrlPressed) {
-        //AddAMesh(m_ecs, "Cube.obj", "Cube", { GetRandomFloat(-50,50),GetRandomFloat(-50,50),GetRandomFloat(-50,50) }, { 1,1,1 }, false, false, true);
-        //m_console.Write("Creating cube", Boron::Enums::ConsoleLineType::Info);
+    if (ctrlPressed && RctrlPressed) {
+        static float lowest = FLOAT_HUGE;
+        static float highest = 0.0f;
 
-        cubes++;
+        static double fpsSum = 0.0;
+        static long long timesFPScalculated = 0;
+
+        if (deltatime > 0.0f) {
+            fpsSum += 1.0 / deltatime;
+            timesFPScalculated++;
+        }
+
+        float averageFPS = (timesFPScalculated > 0) ? static_cast<float>(fpsSum / timesFPScalculated) : 0.0f;
+
+        if (deltatime < lowest) {
+            lowest = deltatime;
+        }
+
+        if (deltatime > highest) {
+            highest = deltatime;
+        }
+
+        ImGui::Text("Current deltaTime: %f", deltatime);
+        ImGui::Text("Current FPS: %.1f", 1.0f / deltatime);
+
+        ImGui::Text("Lowest deltaTime: %f", lowest);
+        ImGui::Text("Highest deltaTime: %f", highest);
+
+        ImGui::Text("Lowest FPS: %.1f", 1.0f / highest);
+        ImGui::Text("Highest FPS: %.1f", 1.0f / lowest);
+
+        ImGui::Text("Average FPS: %.1f", averageFPS);
     }
-
-    if (RctrlPressed) {
-        //AddAMesh(m_ecs, "Cylinder.obj", "Cylinder", { GetRandomFloat(-50,50),GetRandomFloat(-50,50),GetRandomFloat(-50,50) }, { 1,1,1 }, false,false, false);
-
-        cubes++;
-    }
-
 
     if (ImGui::GetCurrentContext() == nullptr) {
         CreateError("No ImGui context set!");

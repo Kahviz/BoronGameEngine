@@ -11,6 +11,5 @@ public:
 	bool DrawText(const Borongui::FontDrawingStruct& p_fontDrawingStruct) override;
 	bool ReSize(const GPUVector2& p_newSize) override;
 private:
-
 };
 }

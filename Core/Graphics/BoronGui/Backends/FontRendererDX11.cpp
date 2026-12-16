@@ -115,7 +115,7 @@ bool Borongui::FontRendererDX11::UploadText(const Borongui::TextLayout& p_textLa
 }
 
 bool Borongui::FontRendererDX11::DrawText(const FontDrawingStruct& p_fontDrawingStruct) {
-    if (!UploadText(p_fontDrawingStruct.text.getTextLayout())) {
+    if (!UploadText(p_fontDrawingStruct.text->getTextLayout())) {
         CreateError("Failed to UploadText");
         return false;
     }

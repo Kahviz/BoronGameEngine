@@ -20,8 +20,8 @@ bool Borongui::FontLoaderDX11::ILoad(Borongui::FontLoadingStruct& p_fontLoadingS
 bool Borongui::FontLoaderDX11::CreateFontTexture() {
     D3D11_TEXTURE2D_DESC desc{};
 
-    desc.Width = static_cast<UINT>(m_fontLoadingStruct.font.getAtlasSize().x);
-    desc.Height = static_cast<UINT>(m_fontLoadingStruct.font.getAtlasSize().y);
+    desc.Width = static_cast<UINT>(m_fontLoadingStruct.font->getAtlasSize().x);
+    desc.Height = static_cast<UINT>(m_fontLoadingStruct.font->getAtlasSize().y);
 
     desc.MipLevels = 1;
     desc.ArraySize = 1;
@@ -38,8 +38,8 @@ bool Borongui::FontLoaderDX11::CreateFontTexture() {
 
     D3D11_SUBRESOURCE_DATA data{};
 
-    data.pSysMem = m_fontLoadingStruct.font.getAtlasPixels().data();
-    data.SysMemPitch = m_fontLoadingStruct.font.getAtlasSize().x * sizeof(uint8_t);
+    data.pSysMem = m_fontLoadingStruct.font->getAtlasPixels().data();
+    data.SysMemPitch = m_fontLoadingStruct.font->getAtlasSize().x * sizeof(uint8_t);
     data.SysMemSlicePitch = 0;
 
     if (!BGE_ASSERT_HRESULT(m_fontLoadingStruct.device->CreateTexture2D(&desc, &data, &m_fontTexture), "Failed to create fontTexture")) {
