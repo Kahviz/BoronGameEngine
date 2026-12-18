@@ -82,15 +82,11 @@ bool Texture::LoadVK(const fs::path& path, IRenderer& renderer) {
 
     VkCommandBuffer commandBuffer = BeginSingleTimeCommands(commandPool,device);
 
-    TransitionImageLayout(commandBuffer, m_format,
-        VK_IMAGE_LAYOUT_UNDEFINED,
-        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+    TransitionImageLayout(commandBuffer, m_format,VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, m_image);
 
     CopyBufferToImage(commandBuffer, stagingBuffer, texWidth, texHeight);
 
-    TransitionImageLayout(commandBuffer, m_format,
-        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-        VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    TransitionImageLayout(commandBuffer, m_format,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, m_image);
 
     EndSingleTimeCommands(commandBuffer,graphicsQueue,device,commandPool);
 
@@ -209,12 +205,7 @@ void Texture::CreateImage(
     );
 
     if (result != VK_SUCCESS) {
-        CreateError(
-            "vkAllocateMemory failed: " +
-            std::to_string(result) +
-            " | size: " +
-            std::to_string(memRequirements.size)
-        );
+        CreateError("vkAllocateMemory failed: " + std::to_string(result) + " | size: " + std::to_string(memRequirements.size));
 
         vkDestroyImage(device, m_image, nullptr);
 
@@ -224,18 +215,10 @@ void Texture::CreateImage(
         return;
     }
 
-    result = vkBindImageMemory(
-        device,
-        m_image,
-        m_imageMemory,
-        0
-    );
+    result = vkBindImageMemory(device, m_image, m_imageMemory, 0);
 
     if (result != VK_SUCCESS) {
-        CreateError(
-            "vkBindImageMemory failed: " +
-            std::to_string(result)
-        );
+        CreateError("vkBindImageMemory failed: " + std::to_string(result));
 
         vkFreeMemory(device, m_imageMemory, nullptr);
         vkDestroyImage(device, m_image, nullptr);
@@ -247,66 +230,9 @@ void Texture::CreateImage(
     }
 }
 
-void Texture::TransitionImageLayout(VkCommandBuffer cmd, VkFormat format,
-    VkImageLayout oldLayout, VkImageLayout newLayout)
-{
-    VkImageMemoryBarrier barrier{};
-    barrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-    barrier.oldLayout = oldLayout;
-    barrier.newLayout = newLayout;
-    barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-    barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-    barrier.image = m_image;
-    barrier.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-    barrier.subresourceRange.baseMipLevel = 0;
-    barrier.subresourceRange.levelCount = 1;
-    barrier.subresourceRange.baseArrayLayer = 0;
-    barrier.subresourceRange.layerCount = 1;
-
-    VkPipelineStageFlags sourceStage;
-    VkPipelineStageFlags destinationStage;
-
-    if (oldLayout == VK_IMAGE_LAYOUT_UNDEFINED && newLayout == VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL) {
-        barrier.srcAccessMask = 0;
-        barrier.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-        sourceStage = VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;
-        destinationStage = VK_PIPELINE_STAGE_TRANSFER_BIT;
-    }
-    else if (oldLayout == VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL && newLayout == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL) {
-        barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-        barrier.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
-        sourceStage = VK_PIPELINE_STAGE_TRANSFER_BIT;
-        destinationStage = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
-    }
-    else if (oldLayout == VK_IMAGE_LAYOUT_UNDEFINED &&
-        newLayout == VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)
-    {
-        barrier.srcAccessMask = 0;
-        barrier.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT |
-            VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
-
-        sourceStage = VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;
-        destinationStage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-    }
-    else if (oldLayout == VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL &&
-        newLayout == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL)
-    {
-        barrier.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
-        barrier.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
-
-        sourceStage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-        destinationStage = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
-    }
-    else {
-        CreateError("Unsupported layout transition!");
-    }
-
-    vkCmdPipelineBarrier(cmd, sourceStage, destinationStage, 0, 0, nullptr, 0, nullptr, 1, &barrier);
-}
-
-void Texture::CopyBufferToImage(VkCommandBuffer cmd, VkBuffer buffer, uint32_t width, uint32_t height)
-{
+void Texture::CopyBufferToImage(VkCommandBuffer cmd, VkBuffer buffer, uint32_t width, uint32_t height) {
     VkBufferImageCopy region{};
+
     region.bufferOffset = 0;
     region.bufferRowLength = 0;
     region.bufferImageHeight = 0;
@@ -320,26 +246,28 @@ void Texture::CopyBufferToImage(VkCommandBuffer cmd, VkBuffer buffer, uint32_t w
     vkCmdCopyBufferToImage(cmd, buffer, m_image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region);
 }
 
-void Texture::Cleanup(VkDevice device)
-{
+void Texture::Cleanup(VkDevice device) {
     if (m_sampler != VK_NULL_HANDLE) {
         vkDestroySampler(device, m_sampler, nullptr);
         m_sampler = VK_NULL_HANDLE;
     }
+
     if (m_imageView != VK_NULL_HANDLE) {
         vkDestroyImageView(device, m_imageView, nullptr);
         m_imageView = VK_NULL_HANDLE;
     }
+
     if (m_image != VK_NULL_HANDLE) {
         vkDestroyImage(device, m_image, nullptr);
         m_image = VK_NULL_HANDLE;
     }
+
     if (m_imageMemory != VK_NULL_HANDLE) {
         vkFreeMemory(device, m_imageMemory, nullptr);
         m_imageMemory = VK_NULL_HANDLE;
     }
-    if (m_framebuffer != VK_NULL_HANDLE)
-    {
+
+    if (m_framebuffer != VK_NULL_HANDLE) {
         vkDestroyFramebuffer(device, m_framebuffer, nullptr);
         m_framebuffer = VK_NULL_HANDLE;
     }
