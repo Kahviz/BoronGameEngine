@@ -6,6 +6,33 @@
 #if VULKAN == 1
 #include "Vulkan/VulkanHelpers.h"
 
+Borongui::FontLoaderVulkan::FontLoaderVulkan() {
+}
+
+Borongui::FontLoaderVulkan::~FontLoaderVulkan() {
+    if (m_fontImage != VK_NULL_HANDLE) {
+        vkDestroyImage(BoronGui::getBackend()->getBoronGuiNeeds().device, m_fontImage, nullptr);
+        m_fontImage = VK_NULL_HANDLE;
+    }
+
+    if (m_fontBuffer != VK_NULL_HANDLE) {
+        vkDestroyBuffer(BoronGui::getBackend()->getBoronGuiNeeds().device, m_fontBuffer, nullptr);
+        m_fontBuffer = VK_NULL_HANDLE;
+    }
+
+    if (m_fontDeviceMemory != VK_NULL_HANDLE) {
+        vkFreeMemory(BoronGui::getBackend()->getBoronGuiNeeds().device, m_fontDeviceMemory, nullptr);
+        m_fontDeviceMemory = VK_NULL_HANDLE;
+    }
+
+    if (m_sampler != VK_NULL_HANDLE) {
+        vkDestroySampler(BoronGui::getBackend()->getBoronGuiNeeds().device, m_sampler, nullptr);
+        m_fontDeviceMemory = VK_NULL_HANDLE;
+    }
+
+    m_fontLoadingStruct = {};
+}
+
 bool Borongui::FontLoaderVulkan::ILoad(Borongui::FontLoadingStruct& p_fontLoadingStruct) {
 	m_fontLoadingStruct = p_fontLoadingStruct;
 
@@ -80,7 +107,7 @@ const bool& Borongui::FontLoaderVulkan::CreateFontTexture() {
 
     CreateBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, stagingBuffer, stagingBufferMemory, BoronGui::getBackend()->getBoronGuiNeeds().device, BoronGui::getBackend()->getBoronGuiNeeds().physicalDevice);
 
-    void* data;
+    void* data{};
     BGE_ASSERT_VKRESULT(vkMapMemory(BoronGui::getBackend()->getBoronGuiNeeds().device, stagingBufferMemory, 0, bufferSize, 0, &data), "Failed to map the staginBufferMemory");
     memcpy(data, m_fontLoadingStruct.font->getAtlasPixels().data(), static_cast<size_t>(bufferSize));
     vkUnmapMemory(BoronGui::getBackend()->getBoronGuiNeeds().device, stagingBufferMemory);
@@ -91,6 +118,27 @@ const bool& Borongui::FontLoaderVulkan::CreateFontTexture() {
 
     vkDestroyBuffer(BoronGui::getBackend()->getBoronGuiNeeds().device, stagingBuffer, nullptr);
     vkFreeMemory(BoronGui::getBackend()->getBoronGuiNeeds().device, stagingBufferMemory, nullptr);
+
+    VkSamplerCreateInfo samplerInfo{};
+
+    samplerInfo.minLod = 0;
+    samplerInfo.maxLod = VK_LOD_CLAMP_NONE;
+    samplerInfo.addressModeU = VK_SAMPLER_ADDRESS_MODE_REPEAT;
+    samplerInfo.addressModeV = VK_SAMPLER_ADDRESS_MODE_REPEAT;
+    samplerInfo.addressModeW = VK_SAMPLER_ADDRESS_MODE_REPEAT;
+    samplerInfo.anisotropyEnable = false;
+    samplerInfo.borderColor = VK_BORDER_COLOR_FLOAT_TRANSPARENT_BLACK;
+    samplerInfo.compareEnable = false;
+    samplerInfo.compareOp = VK_COMPARE_OP_NEVER;
+    samplerInfo.flags = 0;
+    samplerInfo.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
+    samplerInfo.magFilter = VK_FILTER_LINEAR;
+    samplerInfo.minFilter = VK_FILTER_LINEAR;
+    samplerInfo.unnormalizedCoordinates = VK_FALSE;
+
+    if (!BGE_ASSERT_VKRESULT(vkCreateSampler(BoronGui::getBackend()->getBoronGuiNeeds().device, &samplerInfo, nullptr, &m_sampler), "Failed to create sampler")) {
+        return false;
+    }
 
 	return true;
 }

@@ -7,6 +7,9 @@
 namespace Borongui {
 class FontLoaderVulkan : public Borongui::IFontLoader {
 public:
+	FontLoaderVulkan();
+	~FontLoaderVulkan();
+
 	bool ILoad(Borongui::FontLoadingStruct& p_fontLoadingStruct) override;
 
 	const VkImage& getFontImage() const;
@@ -20,6 +23,7 @@ private:
 	VkImage m_fontImage = VK_NULL_HANDLE;
 	VkBuffer m_fontBuffer = VK_NULL_HANDLE;
 	VkDeviceMemory m_fontDeviceMemory = VK_NULL_HANDLE;
+	VkSampler m_sampler = VK_NULL_HANDLE;
 };
 }
 #endif
