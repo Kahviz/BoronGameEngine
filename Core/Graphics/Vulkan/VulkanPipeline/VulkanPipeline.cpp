@@ -1,8 +1,11 @@
 #include "VulkanPipeline.h"
 #include <filesystem>
+
 #include "BGE_ASSERTS.h"
 
 #if VULKAN == 1
+#include "Vulkan/Helpers/Multisampling.h"
+
 bool VulkanPipeline::Init(VkDevice device, VkRenderPass renderPass)
 {
     CreateInfo("Initing VulkanPipeline!");
@@ -71,10 +74,7 @@ bool VulkanPipeline::Init(VkDevice device, VkRenderPass renderPass)
     rasterizer.depthBiasEnable = VK_FALSE;
     rasterizer.cullMode = VK_CULL_MODE_FRONT_BIT;
 
-    VkPipelineMultisampleStateCreateInfo multisampling{};
-    multisampling.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
-    multisampling.sampleShadingEnable = VK_FALSE;
-    multisampling.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
+    VkPipelineMultisampleStateCreateInfo multisampling = createMultiSamplingCreateInfo();
 
     VkPipelineDepthStencilStateCreateInfo depthStencil{};
     depthStencil.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
@@ -85,8 +85,7 @@ bool VulkanPipeline::Init(VkDevice device, VkRenderPass renderPass)
     depthStencil.stencilTestEnable = VK_FALSE;
 
     VkPipelineColorBlendAttachmentState colorBlendAttachment{};
-    colorBlendAttachment.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT |
-        VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+    colorBlendAttachment.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
     colorBlendAttachment.blendEnable = VK_FALSE;
 
     VkPipelineColorBlendStateCreateInfo colorBlending{};

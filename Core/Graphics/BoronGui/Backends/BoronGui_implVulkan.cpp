@@ -7,6 +7,7 @@
 #include "Shaders/Vulkan/VertexShader.h"
 
 #include "Vulkan/VulkanHelpers.h"
+#include "Vulkan/Helpers/Multisampling.h"
 
 #include "Vertex2d.h"
 #include "Widgets/Widgets.h"
@@ -336,18 +337,11 @@ void Borongui::BoronGui_implVulkan::UploadBatch(const std::vector<Vertex2d>& p_v
 }
 
 void Borongui::BoronGui_implVulkan::DrawBatch() {
-    vkCmdDrawIndexed(
-        s_commandBuffer,
-        s_indexCount,
-        1,
-        0,
-        0,
-        0
-    );
+    vkCmdDrawIndexed(s_commandBuffer, s_indexCount, 1, 0, 0, 0);
 }
 
 bool Borongui::BoronGui_implVulkan::InitPipeline() {
-    CreateInfo("Initing VulkanPipeline!");
+    CreateInfo("Initing VulkanPipeline");
     
     auto vertShaderCode = ReadShader(VertexShader);
     auto fragShaderCode = ReadShader(FragmentShader);
@@ -356,12 +350,14 @@ bool Borongui::BoronGui_implVulkan::InitPipeline() {
     s_fragShaderModule = CreateShaderModule(s_boronGuiNeeds.device, fragShaderCode);
 
     VkPipelineShaderStageCreateInfo vertShaderStageInfo{};
+
     vertShaderStageInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
     vertShaderStageInfo.stage = VK_SHADER_STAGE_VERTEX_BIT;
     vertShaderStageInfo.module = s_vertShaderModule;
     vertShaderStageInfo.pName = "main";
 
     VkPipelineShaderStageCreateInfo fragShaderStageInfo{};
+
     fragShaderStageInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
     fragShaderStageInfo.stage = VK_SHADER_STAGE_FRAGMENT_BIT;
     fragShaderStageInfo.module = s_fragShaderModule;
@@ -369,12 +365,12 @@ bool Borongui::BoronGui_implVulkan::InitPipeline() {
 
     VkPipelineShaderStageCreateInfo shaderStages[] = { vertShaderStageInfo, fragShaderStageInfo };
 
-    VkPipelineVertexInputStateCreateInfo vertexInputInfo{};
-    vertexInputInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
-
     auto bindingDescription = Vertex2d::getBindingDescription();
     auto attributeDescriptions = Vertex2d::getAttributeDescriptions();
 
+    VkPipelineVertexInputStateCreateInfo vertexInputInfo{};
+
+    vertexInputInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
     vertexInputInfo.vertexBindingDescriptionCount = 0;
     vertexInputInfo.pVertexBindingDescriptions = nullptr;
 
@@ -386,16 +382,19 @@ bool Borongui::BoronGui_implVulkan::InitPipeline() {
     vertexInputInfo.pVertexAttributeDescriptions = attributeDescriptions.data();
 
     VkPipelineInputAssemblyStateCreateInfo inputAssembly{};
+
     inputAssembly.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
     inputAssembly.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
     inputAssembly.primitiveRestartEnable = VK_FALSE;
 
     VkPipelineViewportStateCreateInfo viewportState{};
+
     viewportState.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
     viewportState.viewportCount = 1;
     viewportState.scissorCount = 1;
 
     VkPipelineRasterizationStateCreateInfo rasterizer{};
+
     rasterizer.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
     rasterizer.depthClampEnable = VK_FALSE;
     rasterizer.rasterizerDiscardEnable = VK_FALSE;
@@ -405,12 +404,10 @@ bool Borongui::BoronGui_implVulkan::InitPipeline() {
     rasterizer.depthBiasEnable = VK_FALSE;
     rasterizer.cullMode = VK_CULL_MODE_NONE;
 
-    VkPipelineMultisampleStateCreateInfo multisampling{};
-    multisampling.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
-    multisampling.sampleShadingEnable = VK_FALSE;
-    multisampling.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
+    VkPipelineMultisampleStateCreateInfo multisampling = createMultiSamplingCreateInfo();
 
     VkPipelineDepthStencilStateCreateInfo depthStencil{};
+
     depthStencil.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
     depthStencil.depthTestEnable = VK_FALSE;
     depthStencil.depthWriteEnable = VK_FALSE;
@@ -419,6 +416,7 @@ bool Borongui::BoronGui_implVulkan::InitPipeline() {
     depthStencil.stencilTestEnable = VK_FALSE;
 
     VkPipelineColorBlendAttachmentState colorBlendAttachment{};
+
     colorBlendAttachment.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
     colorBlendAttachment.blendEnable = VK_TRUE;
     colorBlendAttachment.srcColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
@@ -430,28 +428,30 @@ bool Borongui::BoronGui_implVulkan::InitPipeline() {
     colorBlendAttachment.colorBlendOp = VK_BLEND_OP_ADD;
 
     VkPipelineColorBlendStateCreateInfo colorBlending{};
+
     colorBlending.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
     colorBlending.logicOpEnable = VK_FALSE;
     colorBlending.attachmentCount = 1;
     colorBlending.pAttachments = &colorBlendAttachment;
 
     //PushConstant
-    VkPushConstantRange globalPushConstant = CreatePushConstantRange(
-        VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(GlobalPushConstant)
-    );
+    VkPushConstantRange globalPushConstant = CreatePushConstantRange(VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(GlobalPushConstant));
 
     std::vector<VkPushConstantRange> pushConstants;
 
     pushConstants.push_back(globalPushConstant);
     
     VkPipelineLayoutCreateInfo pipelineLayoutInfo{};
+
     pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
     pipelineLayoutInfo.setLayoutCount = 1;
     pipelineLayoutInfo.pSetLayouts = &s_textureLayout;
     pipelineLayoutInfo.pPushConstantRanges = pushConstants.data();
     pipelineLayoutInfo.pushConstantRangeCount = static_cast<uint32_t>(pushConstants.size());
 
-    BGE_ASSERT_VKRESULT(vkCreatePipelineLayout(s_boronGuiNeeds.device, &pipelineLayoutInfo, nullptr, &s_pipelineLayout), "Failed to create pipeline layout!");
+    if (!BGE_ASSERT_VKRESULT(vkCreatePipelineLayout(s_boronGuiNeeds.device, &pipelineLayoutInfo, nullptr, &s_pipelineLayout), "Failed to create pipeline layout!")) {
+        return false;
+    }
 
     VkPipelineDynamicStateCreateInfo dynamicState{};
     dynamicState.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
@@ -465,6 +465,7 @@ bool Borongui::BoronGui_implVulkan::InitPipeline() {
     dynamicState.pDynamicStates = dynamicStates;
 
     VkGraphicsPipelineCreateInfo pipelineInfo{};
+
     pipelineInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
     pipelineInfo.stageCount = 2;
     pipelineInfo.pStages = shaderStages;
@@ -480,7 +481,9 @@ bool Borongui::BoronGui_implVulkan::InitPipeline() {
     pipelineInfo.renderPass = s_boronGuiNeeds.renderPass;
     pipelineInfo.subpass = 0;
 
-    BGE_ASSERT_VKRESULT(vkCreateGraphicsPipelines(s_boronGuiNeeds.device, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &s_graphicsPipeline), "Failed to create graphics pipeline!");
+    if (!BGE_ASSERT_VKRESULT(vkCreateGraphicsPipelines(s_boronGuiNeeds.device, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &s_graphicsPipeline), "Failed to create graphics pipeline!")) {
+        return false;
+    }
 
     return true;
 }

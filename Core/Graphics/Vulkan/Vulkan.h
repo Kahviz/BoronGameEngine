@@ -17,7 +17,6 @@
 	struct MeshDrawStruct {
 		VkCommandBuffer commandBuffer{};
 	};
-//Made imgui vulkan here include
 #endif
 
 

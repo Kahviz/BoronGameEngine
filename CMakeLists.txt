@@ -161,7 +161,6 @@ add_executable(BoronEngine
     Core/Camera/Camera.cpp
     Editor/Camera/CameraControl.cpp
 
-    
     Core/Graphics/GraphicsBackends.h
 
     Core/Graphics/Texture/Texture.h
@@ -248,6 +247,10 @@ add_executable(BoronEngine
     #Backends
     Core/Graphics/BoronGui/Backends/BoronGui_implVulkan.h
     Core/Graphics/BoronGui/Backends/BoronGui_implVulkan.cpp
+    Core/Graphics/BoronGui/Backends/FontRendererVulkan.h
+    Core/Graphics/BoronGui/Backends/FontRendererVulkan.cpp
+    Core/Graphics/BoronGui/Backends/FontLoaderVulkan.h
+    Core/Graphics/BoronGui/Backends/FontLoaderVulkan.cpp
 
     #Backend includers
     Core/Graphics/Vulkan/Vulkan.h 
@@ -276,6 +279,10 @@ add_executable(BoronEngine
     Core/Graphics/Vulkan/ScoreCounter.h
     Core/Graphics/Vulkan/ScoreCounter.cpp    
     
+    #Helpers
+    Core/Vulkan/VulkanHelpers.h
+    Core/Vulkan/Helpers/Multisampling.h
+
     #Graphics
     Core/Graphics/RenderFactory.h
     Core/Graphics/RenderFactory.cpp
@@ -298,7 +305,7 @@ add_executable(BoronEngine
     Core/BoronPhysics/Volume/CubeVolume.cpp
 
     Core/Formats/UTF-8.h
-  "Core/Graphics/BoronGui/Backends/FontRendererVulkan.cpp" "Core/Graphics/BoronGui/Backends/FontRendererVulkan.h" "Core/Graphics/BoronGui/Backends/FontLoaderVulkan.h" "Core/Graphics/BoronGui/Backends/FontLoaderVulkan.cpp")
+)
 
 if(WIN32)
     target_sources(BoronEngine PRIVATE        
@@ -368,6 +375,7 @@ target_include_directories(BoronEngine PRIVATE
 
     #Vulkan
     Core/Vulkan/VulkanBuffer/
+    Core/Vulkan/Helpers/
 
     #Borongui
     Core/Graphics/BoronGui/
