@@ -68,7 +68,7 @@ void Borongui::BoronGui_implVulkan::SetupRenderState(VkCommandBuffer commandBuff
     VkWriteDescriptorSet writeDescriptorSet{};
 
     writeDescriptorSet.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-    writeDescriptorSet.descriptorCount = descriptorImageInfos.size();
+    writeDescriptorSet.descriptorCount = static_cast<uint32_t>(descriptorImageInfos.size());
     writeDescriptorSet.dstBinding = 0;
     writeDescriptorSet.dstSet = s_textureDescriptorSet;
     writeDescriptorSet.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
@@ -449,7 +449,7 @@ bool Borongui::BoronGui_implVulkan::InitPipeline() {
     pipelineLayoutInfo.setLayoutCount = 1;
     pipelineLayoutInfo.pSetLayouts = &s_textureLayout;
     pipelineLayoutInfo.pPushConstantRanges = pushConstants.data();
-    pipelineLayoutInfo.pushConstantRangeCount = pushConstants.size();
+    pipelineLayoutInfo.pushConstantRangeCount = static_cast<uint32_t>(pushConstants.size());
 
     BGE_ASSERT_VKRESULT(vkCreatePipelineLayout(s_boronGuiNeeds.device, &pipelineLayoutInfo, nullptr, &s_pipelineLayout), "Failed to create pipeline layout!");
 

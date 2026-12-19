@@ -174,18 +174,15 @@ bool VulkanRender::Init(GLFWwindow* window) {
 
     VkDeviceSize minAlignment = props.limits.minUniformBufferOffsetAlignment;
 
-    VkDeviceSize alignedUBOSize =
-        sizeof(UniformBufferObject);
+    VkDeviceSize alignedUBOSize = sizeof(UniformBufferObject);
 
     if (minAlignment > 0) {
-        alignedUBOSize =
-            (alignedUBOSize + minAlignment - 1) & ~(minAlignment - 1);
+        alignedUBOSize = (alignedUBOSize + minAlignment - 1) & ~(minAlignment - 1);
     }
 
     dynamicAlignment = alignedUBOSize;
 
-    VkDescriptorPoolSize pool_sizes[] =
-    {
+    VkDescriptorPoolSize pool_sizes[] = {
         { VK_DESCRIPTOR_TYPE_SAMPLER, 1000 },
         { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1000 },
         { VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, 1000 },
@@ -200,6 +197,7 @@ bool VulkanRender::Init(GLFWwindow* window) {
     };
 
     VkDescriptorPoolCreateInfo pool_info = {};
+
     pool_info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
     pool_info.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
     pool_info.maxSets = 1000 * IM_ARRAYSIZE(pool_sizes);
@@ -1225,10 +1223,7 @@ void VulkanRender::ClearBuffer(const float& p_red, const float& p_green, const f
 
 void VulkanRender::DrawFrame(float p_deltaTime, ECS& p_ecs) {
     p_ecs.Each<TransformComponent, ObjectComponent>( //Make this to an class so its not copied in all the renders
-        [&](EntityECS entity,
-            TransformComponent& transform,
-            ObjectComponent& object)
-        {
+        [&](EntityECS entity, TransformComponent& transform, ObjectComponent& object) {
             if (!object.canDraw) {
                 return;
             }

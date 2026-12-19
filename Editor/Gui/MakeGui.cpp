@@ -570,8 +570,8 @@ void MakeGui::MakeIMViewPort(Window& wnd) {
         int height = static_cast<int>(size.y);
 
         if (width != viewport_width || height != viewport_height) {
-            viewport_width = width;
-            viewport_height = height;
+            viewport_width = static_cast<float>(width);
+            viewport_height = static_cast<float>(height);
 
             wnd.getGraphics()->ReSizeViewport(width, height);
         }

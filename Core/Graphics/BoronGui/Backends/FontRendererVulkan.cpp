@@ -1,5 +1,6 @@
 #include "FontRendererVulkan.h"
 
+#if VULKAN == 1
 bool Borongui::FontRendererVulkan::IInit() {
 	return true;
 }
@@ -15,3 +16,4 @@ bool Borongui::FontRendererVulkan::DrawText(const Borongui::FontDrawingStruct& p
 bool Borongui::FontRendererVulkan::ReSize(const GPUVector2& p_newSize) {
 	return true;
 }
+#endif

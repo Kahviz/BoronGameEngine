@@ -57,7 +57,7 @@ bool VulkanDevice::Init(GLFWwindow* window, VkInstance& instance)
 
             vkGetPhysicalDeviceSurfaceSupportKHR(physicalDevice, i, surface, &presentSupport);
             if (presentSupport) {
-                graphicsFamilyIndex = i;
+                graphicsFamilyIndex = static_cast<uint32_t>(i);
                 break;
             }
         }

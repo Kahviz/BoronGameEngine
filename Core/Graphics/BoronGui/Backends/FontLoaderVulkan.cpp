@@ -7,6 +7,7 @@
 #include "Vulkan/VulkanHelpers.h"
 
 Borongui::FontLoaderVulkan::FontLoaderVulkan() {
+
 }
 
 Borongui::FontLoaderVulkan::~FontLoaderVulkan() {
@@ -23,6 +24,11 @@ Borongui::FontLoaderVulkan::~FontLoaderVulkan() {
     if (m_sampler != VK_NULL_HANDLE) {
         vkDestroySampler(BoronGui::getBackend()->getBoronGuiNeeds().device, m_sampler, nullptr);
         m_sampler = VK_NULL_HANDLE;
+    }
+
+    if (m_fontImageView != VK_NULL_HANDLE) {
+        vkDestroyImageView(BoronGui::getBackend()->getBoronGuiNeeds().device, m_fontImageView, nullptr);
+        m_fontImageView = VK_NULL_HANDLE;
     }
 
     m_fontLoadingStruct = {};
@@ -103,23 +109,31 @@ const bool& Borongui::FontLoaderVulkan::CreateFontTexture() {
 
     copyRegion.imageOffset = { 0, 0, 0 };
     copyRegion.imageExtent = { static_cast<uint32_t>(atlasSize.x), static_cast<uint32_t>(atlasSize.y), 1 };
-
-
+    
     VkDeviceSize bufferSize = m_fontLoadingStruct.font->getAtlasPixels().size();
     VkBuffer stagingBuffer{};
     VkDeviceMemory stagingBufferMemory{};
 
-    CreateBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, stagingBuffer, stagingBufferMemory, BoronGui::getBackend()->getBoronGuiNeeds().device, BoronGui::getBackend()->getBoronGuiNeeds().physicalDevice);
+    if (!CreateBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, stagingBuffer, stagingBufferMemory, BoronGui::getBackend()->getBoronGuiNeeds().device, BoronGui::getBackend()->getBoronGuiNeeds().physicalDevice)) {
+        return false;
+    }
 
     void* data{};
-    BGE_ASSERT_VKRESULT(vkMapMemory(BoronGui::getBackend()->getBoronGuiNeeds().device, stagingBufferMemory, 0, bufferSize, 0, &data), "Failed to map the staginBufferMemory");
+    if (!BGE_ASSERT_VKRESULT(vkMapMemory(BoronGui::getBackend()->getBoronGuiNeeds().device, stagingBufferMemory, 0, bufferSize, 0, &data), "Failed to map the staginBufferMemory")) {
+        return false;
+    }
+
     memcpy(data, m_fontLoadingStruct.font->getAtlasPixels().data(), static_cast<size_t>(bufferSize));
     vkUnmapMemory(BoronGui::getBackend()->getBoronGuiNeeds().device, stagingBufferMemory);
     
     VkCommandBuffer commandBuffer = BeginSingleTimeCommands(BoronGui::getBackend()->getBoronGuiNeeds().commandPool, BoronGui::getBackend()->getBoronGuiNeeds().device);
     
+    TransitionImageLayout(commandBuffer, VK_FORMAT_R8_UNORM, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, m_fontImage);
+    
     vkCmdCopyBufferToImage(commandBuffer, stagingBuffer, m_fontImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &copyRegion);
     
+    TransitionImageLayout(commandBuffer, VK_FORMAT_R8_UNORM, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, m_fontImage);
+
     EndSingleTimeCommands(commandBuffer, BoronGui::getBackend()->getBoronGuiNeeds().graphicsQueue, BoronGui::getBackend()->getBoronGuiNeeds().device, BoronGui::getBackend()->getBoronGuiNeeds().commandPool);
     
     VkSamplerCreateInfo samplerInfo{};
@@ -133,13 +147,37 @@ const bool& Borongui::FontLoaderVulkan::CreateFontTexture() {
     samplerInfo.borderColor = VK_BORDER_COLOR_FLOAT_TRANSPARENT_BLACK;
     samplerInfo.compareEnable = false;
     samplerInfo.compareOp = VK_COMPARE_OP_NEVER;
-    samplerInfo.flags = 0;
     samplerInfo.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
     samplerInfo.magFilter = VK_FILTER_LINEAR;
     samplerInfo.minFilter = VK_FILTER_LINEAR;
     samplerInfo.unnormalizedCoordinates = VK_FALSE;
 
     if (!BGE_ASSERT_VKRESULT(vkCreateSampler(BoronGui::getBackend()->getBoronGuiNeeds().device, &samplerInfo, nullptr, &m_sampler), "Failed to create sampler")) {
+        return false;
+    }
+
+    VkImageViewCreateInfo imageCreateInfo{};
+
+    imageCreateInfo.components.r = VK_COMPONENT_SWIZZLE_IDENTITY;
+    imageCreateInfo.components.g = VK_COMPONENT_SWIZZLE_IDENTITY;
+    imageCreateInfo.components.b = VK_COMPONENT_SWIZZLE_IDENTITY;
+    imageCreateInfo.components.a = VK_COMPONENT_SWIZZLE_IDENTITY;
+
+    imageCreateInfo.flags = 0;
+    imageCreateInfo.format = VK_FORMAT_R8_UNORM;
+    imageCreateInfo.image = m_fontImage;
+    imageCreateInfo.pNext = nullptr;
+    imageCreateInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+
+    imageCreateInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    imageCreateInfo.subresourceRange.baseMipLevel = 0;
+    imageCreateInfo.subresourceRange.levelCount = 1;
+    imageCreateInfo.subresourceRange.baseArrayLayer = 0;
+    imageCreateInfo.subresourceRange.layerCount = 1;
+
+    imageCreateInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+
+    if (!BGE_ASSERT_VKRESULT(vkCreateImageView(BoronGui::getBackend()->getBoronGuiNeeds().device, &imageCreateInfo, nullptr, &m_fontImageView), "Failed to create m_fontImageView")) {
         return false;
     }
 

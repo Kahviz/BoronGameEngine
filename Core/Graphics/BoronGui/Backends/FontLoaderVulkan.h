@@ -22,6 +22,7 @@ private:
 	VkImage m_fontImage = VK_NULL_HANDLE;
 	VkDeviceMemory m_fontDeviceMemory = VK_NULL_HANDLE;
 	VkSampler m_sampler = VK_NULL_HANDLE;
+	VkImageView m_fontImageView = VK_NULL_HANDLE;
 };
 }
 #endif
