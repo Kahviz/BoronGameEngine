@@ -145,13 +145,6 @@ void Borongui::BoronGui_implVulkan::resizeDescriptorPool(uint32_t p_newMaxTextur
     allocateDescriptorSet();
 }
 
-void Borongui::BoronGui_implVulkan::destroyDescriptorPool() {
-    if (s_descriptorPool != VK_NULL_HANDLE) {
-        vkDestroyDescriptorPool(s_boronGuiNeeds.device, s_descriptorPool, nullptr);
-        s_descriptorPool = VK_NULL_HANDLE;
-    }
-}
-
 void Borongui::BoronGui_implVulkan::createTextureDescriptorSet() {
     VkDescriptorSetLayoutBinding textureBinding{};
     textureBinding.binding = 0;

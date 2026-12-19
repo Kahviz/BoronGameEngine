@@ -13,7 +13,8 @@ public:
 	bool DrawText(const Borongui::FontDrawingStruct& p_fontDrawingStruct) override;
 	bool ReSize(const GPUVector2& p_newSize) override;
 private:
-	const bool& CreatePipeline();
+	const bool& createPipeline();
+	const bool& createDescriptorPool(const uint32_t& p_maxObjects);
 
 	struct ViewportPushConstant {
 		GPUVector2 viewportSize{};
@@ -23,6 +24,7 @@ private:
 	VkShaderModule m_fragShaderModule = VK_NULL_HANDLE;
 	VkPipeline m_graphicsPipeline = VK_NULL_HANDLE;
 	VkPipelineLayout m_pipelineLayout = VK_NULL_HANDLE;
+	VkDescriptorPool m_descriptorPool = VK_NULL_HANDLE;
 };
 }
 #endif

@@ -14,7 +14,6 @@ public:
     static void SetupRenderState(VkCommandBuffer commandBuffer);
     static void EndFrame();
     static void resizeDescriptorPool(uint32_t p_newMaxTextures);
-    static void destroyDescriptorPool();
     static void createDescriptorPool(uint32_t p_maxObjects);
     static void createTextureDescriptorSet();
     static void resizeTextureDescriptorSet();

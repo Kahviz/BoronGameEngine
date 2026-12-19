@@ -11,6 +11,17 @@
 
 #if VULKAN == 1
 bool Borongui::FontRendererVulkan::IInit() {
+    if (!createPipeline()) {
+        CreateError("createPipeline failed");
+        return false;
+    }
+
+    if (!createDescriptorPool()) {
+        CreateError("createDescriptorPool failed");
+        return false;
+    }
+
+    CreateSuccess("FontRendering for Vulkan initing was succesful");
 	return true;
 }
 
@@ -35,6 +46,11 @@ bool Borongui::FontRendererVulkan::Destroy() {
         m_pipelineLayout = VK_NULL_HANDLE;
 	}
 
+	if (m_descriptorPool != VK_NULL_HANDLE) {
+		vkDestroyDescriptorPool(BoronGui::getBackend()->getBoronGuiNeeds().device, m_descriptorPool, nullptr);
+        m_descriptorPool = VK_NULL_HANDLE;
+	}
+
 	return true;
 }
 
@@ -46,7 +62,7 @@ bool Borongui::FontRendererVulkan::ReSize(const GPUVector2& p_newSize) {
 	return true;
 }
 
-const bool& Borongui::FontRendererVulkan::CreatePipeline() {
+const bool& Borongui::FontRendererVulkan::createPipeline() {
 	CreateInfo("Initing VulkanPipeline for text");
 
 	VkDevice device = BoronGui::getBackend()->getBoronGuiNeeds().device;
@@ -62,7 +78,7 @@ const bool& Borongui::FontRendererVulkan::CreatePipeline() {
 
     vertShaderStageInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
     vertShaderStageInfo.stage = VK_SHADER_STAGE_VERTEX_BIT;
-    vertShaderStageInfo.module = m_fragShaderModule;
+    vertShaderStageInfo.module = m_vertShaderModule;
     vertShaderStageInfo.pName = "main";
 
     VkPipelineShaderStageCreateInfo fragShaderStageInfo{};
@@ -153,7 +169,7 @@ const bool& Borongui::FontRendererVulkan::CreatePipeline() {
     VkPipelineLayoutCreateInfo pipelineLayoutInfo{};
 
     pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-    pipelineLayoutInfo.setLayoutCount = 1;
+    pipelineLayoutInfo.setLayoutCount = 0;
     pipelineLayoutInfo.pSetLayouts = nullptr;
     pipelineLayoutInfo.pPushConstantRanges = pushConstants.data();
     pipelineLayoutInfo.pushConstantRangeCount = static_cast<uint32_t>(pushConstants.size());
@@ -195,6 +211,10 @@ const bool& Borongui::FontRendererVulkan::CreatePipeline() {
         return false;
     }
 
+    return true;
+}
+
+const bool& Borongui::FontRendererVulkan::createDescriptorPool() {
     return true;
 }
 
