@@ -4,6 +4,8 @@
 #include "GLOBALS.h"
 
 #if VULKAN == 1
+#include "VulkanBuffer.h"
+
 namespace Borongui {
 class FontRendererVulkan : public IFontRenderer {
 public:
@@ -16,14 +18,25 @@ private:
 	bool createPipeline();
 	bool createDescriptorPool();
 	bool createDescriptorSetLayout();
+	bool createBuffers(const Borongui::TextLayout& p_textLayout);
 	bool createDescriptorSet(VkImageView p_fontImageView, VkSampler p_fontSampler);
 	bool UploadText(const Borongui::TextLayout& p_textLayout);
+	void Bind(VkCommandBuffer p_commandBuffer);
+	void Draw(VkCommandBuffer p_commandBuffer);
 
 	bool m_descriptorSetAllocated = false;
 
+	uint32_t m_currentVertexCount = 0;
+	uint32_t m_currentIndexCount = 0;
+
+	uint32_t m_allocetedVertexCount = 120;
+	uint32_t m_allocetedIndexCount = 144;
+
+	GPUVector2 m_lastSize = { 0,0 };
+
 	struct ViewportPushConstant {
 		GPUVector2 viewportSize{};
-	};
+	} m_viewportPushConstant;
 
 	VkShaderModule m_vertShaderModule = VK_NULL_HANDLE;
 	VkShaderModule m_fragShaderModule = VK_NULL_HANDLE;
@@ -35,6 +48,9 @@ private:
 
 	VkImageView m_currentImageView = VK_NULL_HANDLE;
 	VkSampler m_currentSampler = VK_NULL_HANDLE;
+
+	VulkanBuffer m_vertexBuffer{};
+	VulkanBuffer m_indexBuffer{};
 };
 }
 #endif

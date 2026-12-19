@@ -12,14 +12,14 @@ public:
     bool UploadData(const void* p_data, VkDeviceSize p_size);
     bool Resize(VkDeviceSize p_newSize, VkCommandPool p_commandPool, VkQueue p_queue);
 
-    VkBuffer GetBuffer() const;
-    VkDeviceMemory GetMemory() const;
+    VkBuffer getBuffer() const;
+    VkDeviceMemory getMemory() const;
 
     void* Map();
     void Unmap();
-    void* GetMappedMemory() const;
+    void* getMappedMemory() const;
 
-    bool IsCreated() const;
+    bool isCreated() const;
 private:
     bool m_created = false;
 

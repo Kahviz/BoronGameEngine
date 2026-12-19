@@ -21,7 +21,7 @@ VkPipeline Borongui::BoronGui_implVulkan::s_graphicsPipeline = VK_NULL_HANDLE;
 VulkanBuffer Borongui::BoronGui_implVulkan::s_vkBuffer{};
 VulkanBuffer Borongui::BoronGui_implVulkan::s_vkBufferIndex{};
 VkIndexType Borongui::BoronGui_implVulkan::s_indexType = VK_INDEX_TYPE_UINT32;
-VkCommandBuffer Borongui::BoronGui_implVulkan::s_commandBuffer;
+VkCommandBuffer Borongui::BoronGui_implVulkan::s_commandBuffer{};
 Borongui::BoronGui_implVulkan::GlobalPushConstant Borongui::BoronGui_implVulkan::s_globalPushConstant{};
 uint32_t Borongui::BoronGui_implVulkan::s_indexCount = 0;
 uint32_t Borongui::BoronGui_implVulkan::s_currentObjectCount = 1024;
@@ -236,6 +236,7 @@ Borongui::BoronGuiNeedsStruct& Borongui::BoronGui_implVulkan::getBoronGuiNeeds()
 
 void Borongui::BoronGui_implVulkan::UpdatePerFrameOBJ(Borongui::PerFrameStruct& p_perFrameStuct) {
     s_commandBuffer = p_perFrameStuct.commandBuffer;
+    s_boronGuiNeeds.commandBuffer = p_perFrameStuct.commandBuffer;
 }
 
 void Borongui::BoronGui_implVulkan::UploadBatch(const std::vector<Vertex2d>& p_vertices, const std::vector<uint32_t>& p_indices) {
@@ -244,19 +245,9 @@ void Borongui::BoronGui_implVulkan::UploadBatch(const std::vector<Vertex2d>& p_v
         return;
     }
 
-    s_globalPushConstant.viewportSize = {
-        static_cast<float>(s_boronGuiNeeds.swapchainExtent.width),
-        static_cast<float>(s_boronGuiNeeds.swapchainExtent.height)
-    };
+    s_globalPushConstant.viewportSize = {static_cast<float>(s_boronGuiNeeds.swapchainExtent.width), static_cast<float>(s_boronGuiNeeds.swapchainExtent.height)};
 
-    vkCmdPushConstants(
-        s_commandBuffer,
-        s_pipelineLayout,
-        VK_SHADER_STAGE_VERTEX_BIT,
-        0,
-        sizeof(GlobalPushConstant),
-        &s_globalPushConstant
-    );
+    vkCmdPushConstants(s_commandBuffer, s_pipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(GlobalPushConstant), &s_globalPushConstant);
 
     s_indexCount = static_cast<uint32_t>(p_indices.size());
 
@@ -266,9 +257,7 @@ void Borongui::BoronGui_implVulkan::UploadBatch(const std::vector<Vertex2d>& p_v
     static VkDeviceSize lastVertexSize = 0;
     static VkDeviceSize lastIndexSize = 0;
 
-    const bool buffersCreated =
-        s_vkBuffer.IsCreated() &&
-        s_vkBufferIndex.IsCreated();
+    const bool buffersCreated = s_vkBuffer.isCreated() && s_vkBufferIndex.isCreated();
 
     if (!buffersCreated) [[unlikely]] {
         s_vkBuffer.Create(
@@ -310,7 +299,7 @@ void Borongui::BoronGui_implVulkan::UploadBatch(const std::vector<Vertex2d>& p_v
     lastVertexSize = vertexSize;
     lastIndexSize = indexSize;
 
-    VkBuffer vertexBuffer = s_vkBuffer.GetBuffer();
+    VkBuffer vertexBuffer = s_vkBuffer.getBuffer();
     VkDeviceSize offset = 0;
 
     vkCmdBindVertexBuffers(
@@ -323,7 +312,7 @@ void Borongui::BoronGui_implVulkan::UploadBatch(const std::vector<Vertex2d>& p_v
 
     vkCmdBindIndexBuffer(
         s_commandBuffer,
-        s_vkBufferIndex.GetBuffer(),
+        s_vkBufferIndex.getBuffer(),
         0,
         VK_INDEX_TYPE_UINT32
     );

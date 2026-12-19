@@ -29,6 +29,8 @@ namespace Borongui {
         VkRenderPass renderPass = VK_NULL_HANDLE;
         VkQueue graphicsQueue = VK_NULL_HANDLE;
         VkCommandPool commandPool = VK_NULL_HANDLE;
+        VkCommandBuffer commandBuffer = VK_NULL_HANDLE;
+
         VkExtent2D swapchainExtent{};
     };
 #endif

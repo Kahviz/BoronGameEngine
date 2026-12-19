@@ -729,7 +729,7 @@ void VulkanRender::ReallocateUniformBuffer(uint32_t newObjectCount, ECS* ecs) {
     m_UniformBufferSize = dynamicAlignment * newObjectCount;
     m_CurrentObjectCount = newObjectCount;
 
-    if (m_UniformBuffer.GetBuffer() == VK_NULL_HANDLE) {
+    if (m_UniformBuffer.getBuffer() == VK_NULL_HANDLE) {
         m_UniformBuffer.Create(
             vkDevice.GetDevice(),
             vkDevice.GetPhysicalDevice(),
@@ -835,7 +835,7 @@ void VulkanRender::createDescriptorSets(ECS& ecs, uint32_t count) {
             }
 
             VkDescriptorBufferInfo bufferInfo{};
-            bufferInfo.buffer = m_UniformBuffer.GetBuffer();
+            bufferInfo.buffer = m_UniformBuffer.getBuffer();
             bufferInfo.offset = 0;
             bufferInfo.range = sizeof(UniformBufferObject);
 
@@ -1017,7 +1017,7 @@ void VulkanRender::updateUniformBuffer(
 
     ubo.lightSpaceMatrix = lightSpaceMatrix;
 
-    uint8_t* dst = (uint8_t*)m_UniformBuffer.GetMappedMemory() + (objectIndex * dynamicAlignment);
+    uint8_t* dst = (uint8_t*)m_UniformBuffer.getMappedMemory() + (objectIndex * dynamicAlignment);
     
     memcpy(dst, &ubo, sizeof(ubo));
 }

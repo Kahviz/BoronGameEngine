@@ -3,7 +3,7 @@
 #include "BGE_ASSERTS.h"
 
 #if VULKAN == 1
-#include <Vulkan/VulkanHelpers.h>
+#include "Vulkan/VulkanHelpers.h"
 
 bool VulkanBuffer::Create(VkDevice& p_device, VkPhysicalDevice p_physicalDevice, VkDeviceSize p_size, VkBufferUsageFlags p_usage, VkMemoryPropertyFlags p_properties) {
 	m_device = p_device;
@@ -13,23 +13,32 @@ bool VulkanBuffer::Create(VkDevice& p_device, VkPhysicalDevice p_physicalDevice,
 	m_deviceSize = p_size;
 
 	VkBufferCreateInfo vkBufferCreateInfo{};
+
 	vkBufferCreateInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
 	vkBufferCreateInfo.size = p_size;
 	vkBufferCreateInfo.usage = m_usage;
 	vkBufferCreateInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 
-	BGE_ASSERT_VKRESULT(vkCreateBuffer(m_device, &vkBufferCreateInfo, nullptr, &m_buffer), "Failed to create buffer");
-	VkMemoryRequirements memReq;
+	if (!BGE_ASSERT_VKRESULT(vkCreateBuffer(m_device, &vkBufferCreateInfo, nullptr, &m_buffer), "Failed to create buffer")) {
+		return false;
+	}
+
+	VkMemoryRequirements memReq{};
 	vkGetBufferMemoryRequirements(m_device, m_buffer, &memReq);
 
 	VkMemoryAllocateInfo allocInfo{};
+
 	allocInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
 	allocInfo.allocationSize = memReq.size;
 	allocInfo.memoryTypeIndex = FindMemoryType(memReq.memoryTypeBits, m_properties, m_physicalDevice);
 
-	BGE_ASSERT_VKRESULT(vkAllocateMemory(m_device, &allocInfo, nullptr, &m_memory), "Failed to allocate buffer memory!");
+	if (!BGE_ASSERT_VKRESULT(vkAllocateMemory(m_device, &allocInfo, nullptr, &m_memory), "Failed to allocate buffer memory!")) {
+		return false;
+	}
 
-	BGE_ASSERT_VKRESULT(vkBindBufferMemory(m_device, m_buffer, m_memory, 0), "Failed to bind buffer memory!");
+	if (!BGE_ASSERT_VKRESULT(vkBindBufferMemory(m_device, m_buffer, m_memory, 0), "Failed to bind buffer memory!")) {
+		return false;
+	}
 
 	m_created = true;
 
@@ -120,11 +129,11 @@ bool VulkanBuffer::Resize(VkDeviceSize p_newSize, VkCommandPool p_commandPool, V
 	return true;
 }
 
-VkBuffer VulkanBuffer::GetBuffer() const {
+VkBuffer VulkanBuffer::getBuffer() const {
 	return m_buffer;
 }
 
-VkDeviceMemory VulkanBuffer::GetMemory() const {
+VkDeviceMemory VulkanBuffer::getMemory() const {
 	return m_memory;
 }
 
@@ -141,11 +150,11 @@ void VulkanBuffer::Unmap() {
 	}
 }
 
-void* VulkanBuffer::GetMappedMemory() const {
+void* VulkanBuffer::getMappedMemory() const {
 	return m_mapped;
 }
 
-bool VulkanBuffer::IsCreated() const {
+bool VulkanBuffer::isCreated() const {
 	return m_created;
 }
 #endif
