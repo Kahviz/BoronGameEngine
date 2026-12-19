@@ -14,7 +14,7 @@ public:
 	bool ReSize(const GPUVector2& p_newSize) override;
 private:
 	const bool& createPipeline();
-	const bool& createDescriptorPool(const uint32_t& p_maxObjects);
+	const bool& createDescriptorPool();
 
 	struct ViewportPushConstant {
 		GPUVector2 viewportSize{};
