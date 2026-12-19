@@ -13,8 +13,8 @@ public:
 	bool DrawText(const Borongui::FontDrawingStruct& p_fontDrawingStruct) override;
 	bool ReSize(const GPUVector2& p_newSize) override;
 private:
-	const bool& createPipeline();
-	const bool& createDescriptorPool();
+	bool createPipeline();
+	bool createDescriptorPool();
 
 	struct ViewportPushConstant {
 		GPUVector2 viewportSize{};

@@ -62,7 +62,7 @@ bool Borongui::FontRendererVulkan::ReSize(const GPUVector2& p_newSize) {
 	return true;
 }
 
-const bool& Borongui::FontRendererVulkan::createPipeline() {
+bool Borongui::FontRendererVulkan::createPipeline() {
 	CreateInfo("Initing VulkanPipeline for text");
 
 	VkDevice device = BoronGui::getBackend()->getBoronGuiNeeds().device;
@@ -214,7 +214,25 @@ const bool& Borongui::FontRendererVulkan::createPipeline() {
     return true;
 }
 
-const bool& Borongui::FontRendererVulkan::createDescriptorPool() {
+bool Borongui::FontRendererVulkan::createDescriptorPool() {
+    VkDevice device = BoronGui::getBackend()->getBoronGuiNeeds().device;
+
+    std::array<VkDescriptorPoolSize, 1> poolSizes{};
+
+    poolSizes[0].type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+    poolSizes[0].descriptorCount = 1;
+
+    VkDescriptorPoolCreateInfo poolInfo{};
+
+    poolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+    poolInfo.poolSizeCount = static_cast<uint32_t>(poolSizes.size());
+    poolInfo.pPoolSizes = poolSizes.data();
+    poolInfo.maxSets = 1;
+
+    if (!BGE_ASSERT_VKRESULT(vkCreateDescriptorPool(device, &poolInfo, nullptr, &m_descriptorPool), "Failed to create descriptor pool")) {
+        return false;
+    }
+
     return true;
 }
 
