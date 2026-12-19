@@ -50,6 +50,14 @@ const VkImage& Borongui::FontLoaderVulkan::getFontImage() const {
     return m_fontImage;
 }
 
+const VkSampler& Borongui::FontLoaderVulkan::getSampler() const {
+    return m_sampler;
+}
+
+const VkImageView& Borongui::FontLoaderVulkan::getImageView() const {
+    return m_fontImageView;
+}
+
 const VkDeviceMemory& Borongui::FontLoaderVulkan::getFontDeviceMemory() const {
     return m_fontDeviceMemory;
 }

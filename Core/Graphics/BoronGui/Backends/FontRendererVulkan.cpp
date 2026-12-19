@@ -8,9 +8,15 @@
 
 #include "Shaders/Vulkan/TextVertexShader.h"
 #include "Shaders/Vulkan/TextFragmentShader.h"
+#include "FontLoaderVulkan.h"
 
 #if VULKAN == 1
 bool Borongui::FontRendererVulkan::IInit() {
+    if (!createDescriptorSetLayout()) {
+        CreateError("createDescriptorSetLayout failed");
+        return false;
+    }
+
     if (!createPipeline()) {
         CreateError("createPipeline failed");
         return false;
@@ -26,35 +32,58 @@ bool Borongui::FontRendererVulkan::IInit() {
 }
 
 bool Borongui::FontRendererVulkan::Destroy() {
+    VkDevice device = BoronGui::getBackend()->getBoronGuiNeeds().device;
+
 	if (m_vertShaderModule != VK_NULL_HANDLE) {
-		vkDestroyShaderModule(BoronGui::getBackend()->getBoronGuiNeeds().device, m_vertShaderModule, nullptr);
+		vkDestroyShaderModule(device, m_vertShaderModule, nullptr);
         m_vertShaderModule = VK_NULL_HANDLE;
 	}
 
 	if (m_fragShaderModule != VK_NULL_HANDLE) {
-        vkDestroyShaderModule(BoronGui::getBackend()->getBoronGuiNeeds().device, m_fragShaderModule, nullptr);
+        vkDestroyShaderModule(device, m_fragShaderModule, nullptr);
         m_fragShaderModule = VK_NULL_HANDLE;
 	}
 
 	if (m_graphicsPipeline != VK_NULL_HANDLE) {
-		vkDestroyPipeline(BoronGui::getBackend()->getBoronGuiNeeds().device, m_graphicsPipeline, nullptr);
+		vkDestroyPipeline(device, m_graphicsPipeline, nullptr);
         m_graphicsPipeline = VK_NULL_HANDLE;
 	}
 
 	if (m_pipelineLayout != VK_NULL_HANDLE) {
-		vkDestroyPipelineLayout(BoronGui::getBackend()->getBoronGuiNeeds().device, m_pipelineLayout, nullptr);
+		vkDestroyPipelineLayout(device, m_pipelineLayout, nullptr);
         m_pipelineLayout = VK_NULL_HANDLE;
 	}
 
 	if (m_descriptorPool != VK_NULL_HANDLE) {
-		vkDestroyDescriptorPool(BoronGui::getBackend()->getBoronGuiNeeds().device, m_descriptorPool, nullptr);
+		vkDestroyDescriptorPool(device, m_descriptorPool, nullptr);
         m_descriptorPool = VK_NULL_HANDLE;
 	}
 
+    if (m_descriptorSetLayout != VK_NULL_HANDLE) {
+        vkDestroyDescriptorSetLayout(device, m_descriptorSetLayout, nullptr);
+        m_descriptorSetLayout = VK_NULL_HANDLE;
+    }
+   
 	return true;
 }
 
 bool Borongui::FontRendererVulkan::DrawText(const Borongui::FontDrawingStruct& p_fontDrawingStruct) {
+    if (!UploadText(p_fontDrawingStruct.text->getTextLayout())) {
+        CreateError("Failed to UploadText");
+    }
+
+    auto* fontLoader = dynamic_cast<FontLoaderVulkan*>(p_fontDrawingStruct.fontLoader);
+
+    if (!fontLoader) {
+        CreateError("Failed to cast fontLoader to FontLoaderVulkan");
+        return false;
+    }
+
+    if (!createDescriptorSet(fontLoader->getImageView(), fontLoader->getSampler())) {
+        CreateError("Failed to createDescriptorSet");
+        return false;
+    }
+
 	return true;
 }
 
@@ -169,8 +198,8 @@ bool Borongui::FontRendererVulkan::createPipeline() {
     VkPipelineLayoutCreateInfo pipelineLayoutInfo{};
 
     pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-    pipelineLayoutInfo.setLayoutCount = 0;
-    pipelineLayoutInfo.pSetLayouts = nullptr;
+    pipelineLayoutInfo.setLayoutCount = 1;
+    pipelineLayoutInfo.pSetLayouts = &m_descriptorSetLayout;
     pipelineLayoutInfo.pPushConstantRanges = pushConstants.data();
     pipelineLayoutInfo.pushConstantRangeCount = static_cast<uint32_t>(pushConstants.size());
 
@@ -236,9 +265,85 @@ bool Borongui::FontRendererVulkan::createDescriptorPool() {
     return true;
 }
 
+bool Borongui::FontRendererVulkan::createDescriptorSetLayout() {
+    VkDevice device = BoronGui::getBackend()->getBoronGuiNeeds().device;
+
+    VkDescriptorSetLayoutBinding samplerLayoutBinding{};
+
+    samplerLayoutBinding.binding = 0;
+    samplerLayoutBinding.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+    samplerLayoutBinding.descriptorCount = 1;
+    samplerLayoutBinding.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+    samplerLayoutBinding.pImmutableSamplers = nullptr;
+
+    VkDescriptorSetLayoutCreateInfo layoutInfo{};
+
+    layoutInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
+    layoutInfo.bindingCount = 1;
+    layoutInfo.pBindings = &samplerLayoutBinding;
+
+    if (!BGE_ASSERT_VKRESULT(vkCreateDescriptorSetLayout(device, &layoutInfo, nullptr, &m_descriptorSetLayout), "Failed to createDescriptorSetLayout")) {
+        return false;
+    }
+
+    return true;
+}
+
+bool Borongui::FontRendererVulkan::createDescriptorSet(VkImageView p_fontImageView, VkSampler p_fontSampler) {
+    VkDevice device = BoronGui::getBackend()->getBoronGuiNeeds().device;
+
+    if (m_currentImageView == p_fontImageView && m_currentSampler == p_fontSampler) {
+        return true;
+    }
+
+    if (!m_descriptorSetAllocated) {
+        VkDescriptorSetAllocateInfo allocInfo{};
+
+        allocInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+
+        allocInfo.descriptorPool = m_descriptorPool;
+        allocInfo.descriptorSetCount = 1;
+        allocInfo.pSetLayouts = &m_descriptorSetLayout;
+
+        if (!BGE_ASSERT_VKRESULT(vkAllocateDescriptorSets(device, &allocInfo, &m_descriptorSet), "Failed to allocate descriptor set")) {
+            return false;
+        }
+
+        m_descriptorSetAllocated = true;
+    }
+
+    VkDescriptorImageInfo imageInfo{};
+
+    imageInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+
+    imageInfo.imageView = p_fontImageView;
+    imageInfo.sampler = p_fontSampler;
+
+    VkWriteDescriptorSet descriptorWrite{};
+
+    descriptorWrite.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+
+    descriptorWrite.dstSet = m_descriptorSet;
+    descriptorWrite.dstBinding = 0;
+    descriptorWrite.dstArrayElement = 0;
+    descriptorWrite.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+
+    descriptorWrite.descriptorCount = 1;
+    descriptorWrite.pImageInfo = &imageInfo;
+
+    vkUpdateDescriptorSets(device, 1, &descriptorWrite, 0, nullptr);
+
+    m_currentImageView = p_fontImageView;
+    m_currentSampler = p_fontSampler;
+
+    return true;
+}
+
+bool Borongui::FontRendererVulkan::UploadText(const Borongui::TextLayout& p_textLayout) {
+    return true;
+}
+
 /* My notes :D
-VkDescriptorPool	Descriptorien allokointi
-VkDescriptorSet	Fontin sampler + ImageView
 VkBuffer	Fonttien vertex-data
 VkDeviceMemory	Vertex-bufferin muisti
 VkBuffer	Index-data

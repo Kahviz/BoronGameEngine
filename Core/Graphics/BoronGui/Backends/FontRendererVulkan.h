@@ -15,6 +15,11 @@ public:
 private:
 	bool createPipeline();
 	bool createDescriptorPool();
+	bool createDescriptorSetLayout();
+	bool createDescriptorSet(VkImageView p_fontImageView, VkSampler p_fontSampler);
+	bool UploadText(const Borongui::TextLayout& p_textLayout);
+
+	bool m_descriptorSetAllocated = false;
 
 	struct ViewportPushConstant {
 		GPUVector2 viewportSize{};
@@ -25,6 +30,11 @@ private:
 	VkPipeline m_graphicsPipeline = VK_NULL_HANDLE;
 	VkPipelineLayout m_pipelineLayout = VK_NULL_HANDLE;
 	VkDescriptorPool m_descriptorPool = VK_NULL_HANDLE;
+	VkDescriptorSet m_descriptorSet = VK_NULL_HANDLE;
+	VkDescriptorSetLayout m_descriptorSetLayout = VK_NULL_HANDLE;
+
+	VkImageView m_currentImageView = VK_NULL_HANDLE;
+	VkSampler m_currentSampler = VK_NULL_HANDLE;
 };
 }
 #endif

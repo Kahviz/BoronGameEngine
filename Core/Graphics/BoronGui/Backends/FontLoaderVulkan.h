@@ -13,6 +13,8 @@ public:
 	bool ILoad(Borongui::FontLoadingStruct& p_fontLoadingStruct) override;
 
 	const VkImage& getFontImage() const;
+	const VkSampler& getSampler() const;
+	const VkImageView& getImageView() const;
 	const VkDeviceMemory& getFontDeviceMemory() const;
 private:
 	const bool& CreateFontTexture();
