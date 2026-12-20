@@ -635,9 +635,57 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     backround.setRounding(0.0f);
     backround.setZIndex(2);
 
-    backround.lockInitialization(true);
-
     BoronGui::SubmitWidget(backround);
+
+    static Borongui::Frame sideBar{};
+
+    sideBar.setPosition({ 0,0 });
+    sideBar.setSize({ sw / 6, sh });
+    sideBar.setColor({ 50, 50, 50, 0.5f });
+    sideBar.setHoverColor({ 50, 50, 50, 0.5f });
+    sideBar.setClickColor({ 50, 50, 50, 0.5f });
+    sideBar.setCanDrag(false);
+    sideBar.setRounding(0.0f);
+    sideBar.setZIndex(2);
+
+    sideBar.lockInitialization(true);
+
+    BoronGui::SubmitWidget(sideBar);
+
+    //SidebarElements
+    BML::Vec2 sidebarElementSize = BML::Vec2(sw / 8, sh / 12);
+
+    static Borongui::Frame projectsButton{};
+
+    projectsButton.setPosition((sideBar.getSize().x() - sidebarElementSize.x()) / 2, 0);
+    projectsButton.setSize({ sidebarElementSize });
+    projectsButton.setColor({ 50, 50, 50, 0.3f });
+    projectsButton.setHoverColor({ 50, 50, 50, 0.3f });
+    projectsButton.setClickColor({ 50, 50, 50, 0.3f });
+    projectsButton.setCanDrag(false);
+    projectsButton.lockInitialization(true);
+
+
+    //Layouts
+    static Borongui::VerticalLayout verticalSideBarLayout{};
+
+    verticalSideBarLayout.setOwner(sideBar);
+    verticalSideBarLayout.setSpacing(sh / 12);
+    verticalSideBarLayout.add(projectsButton);
+    verticalSideBarLayout.update();
+
+    BoronGui::SubmitWidget(projectsButton);
+
+    //Texts
+    static Borongui::Text projectsText{};
+
+    projectsText.setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
+    projectsText.setFont(m_robotoFont);
+    projectsText.setPosition(projectsButton.getPosition());
+    projectsText.setText("Projects");
+    projectsText.setZIndex(3);
+
+    BoronGui::SubmitWidget(projectsText);
 
     BML::Vec2 NewProjectSize = BML::Vec2(sw / 8, sh / 16);
 
@@ -653,6 +701,7 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
 
     BoronGui::SubmitWidget(newProjectButton);
 
+    /*
     static Borongui::Text newProjectText{};
 
     newProjectText.setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
@@ -662,22 +711,23 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     newProjectText.setZIndex(3);
 
     BoronGui::SubmitWidget(newProjectText);
-    
+    */
+
     if (newProjectButton.isClicked()) {
         showNewProjectWindow = true;
 
         showProjectsWindow = false;
         showConfigWindow = false;
     }
-
     
     if (showNewProjectWindow) {
         openProject = true;
     }
 
     /*
-    
-    for (const auto& entry : fs::directory_iterator(savings)) {
+    BML::Vec2 buttonSize = BML::Vec2(screen_width / screen_height * 10, screen_width / screen_height);
+    if (projectsButton.isClicked()) {
+        for (const auto& entry : fs::directory_iterator(savings)) {
             if (!entry.is_directory())
                 continue;
 
@@ -704,7 +754,8 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
             if (nextButtonX < windowVisibleX)
                 ImGui::SameLine();
         }
-        */
+    }
+    */
 
     return openProject;
 }

@@ -76,7 +76,7 @@ bool VulkanBuffer::UploadData(const void* p_data, VkDeviceSize p_size) {
 
 bool VulkanBuffer::Resize(VkDeviceSize p_newSize, VkCommandPool p_commandPool, VkQueue p_queue) {
 	if (!m_created) {
-		CreateError("VulkanBuffer not created before its resized!");
+		CreateError("VulkanBuffer must be created before its resized!");
 		return false;
 	}
 	if (m_mapped != nullptr) {
@@ -95,19 +95,26 @@ bool VulkanBuffer::Resize(VkDeviceSize p_newSize, VkCommandPool p_commandPool, V
 	vkBufferCreateInfo.usage = m_usage;
 	vkBufferCreateInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 
-	BGE_ASSERT_VKRESULT(vkCreateBuffer(m_device, &vkBufferCreateInfo, nullptr, &m_buffer), "Failed to create buffer");
+	if (!BGE_ASSERT_VKRESULT(vkCreateBuffer(m_device, &vkBufferCreateInfo, nullptr, &m_buffer), "Failed to create buffer")) {
+		return false;
+	}
 	
 	VkMemoryRequirements memReq{};
 	vkGetBufferMemoryRequirements(m_device, m_buffer, &memReq);
 
 	VkMemoryAllocateInfo allocInfo{};
+
 	allocInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
 	allocInfo.allocationSize = memReq.size;
 	allocInfo.memoryTypeIndex = FindMemoryType(memReq.memoryTypeBits, m_properties, m_physicalDevice);
 
-	BGE_ASSERT_VKRESULT(vkAllocateMemory(m_device, &allocInfo, nullptr, &m_memory), "Failed to allocate buffer memory!");
+	if (!BGE_ASSERT_VKRESULT(vkAllocateMemory(m_device, &allocInfo, nullptr, &m_memory), "Failed to allocate buffer memory")) {
+		return false;
+	}
 
-	BGE_ASSERT_VKRESULT(vkBindBufferMemory(m_device, m_buffer, m_memory, 0), "Failed to bind buffer memory!");
+	if (!BGE_ASSERT_VKRESULT(vkBindBufferMemory(m_device, m_buffer, m_memory, 0), "Failed to bind buffer memory")) {
+		return false;
+	}
 
 	VkCommandBuffer commandBuffer = BeginSingleTimeCommands(p_commandPool, m_device);
 

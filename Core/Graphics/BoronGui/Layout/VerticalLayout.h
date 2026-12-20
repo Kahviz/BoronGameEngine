@@ -12,6 +12,8 @@ public:
 	void update();
 private:
 	bool m_inited = false;
+	bool m_startFromBottom = false;
+
 	Borongui::Widget* m_owner{};
 	std::vector<Borongui::Widget*> m_childs{};
 

@@ -69,7 +69,7 @@ bool Borongui::FontRendererVulkan::Destroy() {
 
 bool Borongui::FontRendererVulkan::DrawText(const Borongui::FontDrawingStruct& p_fontDrawingStruct) {
     Borongui::BoronGuiNeedsStruct boronGuiNeeds = BoronGui::getBackend()->getBoronGuiNeeds();
-
+    
     if (!UploadText(p_fontDrawingStruct.text->getTextLayout())) {
         CreateError("Failed to UploadText");
         return false;
