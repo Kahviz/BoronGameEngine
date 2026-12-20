@@ -22,6 +22,7 @@ private:
 	bool createDescriptorSet(VkImageView p_fontImageView, VkSampler p_fontSampler);
 	bool UploadText(const Borongui::TextLayout& p_textLayout);
 	void Bind(VkCommandBuffer p_commandBuffer);
+	void BindBuffers(VkCommandBuffer p_commandBuffer);
 	void Draw(VkCommandBuffer p_commandBuffer);
 
 	bool m_descriptorSetAllocated = false;

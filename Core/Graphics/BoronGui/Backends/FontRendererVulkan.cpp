@@ -72,6 +72,7 @@ bool Borongui::FontRendererVulkan::DrawText(const Borongui::FontDrawingStruct& p
 
     if (!UploadText(p_fontDrawingStruct.text->getTextLayout())) {
         CreateError("Failed to UploadText");
+        return false;
     }
 
     auto* fontLoader = dynamic_cast<FontLoaderVulkan*>(p_fontDrawingStruct.fontLoader);
@@ -86,9 +87,11 @@ bool Borongui::FontRendererVulkan::DrawText(const Borongui::FontDrawingStruct& p
         return false;
     }
 
-    Bind(boronGuiNeeds.commandBuffer);
-
-    Draw(boronGuiNeeds.commandBuffer);
+    if (m_currentIndexCount != 0) {
+        Bind(boronGuiNeeds.commandBuffer);
+        BindBuffers(boronGuiNeeds.commandBuffer);
+        Draw(boronGuiNeeds.commandBuffer);
+    }
 
 	return true;
 }
@@ -125,17 +128,12 @@ bool Borongui::FontRendererVulkan::createPipeline() {
 
     VkPipelineShaderStageCreateInfo shaderStages[] = { vertShaderStageInfo, fragShaderStageInfo };
 
-    auto bindingDescription = Vertex2d::getBindingDescription();
+    auto bindingDescription = FontVertex::getBindingDescription();
     auto attributeDescriptions = FontVertex::getAttributeDescriptions();
 
     VkPipelineVertexInputStateCreateInfo vertexInputInfo{};
 
     vertexInputInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
-    vertexInputInfo.vertexBindingDescriptionCount = 0;
-    vertexInputInfo.pVertexBindingDescriptions = nullptr;
-
-    vertexInputInfo.vertexAttributeDescriptionCount = 0;
-    vertexInputInfo.pVertexAttributeDescriptions = nullptr;
     vertexInputInfo.vertexBindingDescriptionCount = 1;
     vertexInputInfo.pVertexBindingDescriptions = &bindingDescription;
     vertexInputInfo.vertexAttributeDescriptionCount = static_cast<uint32_t>(attributeDescriptions.size());
@@ -370,18 +368,9 @@ bool Borongui::FontRendererVulkan::UploadText(const Borongui::TextLayout& p_text
     Borongui::BoronGuiNeedsStruct boronGuiNeeds = BoronGui::getBackend()->getBoronGuiNeeds();
 
     m_viewportPushConstant.viewportSize = {
-        static_cast<float>(boronGuiNeeds.swapchainExtent.width),
-        static_cast<float>(boronGuiNeeds.swapchainExtent.height)
+         static_cast<float>(screen_width),
+         static_cast<float>(screen_height)
     };
-
-    vkCmdPushConstants(
-        boronGuiNeeds.commandBuffer,
-        m_pipelineLayout,
-        VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
-        0,
-        sizeof(ViewportPushConstant),
-        &m_viewportPushConstant
-    );
 
     m_currentIndexCount = static_cast<uint32_t>(p_textLayout.getIndices().size());
 
@@ -408,31 +397,39 @@ bool Borongui::FontRendererVulkan::UploadText(const Borongui::TextLayout& p_text
     lastVertexSize = vertexSize;
     lastIndexSize = indexSize;
 
-    VkBuffer vertexBuffer = m_vertexBuffer.getBuffer();
-    VkDeviceSize offset = 0;
-
-    vkCmdBindVertexBuffers(
-        boronGuiNeeds.commandBuffer,
-        0,
-        1,
-        &vertexBuffer,
-        &offset
-    );
-
-    vkCmdBindIndexBuffer(
-        boronGuiNeeds.commandBuffer,
-        m_indexBuffer.getBuffer(),
-        0,
-        VK_INDEX_TYPE_UINT32
-    );
-
     return true;
 }
 
 void Borongui::FontRendererVulkan::Bind(VkCommandBuffer p_commandBuffer) {
+    Borongui::BoronGuiNeedsStruct boronGuiNeeds = BoronGui::getBackend()->getBoronGuiNeeds();
+
     vkCmdBindPipeline(p_commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, m_graphicsPipeline);
 
+    VkViewport viewport{};
+    viewport.x = 0.0f;
+    viewport.y = 0.0f;
+    viewport.width = (float)boronGuiNeeds.swapchainExtent.width;
+    viewport.height = (float)boronGuiNeeds.swapchainExtent.height;
+    viewport.minDepth = 0.0f;
+    viewport.maxDepth = 1.0f;
+    vkCmdSetViewport(p_commandBuffer, 0, 1, &viewport);
+
+    VkRect2D scissor{};
+
+    scissor.offset = { 0, 0 };
+    scissor.extent = boronGuiNeeds.swapchainExtent;
+    vkCmdSetScissor(p_commandBuffer, 0, 1, &scissor);
+
     vkCmdBindDescriptorSets(p_commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, m_pipelineLayout, 0, 1, &m_descriptorSet, 0, nullptr);
+    vkCmdPushConstants(p_commandBuffer, m_pipelineLayout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(ViewportPushConstant), &m_viewportPushConstant);
+}
+
+void Borongui::FontRendererVulkan::BindBuffers(VkCommandBuffer p_commandBuffer) {
+    VkBuffer vertexBuffer = m_vertexBuffer.getBuffer();
+    VkDeviceSize offset = 0;
+
+    vkCmdBindVertexBuffers(p_commandBuffer, 0, 1, &vertexBuffer, &offset);
+    vkCmdBindIndexBuffer(p_commandBuffer, m_indexBuffer.getBuffer(), 0, VK_INDEX_TYPE_UINT32);
 }
 
 void Borongui::FontRendererVulkan::Draw(VkCommandBuffer p_commandBuffer) {

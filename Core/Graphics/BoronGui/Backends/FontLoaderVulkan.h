@@ -17,7 +17,7 @@ public:
 	const VkImageView& getImageView() const;
 	const VkDeviceMemory& getFontDeviceMemory() const;
 private:
-	const bool& CreateFontTexture();
+	bool CreateFontTexture();
 
 	Borongui::FontLoadingStruct m_fontLoadingStruct{};
 

@@ -1,5 +1,7 @@
 #pragma once
+
 #include "GLOBALS.h"
+
 #if VULKAN == 1
 #include "Logger/Logger.h"
 #include <GLFW/glfw3.h>

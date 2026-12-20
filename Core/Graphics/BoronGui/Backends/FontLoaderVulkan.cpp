@@ -62,7 +62,7 @@ const VkDeviceMemory& Borongui::FontLoaderVulkan::getFontDeviceMemory() const {
     return m_fontDeviceMemory;
 }
 
-const bool& Borongui::FontLoaderVulkan::CreateFontTexture() {
+bool Borongui::FontLoaderVulkan::CreateFontTexture() {
     const GPUVector2 atlasSize = m_fontLoadingStruct.font->getAtlasSize();
 
     VkImageCreateInfo info{};
@@ -148,9 +148,9 @@ const bool& Borongui::FontLoaderVulkan::CreateFontTexture() {
 
     samplerInfo.minLod = 0;
     samplerInfo.maxLod = VK_LOD_CLAMP_NONE;
-    samplerInfo.addressModeU = VK_SAMPLER_ADDRESS_MODE_REPEAT;
-    samplerInfo.addressModeV = VK_SAMPLER_ADDRESS_MODE_REPEAT;
-    samplerInfo.addressModeW = VK_SAMPLER_ADDRESS_MODE_REPEAT;
+    samplerInfo.addressModeU = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
+    samplerInfo.addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
+    samplerInfo.addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
     samplerInfo.anisotropyEnable = false;
     samplerInfo.borderColor = VK_BORDER_COLOR_FLOAT_TRANSPARENT_BLACK;
     samplerInfo.compareEnable = false;

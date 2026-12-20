@@ -3,8 +3,7 @@
 #include "BGE_ASSERTS.h"
 
 #if VULKAN == 1
-bool VulkanDevice::Init(GLFWwindow* window, VkInstance& instance)
-{
+bool VulkanDevice::Init(GLFWwindow* window, VkInstance& instance) {
     uint32_t gpuCount = 0;
     vkEnumeratePhysicalDevices(instance, &gpuCount, nullptr);
 
@@ -71,6 +70,7 @@ bool VulkanDevice::Init(GLFWwindow* window, VkInstance& instance)
     const char* deviceExtensions[] = { "VK_KHR_swapchain" };
 
     float queuePriority = 1.0f;
+
     VkDeviceQueueCreateInfo queueCreateInfo{};
     queueCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
     queueCreateInfo.queueFamilyIndex = graphicsFamilyIndex;
@@ -83,12 +83,10 @@ bool VulkanDevice::Init(GLFWwindow* window, VkInstance& instance)
     deviceCreateInfo.queueCreateInfoCount = 1;
     deviceCreateInfo.pQueueCreateInfos = &queueCreateInfo;
 
-    #if VALIDATIONLAYERS
-        deviceCreateInfo.enabledLayerCount =
-            static_cast<uint32_t>(validationLayers.size());
+    #if VALIDATIONLAYERS == 1
+        deviceCreateInfo.enabledLayerCount = static_cast<uint32_t>(validationLayers.size());
 
-        deviceCreateInfo.ppEnabledLayerNames =
-            validationLayers.data();
+        deviceCreateInfo.ppEnabledLayerNames = validationLayers.data();
     #else
         deviceCreateInfo.enabledLayerCount = 0;
         deviceCreateInfo.ppEnabledLayerNames = nullptr;
