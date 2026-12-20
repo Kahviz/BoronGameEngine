@@ -28,6 +28,9 @@ public:
 	bool ReSize(const GPUVector2& p_newSize) override;
 
 	bool DrawText(const Borongui::FontDrawingStruct& p_fontDrawingStruct) override;
+
+	void UploadTextToBatch(const FontDrawingStruct& p_fontDrawingStruct) override;
+	void DrawBatch() override;
 private:
 	bool CompileShaders();
 
@@ -46,6 +49,8 @@ private:
 	bool BindSampler();
 	bool Draw();
 	bool UpdateConstantBuffers();
+	bool UploadBatch();
+
 	Microsoft::WRL::ComPtr<ID3DBlob> m_vertexShaderBlob{};
 	Microsoft::WRL::ComPtr<ID3DBlob> m_pixelShaderBlob{};
 
@@ -68,5 +73,13 @@ private:
 	uint32_t m_allocetedIndexCount = 144;
 
 	GPUVector2 m_lastSize = { 0,0 };
+
+	std::vector<FontVertex> m_batchVertices{};
+	std::vector<uint32_t> m_batchIndices{};
+
+	const Borongui::FontLoaderDX11* m_batchFontLoader = nullptr;
+
+	UINT m_vertexCapacity = 0;
+	UINT m_indexCapacity = 0;
 };
 };

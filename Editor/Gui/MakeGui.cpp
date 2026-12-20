@@ -681,7 +681,7 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
 
     projectsText.setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
     projectsText.setFont(m_robotoFont);
-    projectsText.setPosition(projectsButton.getPosition());
+    projectsText.setPosition({ projectsButton.getPosition().x() + projectsButton.getSize().x() / 3, projectsButton.getPosition().y() + sh / 19 });
     projectsText.setText("Projects");
     projectsText.setZIndex(3);
 

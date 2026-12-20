@@ -293,6 +293,130 @@ bool Borongui::FontRendererDX11::CreateInputLayout() {
 
     return true;
 }
+void Borongui::FontRendererDX11::UploadTextToBatch(const FontDrawingStruct& p_fontDrawingStruct) {
+    auto* fontLoader = dynamic_cast<const Borongui::FontLoaderDX11*>(p_fontDrawingStruct.fontLoader);
+
+    if (!fontLoader) {
+        CreateError("Failed to cast fontloader to FontLoaderDX11");
+        return;
+    }
+
+    m_batchFontLoader = fontLoader;
+
+    const Borongui::TextLayout& layout = p_fontDrawingStruct.text->getTextLayout();
+    const std::vector<FontVertex>& verts = layout.getVertices();
+    const std::vector<uint32_t>& indicies = layout.getIndices();
+
+    const uint32_t baseVertex = static_cast<uint32_t>(m_batchVertices.size());
+
+    m_batchVertices.insert(m_batchVertices.end(), verts.begin(), verts.end());
+
+    for (uint32_t index : indicies) {
+        m_batchIndices.push_back(index + baseVertex);
+    }
+}
+
+void Borongui::FontRendererDX11::DrawBatch() {
+    if (m_batchIndices.empty() || m_batchVertices.empty() || !m_batchFontLoader) {
+        return;
+    }
+
+    if (!UploadBatch()) {
+        CreateError("Failed to UploadBatch");
+        return;
+    }
+
+    if (!BindShaders()) { 
+        CreateError("Failed to BindShaders");
+        return;
+    }
+
+    if (!BindInputLayout()) { 
+        CreateError("Failed to BindInputLayout");
+        return;
+    }
+
+    if (!BindBuffers()) { 
+        CreateError("Failed to BindBuffers");
+        return;
+    }
+
+    if (!BindSampler()) { 
+        CreateError("Failed to bindSampler");
+        return;
+    }
+
+    if (!BindFontTexture(*m_batchFontLoader)) { 
+        CreateError("Failed to bindFontTexture");
+        return; 
+    }
+
+    m_currentIndexCount = static_cast<uint32_t>(m_batchIndices.size());
+
+    if (!Draw()) {
+        CreateError("Failed to draw batch!");
+    }
+
+    m_batchVertices.clear();
+    m_batchIndices.clear();
+}
+
+bool Borongui::FontRendererDX11::UploadBatch() {
+    ID3D11Device* device = BoronGui::getBackend()->getBoronGuiNeeds().device.Get();
+    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext.Get();
+
+    const UINT vertexSize = static_cast<UINT>(m_batchVertices.size() * sizeof(FontVertex));
+    const UINT indexSize = static_cast<UINT>(m_batchIndices.size() * sizeof(uint32_t));
+
+    if (!m_vertexBuffer || vertexSize > m_vertexCapacity) {
+        m_vertexBuffer.Reset();
+        m_vertexCapacity = std::max<UINT>(vertexSize * 2, 64 * 1024);
+
+        D3D11_BUFFER_DESC desc{};
+        desc.ByteWidth = m_vertexCapacity;
+        desc.Usage = D3D11_USAGE_DYNAMIC;
+        desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+        desc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+
+        if (!BGE_ASSERT_HRESULT(device->CreateBuffer(&desc, nullptr, m_vertexBuffer.GetAddressOf()), "Failed to create vertex buffer")) {
+            return false;
+        }
+    }
+
+    if (!m_indexBuffer || indexSize > m_indexCapacity) {
+        m_indexBuffer.Reset();
+        m_indexCapacity = std::max<UINT>(indexSize * 2, 32768); //32768 precalculated from 32 * 1024
+
+        D3D11_BUFFER_DESC desc{};
+
+        desc.ByteWidth = m_indexCapacity;
+        desc.Usage = D3D11_USAGE_DYNAMIC;
+        desc.BindFlags = D3D11_BIND_INDEX_BUFFER;
+        desc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+
+        if (!BGE_ASSERT_HRESULT(device->CreateBuffer(&desc, nullptr, m_indexBuffer.GetAddressOf()), "Failed to create index buffer")) {
+            return false;
+        }
+    }
+
+    D3D11_MAPPED_SUBRESOURCE mapped{};
+
+    if (!BGE_ASSERT_HRESULT(context->Map(m_vertexBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped),"Failed to map vertex buffer")) {
+        return false;
+    }
+
+    memcpy(mapped.pData, m_batchVertices.data(), vertexSize);
+    context->Unmap(m_vertexBuffer.Get(), 0);
+
+    if (!BGE_ASSERT_HRESULT(context->Map(m_indexBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped), "Failed to map index buffer")) {
+        return false;
+    }
+
+    memcpy(mapped.pData, m_batchIndices.data(), indexSize);
+    context->Unmap(m_indexBuffer.Get(), 0);
+
+    return true;
+}
 
 bool Borongui::FontRendererDX11::CompileShaders() {
     if (!BoronGui::isInited()) {
