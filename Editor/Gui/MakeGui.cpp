@@ -1,6 +1,7 @@
 #include "MakeGui.h"
 
 #include <algorithm>
+#include <map>
 
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -10,6 +11,9 @@
 #include "GraphicsBackends.h"
 #include "Runtime/Engine.h"
 #include "Components.h"
+#include "Multiplatform/BoronPlatform.h"
+
+#include "Multiplatform/FolderSelect.h"
 
 struct MeshButton {
     const char* label{};
@@ -665,6 +669,15 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     projectsButton.setCanDrag(false);
     projectsButton.lockInitialization(true);
 
+    static Borongui::Text projectsText{};
+
+    projectsText.setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
+    projectsText.setFont(m_robotoFont);
+    projectsText.setPosition({ projectsButton.getPosition().x() + projectsButton.getSize().x() / 3, projectsButton.getPosition().y() + sh / 19 });
+    projectsText.setText("Projects");
+    projectsText.setZIndex(3);
+
+    BoronGui::SubmitWidget(projectsText);
 
     //Layouts
     static Borongui::VerticalLayout verticalSideBarLayout{};
@@ -675,17 +688,6 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     verticalSideBarLayout.update();
 
     BoronGui::SubmitWidget(projectsButton);
-
-    //Texts
-    static Borongui::Text projectsText{};
-
-    projectsText.setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
-    projectsText.setFont(m_robotoFont);
-    projectsText.setPosition({ projectsButton.getPosition().x() + projectsButton.getSize().x() / 3, projectsButton.getPosition().y() + sh / 19 });
-    projectsText.setText("Projects");
-    projectsText.setZIndex(3);
-
-    BoronGui::SubmitWidget(projectsText);
 
     BML::Vec2 NewProjectSize = BML::Vec2(sw / 8, sh / 16);
 
@@ -724,48 +726,47 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
         openProject = true;
     }
 
-    /*
-    BML::Vec2 buttonSize = BML::Vec2(screen_width / screen_height * 10, screen_width / screen_height);
-    if (projectsButton.isClicked()) {
-        for (const auto& entry : fs::directory_iterator(savings)) {
-            if (!entry.is_directory())
-                continue;
+    BML::Vec2 buttonSize = BML::Vec2(sw / 8, sh / 12);
 
-            std::string folderName =
-                entry.path().filename().string();
+    static bool clicked = false;
 
-            ImGui::PushID(folderName.c_str());
+    static std::map<std::string, Borongui::Frame> projectButtons{};
 
-            if (ImGui::Button(folderName.c_str(),
-                ImVec2(buttonSize, buttonSize)))
-            {
-                g_projectName = folderName;
-                openProject = true;
-            }
+    static int counter = 50;
 
-            ImGui::PopID();
-
-            float lastButtonX =
-                ImGui::GetItemRectMax().x;
-
-            float nextButtonX =
-                lastButtonX + padding + buttonSize;
-
-            if (nextButtonX < windowVisibleX)
-                ImGui::SameLine();
-        }
+    if (counter < 100) {
+        counter++;
     }
-    */
+
+    if (projectsButton.isClicked() && counter >= 50) {
+        clicked = !clicked;
+        counter = 0;
+    }
+
+    if (clicked) {
+        std::string picked{};
+        
+        Multiplatform::SelectFolderPopUp(picked);
+
+        while (!picked.empty() && (picked.back() == '\n' || picked.back() == '\r')) {
+            picked.pop_back();
+        }
+
+        if (!picked.empty()) {
+            g_projectName = picked;
+            openProject = true;
+        }
+
+        clicked = false;
+    }
 
     return openProject;
 }
 
-void MakeGui::RenderPopUps(float deltatime)
-{
+void MakeGui::RenderPopUps(float deltatime) {
     int renderIndex = 0;
 
-    for (auto it = images.begin(); it != images.end();)
-    {
+    for (auto it = images.begin(); it != images.end();) {
         std::string windowName = "##Popup" + std::to_string(renderIndex);
 
         float popupWidth = screen_width / 4.0f;

@@ -63,7 +63,7 @@ public:
     //bring to front
     void bringFront();
 
-    BML::Vec2 m_size = { 0,0 };
+    BML::Vec2 m_size = { 100,100 };
     BML::Vec2 m_position = { 0,0 };
 
     bool m_isHovered = false;
