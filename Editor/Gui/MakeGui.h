@@ -1,18 +1,21 @@
 #pragma once
 
+#include "GLOBALS.h"
+
 #include <vector>
 #include <functional>
-#include "DX11.h"
-#include "GLOBALS.h"
+#include <filesystem>
 #include <memory>
+
+#include "DX11.h"
 #include "GLFW/glfw3.h"
 #include "Window/Window.h"
-#include <filesystem>
 #include "Style.h"
 #include "IRenderer.h"
 #include "Image2d.h"
 #include "ECS.h"
 
+#include "Font/Font.h"
 class Engine;
 
 namespace fs = std::filesystem;
@@ -20,6 +23,8 @@ namespace fs = std::filesystem;
 class MakeGui
 {
 public:
+    MakeGui();
+
     void MakeStyle();
     void MakeIMGui(ECS& ecs, Window& wnd, bool Selec, Engine* engine, EntityECS world, IRenderer* renderer);
     void MakeIMViewPort(Window& wnd);
@@ -32,6 +37,11 @@ private:
         float duration;
         std::string reason;
     };
+
     std::vector<Image> images;
     Style style;
+
+    fs::path m_fontPath = fonts / "RobotoFont.ttf";
+
+    Borongui::Font m_robotoFont;
 };

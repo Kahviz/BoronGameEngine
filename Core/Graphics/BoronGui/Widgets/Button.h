@@ -9,7 +9,7 @@ namespace Borongui {
 class Button : public Widget {
 public:
 	Button() {
-		m_rounding = Borongui::buttonRounding;
+		setRounding(Borongui::buttonRounding);
 	}
 	void updateSettings() override;
 private:

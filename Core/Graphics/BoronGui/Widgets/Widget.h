@@ -70,8 +70,6 @@ public:
     bool m_isClicked = false;
     bool m_isDragging = false;
 
-    bool m_canDrag = true;
-
     bool m_bringToFront = false;
 
     bool m_visible = true;
@@ -89,10 +87,6 @@ public:
     BML::Vec4 m_color = { 0,0,0,1 };
     BML::Vec4 m_hoverColor = { 255,0,0,1 };
     BML::Vec4 m_clickColor = { 0,255,0,1 };
-
-    bool m_initLocked = false;
-
-    float m_rounding = 10.0f;
     
     std::vector<Vertex2d> m_vertices = {
         Vertex2d({ -0.5f, -0.5f },GPUVector2{0, 0}),
@@ -110,7 +104,14 @@ public:
 
     void setParent(Borongui::Widget* p_parent, const bool& p_force);
     Borongui::Widget* getParent() const;
+
+    const bool& canDrag() const;
+    void setCanDrag(const bool& p_canDrag, const bool& p_force = false);
 private:
     Borongui::Widget* m_parent = nullptr;
+
+    float m_rounding = 10.0f;
+    bool m_initLocked = false;
+    bool m_canDrag = true;
 };
 }

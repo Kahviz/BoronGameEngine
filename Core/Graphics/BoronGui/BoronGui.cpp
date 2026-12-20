@@ -153,7 +153,7 @@ void BoronGui::DrawWidgets() {
                 widget->m_isClicked = false;
             }
 
-            if (widget->m_canDrag) {
+            if (widget->canDrag()) {
                 BML::Vec2 moveDist = BML::Vec2(Mouse::getDelta().x(),-Mouse::getDelta().y());
 
                 widget->m_position += moveDist;

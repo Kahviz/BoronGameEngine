@@ -3,5 +3,5 @@
 #include "GLOBALS.h"
 
 void Borongui::Button::updateSettings() {
-	m_rounding = Borongui::buttonRounding;
+	setRounding(Borongui::buttonRounding);
 }

@@ -14,7 +14,7 @@ void Borongui::HorizontalLayout::update() {
 	float padding = m_padding;
 
 	for (auto& child : m_childs) {
-		child->m_canDrag = false;
+		child->setCanDrag(false,true);
 
 		padding += m_spacing;
 

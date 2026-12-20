@@ -194,6 +194,16 @@ Borongui::Widget* Borongui::Widget::getParent() const {
 	return m_parent;
 }
 
+const bool& Borongui::Widget::canDrag() const {
+	return m_canDrag;
+}
+
+void Borongui::Widget::setCanDrag(const bool& p_canDrag, const bool& p_force) {
+	if (m_initLocked || p_force) {
+		m_canDrag = p_canDrag;
+	}
+}
+
 void Borongui::Widget::setParent(Borongui::Widget* p_parent, const bool& p_force) {
 	if (m_parent == p_parent) {
 		return;

@@ -7,8 +7,8 @@ bool Mouse::m_leftClicked = false;
 bool Mouse::m_rightClicked = false;
 
 void Mouse::updateMouse(Window* window) {
-    double mouseX;
-    double mouseY;
+    double mouseX{};
+    double mouseY{};
 
     m_leftClicked = false;
     m_rightClicked = false;
@@ -22,8 +22,7 @@ void Mouse::updateMouse(Window* window) {
         m_rightClicked = true;
     }
 
-    if (m_firstmouse)
-    {
+    if (m_firstmouse) {
         m_lastMousePos.setX(static_cast<float>(mouseX));
         m_lastMousePos.setY(static_cast<float>(mouseY));
 
@@ -37,36 +36,42 @@ void Mouse::updateMouse(Window* window) {
     m_mousePos.setY(static_cast<float>(mouseY));
 }
 
-BML::Vec2 Mouse::getMousePos() {
+const BML::Vec2& Mouse::getMousePos() {
     return m_mousePos;
 }
 
-float Mouse::getMousePosX() {
+const float& Mouse::getMousePosX() {
     return m_mousePos.x();
 }
 
-float Mouse::getMousePosY() {
+const float& Mouse::getMousePosY() {
     return m_mousePos.y();
 }
 
-BML::Vec2 Mouse::getDelta() {
+const BML::Vec2& Mouse::getMousePosFromBottom() {
+    return BML::Vec2(m_mousePos.x(), getMousePosYFromBottom());
+}
+
+const float& Mouse::getMousePosYFromBottom() {
+    return screen_height - getMousePosY();
+}
+
+const BML::Vec2& Mouse::getDelta() {
     return BML::Vec2(m_mousePos - m_lastMousePos);
 }
 
-float Mouse::getDeltaX()
-{
+const float& Mouse::getDeltaX() {
     return m_mousePos.x() - m_lastMousePos.x();
 }
 
-float Mouse::getDeltaY()
-{
+const float& Mouse::getDeltaY() {
     return m_mousePos.y() - m_lastMousePos.y();
 }
 
-bool Mouse::isLeftClicked() {
+const bool& Mouse::isLeftClicked() {
     return m_leftClicked;
 }
 
-bool Mouse::isRightClicked() {
+const bool& Mouse::isRightClicked() {
     return m_rightClicked;
 }

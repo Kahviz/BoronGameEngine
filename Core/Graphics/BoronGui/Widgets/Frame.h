@@ -9,7 +9,7 @@ namespace Borongui {
 class Frame : public Widget {
 public:
 	Frame() {
-		m_rounding = Borongui::frameRounding;
+		setRounding(Borongui::frameRounding);
 	}
 
 	void updateSettings() override;

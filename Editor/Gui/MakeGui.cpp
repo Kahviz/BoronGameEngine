@@ -134,6 +134,10 @@ void MakeChildrenNodes(ECS& ecs, EntityECS parent) {
     );
 }
 
+MakeGui::MakeGui() {
+    m_robotoFont.Load(m_fontPath.string());
+}
+
 void MakeGui::MakeStyle() {
     style.CreateImGuiStyle();
 }
@@ -608,176 +612,72 @@ void MakeGui::CreateErrorPopUp(IRenderer* renderer, Image2d& image2d, const std:
     images.push_back(image);
 }
 
-bool MakeGui::MakeDashBoard(IRenderer* renderer){
+bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     bool openProject = false;
     static bool showConfigWindow = false;
     static bool showProjectsWindow = false;
     static bool showNewProjectWindow = false;
 
     MakeStyle();
-    ImGui::SetNextWindowSize(ImVec2(screen_width, screen_height), ImGuiCond_Always);
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.0f,0.0f,0.0f, 1.0f)); //Color
 
-    float sh = screen_height;
-    float sw = screen_width;
+    float sw = static_cast<float>(screen_width);
+    float sh = static_cast<float>(screen_height);
 
     ImGui::SetNextWindowPos(ImVec2(0, 0), ImGuiCond_Always);
 
-    ImGui::Begin("Backround", nullptr,
-        ImGuiWindowFlags_NoTitleBar | //No TitleBar
-        ImGuiWindowFlags_NoResize |   //No resize
-        ImGuiWindowFlags_NoMove |     //No Moving
-        ImGuiWindowFlags_NoCollapse |  //No Smalling
-        ImGuiWindowFlags_NoDocking |
-        ImGuiWindowFlags_NoBringToFrontOnFocus //No Bring To Front
-    );
+    static Borongui::Frame backround{};
 
-    ImGui::PopStyleColor();
+    backround.setPosition({ 0,0 });
+    backround.setSize({ sw,sh });
+    backround.setHoverColor({ 0,0,0,1.0f });
+    backround.setClickColor({ 0,0,0,1.0f });
+    backround.setCanDrag(false);
+    backround.setRounding(0.0f);
+    backround.setZIndex(2);
 
-    ImVec2 windowSize = ImGui::GetWindowSize();
-    float size = Min(windowSize.x, windowSize.y);
+    backround.lockInitialization(true);
 
-    ImVec2 buttonSize = ImVec2(size / 8, size / 8);
-    ImVec2 NewProjectSize = ImVec2(sw / 8, sh / 16);
+    BoronGui::SubmitWidget(backround);
 
-    ImGui::SetCursorPos(ImVec2(
-        (windowSize.x + sw / 5 - NewProjectSize.x) * 0.5f,
-        (windowSize.y - NewProjectSize.y + sh / 5) * 0.5f
-    ));
+    BML::Vec2 NewProjectSize = BML::Vec2(sw / 8, sh / 16);
 
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 100.0f);
+    static Borongui::Frame newProjectButton{};
 
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.086f, 0.769f, 0.212f,1.0f));
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.096f, 0.869f, 0.312f,1.0f));
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.076f, 0.669f, 0.112f,1.0f));
+    newProjectButton.setPosition({(sw - NewProjectSize.x()) * 0.5f, (sh - NewProjectSize.y()) * 0.5f - sh * 0.08f});
+    newProjectButton.setSize({ NewProjectSize });
+    newProjectButton.setColor({100, 200, 0, 1.0f});
+    newProjectButton.setHoverColor({100, 275, 0, 1.0f});
+    newProjectButton.setClickColor({100, 150, 0, 1.0f});
+    newProjectButton.setCanDrag(false);
+    newProjectButton.lockInitialization(true);
 
-    if (ImGui::Button("New Project", NewProjectSize)) {
+    BoronGui::SubmitWidget(newProjectButton);
+
+    static Borongui::Text newProjectText{};
+
+    newProjectText.setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
+    newProjectText.setFont(m_robotoFont);
+    newProjectText.setPosition({ (sw - NewProjectSize.x()) * 0.5f + sw * 0.03f, (sh - NewProjectSize.y()) * 0.5f - sh * 0.04f });
+    newProjectText.setText("New Project");
+    newProjectText.setZIndex(3);
+
+    BoronGui::SubmitWidget(newProjectText);
+    
+    if (newProjectButton.isClicked()) {
         showNewProjectWindow = true;
-        
+
         showProjectsWindow = false;
         showConfigWindow = false;
     }
 
+    
     if (showNewProjectWindow) {
-        ImGui::SetNextWindowSize(ImVec2(sw / 3, sh / 2), ImGuiCond_Once);
-        ImGui::SetNextWindowPos(ImVec2(sw / 2, sh / 2), ImGuiCond_Once);
-
-        ImGui::Begin("New Project ##Frame");
-
-        static char projectname[30] = "";
-
-        ImGui::Text("ProjectName: ");
-        ImGui::SameLine();
-
-        ImGui::InputTextWithHint(
-            "##ProjectName",
-            "e.g. MyAwesomeGame",
-            projectname,
-            sizeof(projectname)
-        );
-
-        static int value = 0;
-
-        const char* templates[] = { "Void", "Baseplate" };
-
-        ImGui::Text("Template (Not made yet): ");
-        ImGui::SameLine();
-        ImGui::Combo("##TemplateCombo", &value, templates, IM_ARRAYSIZE(templates));
-
-        ImVec2 buttonSize(sw / 20, sh / 20);
-
-        ImGui::SetCursorPos(
-            ImVec2(
-                ImGui::GetWindowSize().x - buttonSize.x - 10,
-                ImGui::GetWindowSize().y - buttonSize.y - 10
-            )
-        );
-
-        if (ImGui::Button("Create", buttonSize))
-        {
-            if (projectname[0] != '\0')
-            {
-                g_projectName = projectname;
-
-                openProject = true;
-            }
-            else {
-                Image2d errorPopUp;
-                CreateErrorPopUp(renderer, errorPopUp, "ProjectName cannot be empty!", 2.0f);
-                CreateError("ProjectName cannot be empty!");
-            }
-        }
-        ImGui::End();
-    }
-    ImGui::PopStyleVar();
-    ImGui::PopStyleColor(3);
-
-    ImGui::SetCursorPos(ImVec2(
-        sw / 100,
-        sh / 100
-    ));
-
-    ImGui::SetNextWindowPos(ImVec2(0, 0));
-    ImGui::SetNextWindowSize(ImVec2(sw / 5, sh));
-    ImGui::Begin("Discover ##1", nullptr,
-        ImGuiWindowFlags_AlwaysVerticalScrollbar |
-        ImGuiWindowFlags_NoResize |
-        ImGuiWindowFlags_NoCollapse |
-        ImGuiWindowFlags_NoDocking
-    );
-
-    if (ImGui::Button("Config Style")) {
-        showConfigWindow = !showConfigWindow;
-
-        if (showConfigWindow) {
-            showProjectsWindow = false;
-            showNewProjectWindow = false;
-        } 
+        openProject = true;
     }
 
-    if (ImGui::Button("Projects")) {
-        showProjectsWindow = !showProjectsWindow;
-
-        if (showProjectsWindow) {
-            showNewProjectWindow = false;
-            showConfigWindow = false;
-        }
-    }
-
-    if (showProjectsWindow)
-    {
-        showConfigWindow = false;
-
-        float discoverWidth = sw / 5.0f;
-
-        ImGui::SetNextWindowPos(ImVec2(discoverWidth, 0), ImGuiCond_Always);
-
-        ImGui::SetNextWindowSize(
-            ImVec2(sw - discoverWidth, sh),
-            ImGuiCond_Always
-        );
-
-        ImGui::PushStyleColor(
-            ImGuiCol_WindowBg,
-            ImVec4(0.0f, 0.0f, 0.0f, 1.0f)
-        );
-
-        ImGui::Begin(
-            "Projects##Page",
-            nullptr,
-            ImGuiWindowFlags_NoResize |
-            ImGuiWindowFlags_NoMove |
-            ImGuiWindowFlags_NoCollapse |
-            ImGuiWindowFlags_NoDocking
-        );
-
-        float buttonSize = 100.0f;
-        float padding = 10.0f;
-
-        float windowVisibleX = ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x;
-
-        for (const auto& entry : fs::directory_iterator(savings))
-        {
+    /*
+    
+    for (const auto& entry : fs::directory_iterator(savings)) {
             if (!entry.is_directory())
                 continue;
 
@@ -804,54 +704,7 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer){
             if (nextButtonX < windowVisibleX)
                 ImGui::SameLine();
         }
-
-        ImGui::PopStyleColor();
-        ImGui::End();
-    }
-    ImGui::End();
-
-    
-    if (showConfigWindow) {
-        showProjectsWindow = false;
-        ImGui::SetNextWindowSize(ImVec2(sw / 2, sh), ImGuiCond_Always);
-        ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.0f, 0.0f, 0.0f, 1.0f)); //Color
-
-        ImGui::SetNextWindowPos(ImVec2(sw / 2,0), ImGuiCond_Always);
-
-        ImGui::Begin("Test Area", nullptr,
-            ImGuiWindowFlags_NoResize |   //No resize
-            ImGuiWindowFlags_NoCollapse |
-            ImGuiWindowFlags_NoDocking
-        );
-
-        ImGui::Button("Test Button", ImVec2(size / 10, size / 10));
-        ImGui::PopStyleColor();
-        ImGui::End();
-
-        ImGui::SetNextWindowSize(ImVec2(sw / 2, sh));
-        ImGui::SetNextWindowPos(ImVec2(0, 0));
-
-        ImGui::Begin("Style --Press Ctrl-Z to Go Back", nullptr,
-            ImGuiWindowFlags_AlwaysVerticalScrollbar |
-            ImGuiWindowFlags_NoResize |
-            ImGuiWindowFlags_NoCollapse
-        );
-
-        bool ctrlPressed = ImGui::IsKeyDown(ImGuiKey_LeftCtrl) || ImGui::IsKeyDown(ImGuiKey_RightCtrl);
-        bool zPressed = ImGui::IsKeyPressed(ImGuiKey_Z);
-        if (ctrlPressed && zPressed) {
-            showConfigWindow = false;
-        }
-
-        if (ImGui::Button("Go Back")) {
-            showConfigWindow = false;
-        }
-        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(1.0f, 0.0f, 0.0f, 1.0f));
-
-        style.CreateImGuiCustomization();
-    }
-
-    ImGui::End();
+        */
 
     return openProject;
 }

@@ -11,15 +11,19 @@ public:
 	}
 
 	static void updateMouse(Window* window);
-	static BML::Vec2 getMousePos();
-	static float getMousePosX();
-	static float getMousePosY();
+	static const BML::Vec2& getMousePos();
+	static const float& getMousePosX();
+	static const float& getMousePosY();
 
-	static BML::Vec2 getDelta();
-	static float getDeltaX();
-	static float getDeltaY();
-	static bool isLeftClicked();
-	static bool isRightClicked();
+	static const BML::Vec2& getMousePosFromBottom();
+
+	static const float& getMousePosYFromBottom();
+
+	static const BML::Vec2& getDelta();
+	static const float& getDeltaX();
+	static const float& getDeltaY();
+	static const bool& isLeftClicked();
+	static const bool& isRightClicked();
 private:
 	static BML::Vec2 m_lastMousePos;
 	static BML::Vec2 m_mousePos;

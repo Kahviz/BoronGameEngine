@@ -3,5 +3,5 @@
 #include "GLOBALS.h"
 
 void Borongui::Frame::updateSettings() {
-	m_rounding = Borongui::frameRounding;
+	setRounding(Borongui::frameRounding);
 }
