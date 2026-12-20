@@ -152,7 +152,7 @@ Engine::~Engine() {
     if (ImGuiInited) {
         #if DIRECTX11 == 1
             ImGui_ImplDX11_Shutdown();
-        #endif //Vulkan Does it in CleanUp
+        #endif
 
         #if VULKAN == 1 //TODO: Make it texture->Cleanup its destructor
             m_ecs.Each<TextureComponent>(

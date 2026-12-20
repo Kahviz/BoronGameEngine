@@ -2,7 +2,6 @@
 
 class Texture;
 
-struct TextureComponent
-{
+struct TextureComponent {
     Texture* texture = nullptr;
 };

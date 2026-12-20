@@ -11,11 +11,13 @@
 #include <fstream>
 #include <stdexcept>
 #include <string>
+
+#include <imgui.h>
+#include <imgui_impl_vulkan.h>
+
 #include "Logger/Logger.h"
 #include "Mesh/Vulkan/MeshVulkan.h"
 #include "CameraControl.h"
-#include "imgui.h"
-#include <imgui_impl_vulkan.h>
 #include "Components.h"
 #include "Texture.h"
 #include "backends/BoronGui_implVulkan.h"
@@ -826,8 +828,7 @@ void VulkanRender::createDescriptorSets(ECS& ecs, uint32_t count) {
     );
 
     ecs.Each<ObjectComponent>(
-        [&](EntityECS entity, ObjectComponent& obj)
-        {
+        [&](EntityECS entity, ObjectComponent& obj) {
             const Texture* texture = nullptr;
 
             if (ecs.HasComponent<TextureComponent>(entity)) {
@@ -835,16 +836,19 @@ void VulkanRender::createDescriptorSets(ECS& ecs, uint32_t count) {
             }
 
             VkDescriptorBufferInfo bufferInfo{};
+
             bufferInfo.buffer = m_UniformBuffer.getBuffer();
             bufferInfo.offset = 0;
             bufferInfo.range = sizeof(UniformBufferObject);
 
             VkDescriptorImageInfo shadowImageInfo{};
+
             shadowImageInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
             shadowImageInfo.imageView = shadowImageView;
             shadowImageInfo.sampler = shadowSampler;
 
             std::array<VkWriteDescriptorSet, 3> writes{};
+
             writes[0].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
             writes[0].dstSet = descriptorSets[entity];
             writes[0].dstBinding = 0;
@@ -859,8 +863,7 @@ void VulkanRender::createDescriptorSets(ECS& ecs, uint32_t count) {
             writes[2].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
             writes[2].pImageInfo = &shadowImageInfo;
 
-            if (texture != nullptr && texture->IsLoadedConst())
-            {
+            if (texture != nullptr && texture->IsLoaded()) {
                 VkDescriptorImageInfo imageInfo{};
                 imageInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
                 imageInfo.imageView = texture->GetImageView();

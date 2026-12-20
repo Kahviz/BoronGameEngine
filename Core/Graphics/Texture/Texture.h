@@ -21,8 +21,8 @@ class IRenderer;
 
 class Texture {
 public:
-    int GetWidth() const { return m_width; }
-    int GetHeight() const { return m_height; }
+    const int& getWidth() const;
+    const int& getHeight() const;
 
     #if DIRECTX11 == 1
         Texture() : pTexture(nullptr) {}
@@ -62,27 +62,22 @@ public:
         VkFramebuffer getFramebuffer() const { return m_framebuffer; }
         VkFormat getFormat() const { return m_format; }
         VkDescriptorSet getDescriptorSet() const {
-            if (this == nullptr)
+            if (this == nullptr) {
                 return VK_NULL_HANDLE;
+            }
 
             return m_descriptorSet;
         }
         void SetImGuiTexture(ImTextureID tex) { m_imGuiTexture = tex; }
     #endif
 
-    bool IsLoadedConst() const {
-        if (this == nullptr)
+    const bool& IsLoaded() const {
+        if (this == nullptr) {
             return false;
+        }
 
         return m_loaded;
     }
-    bool IsLoaded() const {
-        if (this == nullptr)
-            return false;
-
-        return m_loaded;
-    }
-
 private:
     bool m_loaded = false;
 #if DIRECTX11 == 1

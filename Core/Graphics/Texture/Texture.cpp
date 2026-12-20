@@ -19,6 +19,14 @@
 
 namespace fs = std::filesystem;
 
+const int& Texture::getWidth() const {
+    return m_width;
+}
+
+const int& Texture::getHeight() const {
+    return m_height;
+}
+
 #if VULKAN == 1
 bool Texture::LoadVK(const fs::path& path, IRenderer& renderer) {
     VkDevice device = renderer.getDevice();
