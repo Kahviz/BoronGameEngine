@@ -50,7 +50,6 @@ bool Borongui::IFontLoader::isLoaded() const {
 	return m_loaded;
 }
 
-
 std::unique_ptr<Borongui::IFontLoader> Borongui::Creators::CreateFontLoader() {
 	#if DIRECTX11 == 1
 		return std::make_unique<Borongui::FontLoaderDX11>();

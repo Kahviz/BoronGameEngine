@@ -100,6 +100,82 @@ bool Borongui::FontRendererVulkan::ReSize(const GPUVector2& p_newSize) {
 	return true;
 }
 
+void Borongui::FontRendererVulkan::UploadTextToBatch(const FontDrawingStruct& p_fontDrawingStruct) {
+    auto* fontLoader = dynamic_cast<FontLoaderVulkan*>(p_fontDrawingStruct.fontLoader);
+    if (!fontLoader) {
+        CreateError("Failed to cast fontLoader to FontLoaderVulkan");
+        return;
+    }
+
+    if (!createDescriptorSet(fontLoader->getImageView(), fontLoader->getSampler())) {
+        CreateError("Failed to createDescriptorSet");
+        return;
+    }
+
+    const Borongui::TextLayout& layout = p_fontDrawingStruct.text->getTextLayout();
+    const std::vector<FontVertex>& verts = layout.getVertices();
+    const std::vector<uint32_t>& indicies = layout.getIndices();
+    
+    const uint32_t baseVertex = static_cast<uint32_t>(m_batchVertices.size());
+
+    m_batchVertices.insert(m_batchVertices.end(), verts.begin(), verts.end());
+
+    for (uint32_t index : indicies) {
+        m_batchIndices.push_back(index + baseVertex);
+    }
+}
+
+void Borongui::FontRendererVulkan::DrawBatch() {
+    if (m_batchIndices.empty() || m_batchVertices.empty()) {
+        return;
+    }
+
+    Borongui::BoronGuiNeedsStruct needs = BoronGui::getBackend()->getBoronGuiNeeds();
+    VkCommandBuffer commandBuffer = needs.commandBuffer;
+
+    m_viewportPushConstant.viewportSize = {
+        static_cast<float>(screen_width),
+        static_cast<float>(screen_height)
+    };
+
+    UploadBatch();
+
+    Bind(commandBuffer);
+    BindBuffers(commandBuffer);
+    m_currentIndexCount = static_cast<uint32_t>(m_batchIndices.size());
+    Draw(commandBuffer);
+
+    m_batchVertices.clear();
+    m_batchIndices.clear();
+}
+
+void Borongui::FontRendererVulkan::UploadBatch() {
+    Borongui::BoronGuiNeedsStruct needs = BoronGui::getBackend()->getBoronGuiNeeds();
+
+    const VkDeviceSize vertexSize = m_batchVertices.size() * sizeof(FontVertex);
+    const VkDeviceSize indexSize = m_batchIndices.size() * sizeof(uint32_t);
+
+    if (!m_vertexBuffer.isCreated() || !m_indexBuffer.isCreated()) {
+        m_vertexBuffer.Create(needs.device, needs.physicalDevice, vertexSize, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+        m_indexBuffer.Create(needs.device, needs.physicalDevice, indexSize, VK_BUFFER_USAGE_INDEX_BUFFER_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+        m_vertexCapacity = vertexSize;
+        m_indexCapacity = indexSize;
+    }
+    else {
+        if (vertexSize > m_vertexCapacity) {
+            m_vertexCapacity = vertexSize * 2;
+            m_vertexBuffer.Resize(m_vertexCapacity, needs.commandPool, needs.graphicsQueue);
+        }
+        if (indexSize > m_indexCapacity) {
+            m_indexCapacity = indexSize * 2;
+            m_indexBuffer.Resize(m_indexCapacity, needs.commandPool, needs.graphicsQueue);
+        }
+    }
+
+    m_vertexBuffer.UploadData(m_batchVertices.data(), vertexSize);
+    m_indexBuffer.UploadData(m_batchIndices.data(), indexSize);
+}
+
 bool Borongui::FontRendererVulkan::createPipeline() {
 	CreateInfo("Initing VulkanPipeline for text");
 

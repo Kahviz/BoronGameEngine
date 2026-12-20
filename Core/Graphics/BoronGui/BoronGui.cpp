@@ -208,7 +208,7 @@ void BoronGui::DrawWidgets() {
             fontDrawingStruct.text = text;
             fontDrawingStruct.fontLoader = s_fontLoader.get();
 
-            s_texts.push_back(fontDrawingStruct);
+            s_fontRenderer->UploadTextToBatch(fontDrawingStruct);
 
             continue;
         }
@@ -249,12 +249,8 @@ void BoronGui::DrawWidgets() {
     
     s_backend->UploadBatch(s_vertices, s_indicies);
     s_backend->DrawBatch();
-
-    for (const auto& text : s_texts) {
-        s_fontRenderer->DrawText(text);
-    }
-
-    s_texts.clear();
+    
+    s_fontRenderer->DrawBatch();
 }
 
 std::unique_ptr<BoronGuiBackends::IBackend>& BoronGui::getBackend() {

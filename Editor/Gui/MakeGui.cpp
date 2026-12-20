@@ -701,7 +701,7 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
 
     BoronGui::SubmitWidget(newProjectButton);
 
-    /*
+    
     static Borongui::Text newProjectText{};
 
     newProjectText.setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
@@ -711,7 +711,7 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     newProjectText.setZIndex(3);
 
     BoronGui::SubmitWidget(newProjectText);
-    */
+    
 
     if (newProjectButton.isClicked()) {
         showNewProjectWindow = true;

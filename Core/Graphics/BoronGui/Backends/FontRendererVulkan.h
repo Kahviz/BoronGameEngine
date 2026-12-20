@@ -7,13 +7,16 @@
 #include "VulkanBuffer.h"
 
 namespace Borongui {
-class FontRendererVulkan : public IFontRenderer {
+class FontRendererVulkan : public Borongui::IFontRenderer {
 public:
 	bool IInit() override;
 	bool Destroy() override;
 
 	bool DrawText(const Borongui::FontDrawingStruct& p_fontDrawingStruct) override;
 	bool ReSize(const GPUVector2& p_newSize) override;
+
+	void UploadTextToBatch(const FontDrawingStruct& p_fontDrawingStruct) override;
+	void DrawBatch() override;
 private:
 	bool createPipeline();
 	bool createDescriptorPool();
@@ -24,6 +27,7 @@ private:
 	void Bind(VkCommandBuffer p_commandBuffer);
 	void BindBuffers(VkCommandBuffer p_commandBuffer);
 	void Draw(VkCommandBuffer p_commandBuffer);
+	void UploadBatch();
 
 	bool m_descriptorSetAllocated = false;
 
@@ -52,6 +56,12 @@ private:
 
 	VulkanBuffer m_vertexBuffer{};
 	VulkanBuffer m_indexBuffer{};
+
+	std::vector<FontVertex> m_batchVertices{};
+	std::vector<uint32_t> m_batchIndices{};
+
+	VkDeviceSize m_vertexCapacity = 0;
+	VkDeviceSize m_indexCapacity = 0;
 };
 }
 #endif
