@@ -19,7 +19,7 @@ void Borongui::InputFrame::update() {
 
 	static bool s_backSpaceHeld = false;
 	static clock::time_point s_nextBackSpace{};
-
+	
 	if (!isFocused()) {
 		s_backSpaceHeld = false;
 		return;
@@ -44,10 +44,12 @@ void Borongui::InputFrame::update() {
 
 		if (shouldDelete) {
 			std::string text = getText().getText();
-			if (!text.empty()) {
-				text.pop_back();
-				getText().setText(text);
+			if (text.size() <= m_label.size()) {
+				return;
 			}
+
+			text.pop_back();
+			getText().setText(text);
 		}
 
 		return;
@@ -68,4 +70,18 @@ void Borongui::InputFrame::update() {
 			getText().setText(getText().getText() + Keyboard::KeyToString(key));
 		}
 	}
+}
+
+void Borongui::InputFrame::setLabel(const std::string& p_label) {
+	static bool used = false;
+
+	if (!used) {
+		used = true;
+		getText().setText(p_label + getText().getText());
+		m_label = p_label;
+	}
+}
+
+const std::string& Borongui::InputFrame::getLabel() const {
+	return m_label;
 }

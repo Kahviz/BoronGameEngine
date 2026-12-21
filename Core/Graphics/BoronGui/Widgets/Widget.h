@@ -7,7 +7,7 @@
 #include "Vertex2d.h"
 #include "IRenderer.h"
 
-namespace fs = std::filesystem; //[ADD] add this to its own file
+namespace fs = std::filesystem;
 
 namespace Borongui {
 class Widget {
@@ -104,7 +104,7 @@ private:
 
     float m_rounding = 10.0f;
     bool m_initLocked = false;
-    bool m_canDrag = true;
+    bool m_canDrag = false;
 
     BML::Vec2 m_size = { 100,100 };
     BML::Vec2 m_position = { 0,0 };

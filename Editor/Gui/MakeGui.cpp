@@ -642,7 +642,6 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     backround.setRounding(0.0f);
     backround.setZIndex(2);
     backround.setCanBeFocused(false);
-    backround.lockInitialization(true);
 
     BoronGui::SubmitWidget(backround);
 
@@ -657,7 +656,6 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     sideBar.setRounding(0.0f);
     sideBar.setZIndex(2);
     sideBar.setCanBeFocused(false);
-    sideBar.lockInitialization(true);
 
     BoronGui::SubmitWidget(sideBar);
 
@@ -672,7 +670,6 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     projectsButton.setHoverColor({ 50, 50, 50, 0.3f });
     projectsButton.setClickColor({ 50, 50, 50, 0.3f });
     projectsButton.setCanDrag(false);
-    projectsButton.lockInitialization(true);
     projectsButton.setZIndex(3);
 
     projectsButton.getText().setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
@@ -695,7 +692,6 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     newProjectButton.setClickColor({100, 150, 0, 1.0f});
     newProjectButton.setZIndex(3);
     newProjectButton.setCanDrag(false);
-    newProjectButton.lockInitialization(true);
     newProjectButton.getText().setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
     newProjectButton.getText().setFont(m_robotoFont);
     newProjectButton.getText().setText("New Project");
@@ -712,7 +708,7 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
 
         static Borongui::InputFrame nameInputFrame{};
 
-        nameInputFrame.setPosition({ 100,200 });
+        nameInputFrame.setPosition({ sw / 2, sh / 2 });
         nameInputFrame.setSize({ NewProjectSize });
         nameInputFrame.setColor({ 100, 200, 0, 1.0f });
         nameInputFrame.setHoverColor({ 100, 275, 0, 1.0f });
@@ -722,6 +718,7 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
         nameInputFrame.getText().setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
         nameInputFrame.getText().setFont(m_robotoFont);
         nameInputFrame.getText().setZIndex(5);
+        nameInputFrame.setLabel("Name: ");
         nameInputFrame.updatePosition();
         nameInputFrame.update();
 
