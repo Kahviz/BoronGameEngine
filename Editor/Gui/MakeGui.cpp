@@ -714,7 +714,6 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
 
     BoronGui::SubmitWidget(newProjectText);
     
-
     if (newProjectButton.isClicked()) {
         showNewProjectWindow = true;
 

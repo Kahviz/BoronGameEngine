@@ -11,11 +11,19 @@ Borongui::Widget::Widget() {
 }
 
 const bool& Borongui::Widget::isClicked() const {
-	return m_isClicked;
+	return m_clicked;
+}
+
+void Borongui::Widget::setClicked(const bool& p_clicked) {
+	m_clicked = p_clicked;
 }
 
 const bool& Borongui::Widget::isHovered() const {
-    return m_isHovered;
+    return m_hovered;
+}
+
+void Borongui::Widget::setHovered(const bool& p_hovered) {
+	m_hovered = p_hovered;
 }
 
 const std::vector<uint32_t>& Borongui::Widget::getIndices() const {
@@ -68,20 +76,22 @@ void Borongui::Widget::loadTexture(const fs::path& p_path, IRenderer& p_renderer
 	m_textureLoaded = true;
 }
 
-bool Borongui::Widget::setSize(const BML::Vec2& p_size, const bool& p_force) {
+void Borongui::Widget::setSize(const BML::Vec2& p_size, const bool& p_force) {
 	if (!m_initLocked || p_force) {
 		m_size = p_size;
 	}
-
-	return true;
 }
 
-bool Borongui::Widget::setPosition(const BML::Vec2& p_position, const bool& p_force) {
+void Borongui::Widget::setPosition(const BML::Vec2& p_position, const bool& p_force) {
 	if (!m_initLocked || p_force) {
 		m_position = p_position;
 	}
+}
 
-	return true;
+void Borongui::Widget::addPosition(const BML::Vec2& p_position, const bool& p_force) {
+	if (!m_initLocked || p_force) {
+		m_position += p_position;
+	}
 }
 
 bool Borongui::Widget::setLocalPosition(const BML::Vec2& p_position, const bool& p_force) {
@@ -174,7 +184,7 @@ void Borongui::Widget::setRounding(const float& p_rounding) {
 	m_rounding = p_rounding;
 }
 
-int Borongui::Widget::getZIndex() {
+const int& Borongui::Widget::getZIndex() {
 	return m_zIndex;
 }
 
@@ -190,6 +200,10 @@ void Borongui::Widget::bringFront() {
 	m_bringToFront = true;
 }
 
+const bool& Borongui::Widget::getBringToFront() const {
+	return m_bringToFront;
+}
+
 Borongui::Widget* Borongui::Widget::getParent() const {
 	return m_parent;
 }
@@ -202,6 +216,26 @@ void Borongui::Widget::setCanDrag(const bool& p_canDrag, const bool& p_force) {
 	if (m_initLocked || p_force) {
 		m_canDrag = p_canDrag;
 	}
+}
+
+void Borongui::Widget::setDragging(const bool& p_isDragging) {
+	m_dragging = p_isDragging;
+}
+
+const bool& Borongui::Widget::isDragging() const {
+	return m_dragging;
+}
+
+const int& Borongui::Widget::getPreviousZIndex() const {
+	return m_previousZIndex;
+}
+
+void Borongui::Widget::setPreviousZIndex(const bool& p_previousZIndex) {
+	m_previousZIndex = p_previousZIndex;
+}
+
+const uint32_t& Borongui::Widget::getTextureID() const {
+	return m_textureID;
 }
 
 void Borongui::Widget::setParent(Borongui::Widget* p_parent, const bool& p_force) {
@@ -219,14 +253,18 @@ void Borongui::Widget::setParent(Borongui::Widget* p_parent, const bool& p_force
 	}
 }
 
-bool Borongui::Widget::setEnabled(const bool& p_enabled) {
+void Borongui::Widget::setEnabled(const bool& p_enabled) {
 	m_enabled = p_enabled;
-
-	return true;
 }
 
-bool Borongui::Widget::setVisible(const bool& p_enabled) {
-	m_visible = p_enabled;
+const bool& Borongui::Widget::isEnabled() const {
+	return m_enabled;
+}
 
-	return true;
+void Borongui::Widget::setVisible(const bool& p_enabled) {
+	m_visible = p_enabled;
+}
+
+const bool& Borongui::Widget::isVisible() const {
+	return m_visible;
 }

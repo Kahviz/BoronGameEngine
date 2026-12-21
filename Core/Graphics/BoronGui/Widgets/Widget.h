@@ -15,13 +15,16 @@ public:
     virtual void updateSettings() = 0;
 
     const bool& isClicked() const;
+    void setClicked(const bool& p_clicked);
     const bool& isHovered() const;
-    
+    void setHovered(const bool& p_hovered);
+
     void lockInitialization(const bool& p_value);
     void setZIndex(const int& p_value);
     void loadTexture(const fs::path& p_path, IRenderer& p_renderer, const bool& p_lock = true);
-    bool setSize(const BML::Vec2& p_size, const bool& p_force = false);
-    bool setPosition(const BML::Vec2& p_position, const bool& p_force = false);
+    void setSize(const BML::Vec2& p_size, const bool& p_force = false);
+    void setPosition(const BML::Vec2& p_position, const bool& p_force = false);
+    void addPosition(const BML::Vec2& p_position, const bool& p_force = false);
     bool setLocalPosition(const BML::Vec2& p_position, const bool& p_force = false);
     bool setLocalPositionX(const float& p_x, const bool& p_force = false);
     bool setLocalPositionY(const float& p_y, const bool& p_force = false);
@@ -39,7 +42,7 @@ public:
     const float getRounding() const;
     void setRounding(const float& p_rounding);
 
-    int getZIndex();
+    const int& getZIndex();
 
     //vertices
     std::vector<Vertex2d>& getVertices();
@@ -57,18 +60,42 @@ public:
     const std::vector<Borongui::Widget*>& getConstChildren() const;
 
     //enabled visible
-    bool setEnabled(const bool& p_enabled);
-    bool setVisible(const bool& p_enabled);
+    void setEnabled(const bool& p_enabled);
+    const bool& isEnabled() const;
+    void setVisible(const bool& p_enabled);
+    const bool& isVisible() const;
 
     //bring to front
     void bringFront();
+    const bool& getBringToFront() const;
+
+    void setParent(Borongui::Widget* p_parent, const bool& p_force);
+    Borongui::Widget* getParent() const;
+
+    const bool& canDrag() const;
+    void setCanDrag(const bool& p_canDrag, const bool& p_force = false);
+
+    void setDragging(const bool& p_isDragging);
+
+    const bool& isDragging() const;
+
+    const int& getPreviousZIndex() const;
+    void setPreviousZIndex(const bool& p_previousZIndex);
+
+    const uint32_t& getTextureID() const;
+private:
+    Borongui::Widget* m_parent = nullptr;
+
+    float m_rounding = 10.0f;
+    bool m_initLocked = false;
+    bool m_canDrag = true;
 
     BML::Vec2 m_size = { 100,100 };
     BML::Vec2 m_position = { 0,0 };
 
-    bool m_isHovered = false;
-    bool m_isClicked = false;
-    bool m_isDragging = false;
+    bool m_hovered = false;
+    bool m_clicked = false;
+    bool m_dragging = false;
 
     bool m_bringToFront = false;
 
@@ -87,31 +114,19 @@ public:
     BML::Vec4 m_color = { 0,0,0,1 };
     BML::Vec4 m_hoverColor = { 255,0,0,1 };
     BML::Vec4 m_clickColor = { 0,255,0,1 };
-    
+
+    std::vector<Widget*> m_children{};
+
     std::vector<Vertex2d> m_vertices = {
-        Vertex2d({ -0.5f, -0.5f },GPUVector2{0, 0}),
-        Vertex2d({ 0.5f, -0.5f },GPUVector2{1, 0}),
-        Vertex2d({ 0.5f,  0.5f },GPUVector2{1,1}),
-        Vertex2d({ -0.5f,  0.5f },GPUVector2{0,1})
+        Vertex2d({ -0.5f, -0.5f },GPUVector2{ 0, 0 }),
+        Vertex2d({ 0.5f, -0.5f },GPUVector2{ 1, 0 }),
+        Vertex2d({ 0.5f,  0.5f },GPUVector2{ 1,1 }),
+        Vertex2d({ -0.5f,  0.5f },GPUVector2{ 0,1 })
     };
 
     std::vector<uint32_t> m_indices = {
         0, 1, 2,
         2, 3, 0
     };
-
-    std::vector<Widget*> m_children{};
-
-    void setParent(Borongui::Widget* p_parent, const bool& p_force);
-    Borongui::Widget* getParent() const;
-
-    const bool& canDrag() const;
-    void setCanDrag(const bool& p_canDrag, const bool& p_force = false);
-private:
-    Borongui::Widget* m_parent = nullptr;
-
-    float m_rounding = 10.0f;
-    bool m_initLocked = false;
-    bool m_canDrag = true;
 };
 }

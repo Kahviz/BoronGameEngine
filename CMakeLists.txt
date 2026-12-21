@@ -305,7 +305,7 @@ add_executable(BoronEngine
     Core/BoronPhysics/Volume/CubeVolume.cpp
 
     Core/Formats/UTF-8.h
-  "Core/Multiplatform/FolderSelect.h")
+  "Core/Multiplatform/FolderSelect.h" "Core/Graphics/BoronGui/Widgets/TextFrame.h" "Core/Graphics/BoronGui/Widgets/TextFrame.cpp")
 
 if(WIN32)
     target_sources(BoronEngine PRIVATE        

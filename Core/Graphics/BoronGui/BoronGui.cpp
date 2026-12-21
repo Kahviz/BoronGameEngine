@@ -88,10 +88,10 @@ void BoronGui::ReSizeViewport(GPUVector2 p_newSize) {
 
 static bool checkAABB(BML::Vec2 p_a, Borongui::Widget& p_widget) {
 	return (
-		p_a.x() >= p_widget.m_position.x() &&
-		p_a.x() <= p_widget.m_position.x() + p_widget.m_size.x() &&
-		p_a.y() >= p_widget.m_position.y() &&
-		p_a.y() <= p_widget.m_position.y() + p_widget.m_size.y()
+		p_a.x() >= p_widget.getPosition().x() &&
+		p_a.x() <= p_widget.getPosition().x() + p_widget.getSize().x() &&
+		p_a.y() >= p_widget.getPosition().y() &&
+		p_a.y() <= p_widget.getPosition().y() + p_widget.getSize().y()
 	); //Ty google <:
 }
 
@@ -104,68 +104,68 @@ void BoronGui::DrawWidgets() {
     int biggestZindex = -1;
 
     for (Borongui::Widget* widget : s_widgets) {
-        if (widget->m_zIndex > biggestZindex) {
-            biggestZindex = widget->m_zIndex;
+        if (widget->getZIndex() > biggestZindex) {
+            biggestZindex = widget->getZIndex();
         }
     }
 
     std::sort(s_widgets.begin(), s_widgets.end(),
         [](Borongui::Widget* a, Borongui::Widget* b) {
-            if (a->m_bringToFront != b->m_bringToFront) {
-                return !a->m_bringToFront;
+            if (a->getBringToFront() != b->getBringToFront()) {
+                return !a->getBringToFront();
             }
 
-            return a->m_zIndex < b->m_zIndex;
+            return a->getZIndex() < b->getZIndex();
         }
     );
 
     for (auto it = s_widgets.rbegin(); it != s_widgets.rend(); ++it) { //input loop
         Borongui::Widget* widget = *it;
 
-        if (!widget->m_enabled) {
+        if (!widget->isEnabled()) {
             continue;
         }
 
-        widget->m_isHovered = false;
+        widget->setHovered(false);
 
         BML::Vec2 mousePos = Mouse::getMousePos();
 
         mousePos = BML::Vec2(mousePos.x(), screen_height - mousePos.y());
 
         if (checkAABB(mousePos, *widget) && !isUsing) {
-            widget->m_isHovered = true;
+            widget->setHovered(true);
             isUsing = true;
 
             if (Mouse::isLeftClicked() && !isDragging) {
                 isDragging = true;
 
-                widget->m_previousZIndex = widget->m_zIndex;
-                widget->m_zIndex = biggestZindex + 1;
-                widget->m_isDragging = true;
-                widget->m_isClicked = true;
+                widget->setPreviousZIndex(widget->getZIndex());
+                widget->setZIndex(biggestZindex + 1);
+                widget->setDragging(true);
+                widget->setClicked(true);
             }
         }
 
-        if (widget->m_isDragging) {
+        if (widget->isDragging()) {
             bool stopDragging = !Mouse::isLeftClicked();
 
             if (stopDragging) {
-                widget->m_isClicked = false;
+                widget->setClicked(false);
             }
 
             if (widget->canDrag()) {
                 BML::Vec2 moveDist = BML::Vec2(Mouse::getDelta().x(),-Mouse::getDelta().y());
 
-                widget->m_position += moveDist;
+                widget->addPosition(moveDist, true);
 
                 for (Borongui::Widget* child : widget->getChildren()) {
-                    child->m_position += moveDist;
+                    child->addPosition(moveDist);
                 }
             }
 
             if (stopDragging) {
-                widget->m_zIndex = widget->m_previousZIndex;
-                widget->m_isDragging = false;
+                widget->setZIndex(widget->getPreviousZIndex());
+                widget->setDragging(false);
                 isDragging = false;
             }
         }
@@ -173,14 +173,14 @@ void BoronGui::DrawWidgets() {
 
     std::sort(s_widgets.begin(), s_widgets.end(), //z-Index sorting
         [](Borongui::Widget* a, Borongui::Widget* b) {
-            return a->m_zIndex < b->m_zIndex;
+            return a->getZIndex() < b->getZIndex();
         }
     );
 
     for (auto it = s_widgets.begin(); it != s_widgets.end(); ++it) { //rendering loop
         Borongui::Widget* widget = *it;
 
-        if (!widget->m_visible || !widget->m_enabled) {
+        if (!widget->isVisible() || !widget->isEnabled()) {
             continue;
         }
 
@@ -236,7 +236,7 @@ void BoronGui::DrawWidgets() {
             guiVertex.size = GPUVector2(widget->getSize().x(), widget->getSize().y());
             guiVertex.rounding = widget->getRounding();
             guiVertex.guiPos = GPUVector2(widget->getPosition().x(), widget->getPosition().y());
-            guiVertex.textureID = widget->m_textureID;
+            guiVertex.textureID = widget->getTextureID();
             guiVertex.uv = vertex.uv;
 
             s_vertices.push_back(guiVertex);
