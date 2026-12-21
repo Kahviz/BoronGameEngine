@@ -98,11 +98,12 @@ static bool checkAABB(BML::Vec2 p_a, Borongui::Widget& p_widget) {
 void BoronGui::DrawWidgets() {
     static bool isDragging = false;
     static bool isUsing = false;
+    static bool s_wasLeftDown = false;   // NEW
 
     isUsing = false;
+    isDragging = false;
 
     int biggestZindex = -1;
-
     for (Borongui::Widget* widget : s_widgets) {
         if (widget->getZIndex() > biggestZindex) {
             biggestZindex = widget->getZIndex();
@@ -114,39 +115,62 @@ void BoronGui::DrawWidgets() {
             if (a->getBringToFront() != b->getBringToFront()) {
                 return !a->getBringToFront();
             }
-
             return a->getZIndex() < b->getZIndex();
         }
     );
 
-    for (auto it = s_widgets.rbegin(); it != s_widgets.rend(); ++it) { //input loop
+    // NEW: mouse state computed once
+    BML::Vec2 mousePos = Mouse::getMousePos();
+    mousePos = BML::Vec2(mousePos.x(), screen_height - mousePos.y());
+
+    const bool leftDown = Mouse::isLeftClicked();
+    const bool justPressed = leftDown && !s_wasLeftDown;
+    s_wasLeftDown = leftDown;
+
+    // NEW: focus handling (only changes on a fresh press)
+    if (justPressed) {
+        Borongui::Widget* newFocus = nullptr;
+
+        for (auto it = s_widgets.rbegin(); it != s_widgets.rend(); ++it) { // topmost first
+            Borongui::Widget* w = *it;
+            if (w->isEnabled() && checkAABB(mousePos, *w)) {
+                newFocus = w;
+                break;
+            }
+        }
+
+        // no dangling pointer risk: just set every widget's flag
+        for (Borongui::Widget* w : s_widgets) {
+            w->setFocused(w == newFocus);
+        }
+    }
+
+    for (auto it = s_widgets.rbegin(); it != s_widgets.rend(); ++it) { // input loop
         Borongui::Widget* widget = *it;
 
         widget->setClickEvent(false);
 
         if (!widget->isEnabled()) {
+            widget->setFocused(false);
             continue;
         }
 
         widget->setHovered(false);
 
-        BML::Vec2 mousePos = Mouse::getMousePos();
-        mousePos = BML::Vec2(mousePos.x(), screen_height - mousePos.y());
+        if (leftDown) {
+            if (checkAABB(mousePos, *widget) && !isUsing) {
+                widget->setHovered(true);
+                isUsing = true;
 
-        if (checkAABB(mousePos, *widget) && !isUsing) {
-            widget->setHovered(true);
-            isUsing = true;
-
-            if (Mouse::isLeftClicked()) {
-                constexpr std::chrono::milliseconds clickInterval = std::chrono::milliseconds(50);
-                const std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
+                constexpr std::chrono::milliseconds clickInterval(10);
+                const auto now = std::chrono::steady_clock::now();
 
                 if (now - widget->getLastClickTime() >= clickInterval) {
                     widget->setLastClickTime(now);
                     widget->setClickEvent(true);
                 }
 
-                if (!isDragging) {
+                if (!isDragging && widget->canBeFocused()) {
                     isDragging = true;
 
                     widget->setPreviousZIndex(widget->getZIndex());
@@ -164,7 +188,7 @@ void BoronGui::DrawWidgets() {
                 widget->setClicked(false);
             }
 
-            if (widget->canDrag()) {
+            if (widget->canDrag() && widget->canBeFocused()) {
                 BML::Vec2 moveDist = BML::Vec2(Mouse::getDelta().x(), -Mouse::getDelta().y());
 
                 widget->addPosition(moveDist, true);

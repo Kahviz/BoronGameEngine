@@ -91,6 +91,11 @@ public:
 
     const std::chrono::steady_clock::time_point& getLastClickTime() const;
     void setLastClickTime(std::chrono::steady_clock::time_point p_lastClockTime);
+    const bool& isFocused() const;
+    void setFocused(const bool& p_focused);
+
+    const bool& canBeFocused() const;
+    void setCanBeFocused(const bool& p_canBeFocused);
 private:
     bool m_clickEvent = false;
     std::chrono::steady_clock::time_point m_lastClickTime{};
@@ -112,6 +117,8 @@ private:
 
     bool m_visible = true;
     bool m_enabled = true;
+    bool m_focused = false;
+    bool m_canBeFocused = true;
 
     bool m_textureLoaded = false;
 

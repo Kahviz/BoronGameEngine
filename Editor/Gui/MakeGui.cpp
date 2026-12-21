@@ -641,6 +641,8 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     backround.setCanDrag(false);
     backround.setRounding(0.0f);
     backround.setZIndex(2);
+    backround.setCanBeFocused(false);
+    backround.lockInitialization(true);
 
     BoronGui::SubmitWidget(backround);
 
@@ -654,7 +656,7 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     sideBar.setCanDrag(false);
     sideBar.setRounding(0.0f);
     sideBar.setZIndex(2);
-
+    sideBar.setCanBeFocused(false);
     sideBar.lockInitialization(true);
 
     BoronGui::SubmitWidget(sideBar);
@@ -705,10 +707,8 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     
     static bool openProjectScreen = false;
 
-    if (newProjectButton.wasClicked() || openProjectScreen) {
+    if (newProjectButton.isClicked() || openProjectScreen) {
         openProjectScreen = true;
-
-        Mouse::resetMouseButtons();
 
         static Borongui::InputFrame nameInputFrame{};
 

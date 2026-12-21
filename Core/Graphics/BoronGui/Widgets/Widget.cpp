@@ -254,6 +254,26 @@ void Borongui::Widget::setLastClickTime(std::chrono::steady_clock::time_point p_
 	m_lastClickTime = p_lastClockTime;
 }
 
+const bool& Borongui::Widget::isFocused() const {
+	return m_focused;
+}
+
+void Borongui::Widget::setFocused(const bool& p_focused) {
+	m_focused = p_focused;
+
+	if (!m_canBeFocused) {
+		m_focused = false;
+	}
+}
+
+const bool& Borongui::Widget::canBeFocused() const {
+	return m_canBeFocused;
+}
+
+void Borongui::Widget::setCanBeFocused(const bool& p_canBeFocused) {
+	m_canBeFocused = p_canBeFocused;
+}
+
 void Borongui::Widget::setParent(Borongui::Widget* p_parent, const bool& p_force) {
 	if (m_parent == p_parent) {
 		return;

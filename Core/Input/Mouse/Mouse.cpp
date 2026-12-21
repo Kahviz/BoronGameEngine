@@ -43,6 +43,7 @@ void Mouse::updateMouse(Window* window) {
 
 void Mouse::resetMouseButtons() {
     m_leftClicked = false;
+    m_middleClicked = false;
     m_rightClicked = false;
 }
 
