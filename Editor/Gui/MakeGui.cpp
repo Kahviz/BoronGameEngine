@@ -11,9 +11,11 @@
 #include "GraphicsBackends.h"
 #include "Runtime/Engine.h"
 #include "Components.h"
-#include "Multiplatform/BoronPlatform.h"
 
+#include "Multiplatform/BoronPlatform.h"
 #include "Multiplatform/FolderSelect.h"
+
+#include "Widgets/TextFrame.h"
 
 struct MeshButton {
     const char* label{};
@@ -659,7 +661,7 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     //SidebarElements
     BML::Vec2 sidebarElementSize = BML::Vec2(sw / 8, sh / 12);
 
-    static Borongui::Frame projectsButton{};
+    static Borongui::TextFrame projectsButton{};
 
     projectsButton.setPosition((sideBar.getSize().x() - sidebarElementSize.x()) / 2, 0);
     projectsButton.setSize({ sidebarElementSize });
@@ -668,30 +670,20 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     projectsButton.setClickColor({ 50, 50, 50, 0.3f });
     projectsButton.setCanDrag(false);
     projectsButton.lockInitialization(true);
+    projectsButton.setZIndex(3);
 
-    static Borongui::Text projectsText{};
-
-    projectsText.setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
-    projectsText.setFont(m_robotoFont);
-    projectsText.setPosition({ projectsButton.getPosition().x() + projectsButton.getSize().x() / 3, projectsButton.getPosition().y() + sh / 19 });
-    projectsText.setText("Projects");
-    projectsText.setZIndex(3);
-
-    BoronGui::SubmitWidget(projectsText);
-
-    //Layouts
-    static Borongui::VerticalLayout verticalSideBarLayout{};
-
-    verticalSideBarLayout.setOwner(sideBar);
-    verticalSideBarLayout.setSpacing(sh / 12);
-    verticalSideBarLayout.add(projectsButton);
-    verticalSideBarLayout.update();
+    projectsButton.getText().setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
+    projectsButton.getText().setFont(m_robotoFont);
+    projectsButton.getText().setText("Projects");
+    projectsButton.getText().setZIndex(4);
+    projectsButton.updatePosition();
 
     BoronGui::SubmitWidget(projectsButton);
+    BoronGui::SubmitWidget(projectsButton.getText());
 
     BML::Vec2 NewProjectSize = BML::Vec2(sw / 8, sh / 16);
 
-    static Borongui::Frame newProjectButton{};
+    static Borongui::TextFrame newProjectButton{};
 
     newProjectButton.setPosition({(sw - NewProjectSize.x()) * 0.5f, (sh - NewProjectSize.y()) * 0.5f - sh * 0.08f});
     newProjectButton.setSize({ NewProjectSize });
@@ -700,21 +692,16 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     newProjectButton.setClickColor({100, 150, 0, 1.0f});
     newProjectButton.setCanDrag(false);
     newProjectButton.lockInitialization(true);
+    newProjectButton.getText().setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
+    newProjectButton.getText().setFont(m_robotoFont);
+    newProjectButton.getText().setText("New Project");
+    newProjectButton.getText().setZIndex(3);
+    newProjectButton.updatePosition();
 
     BoronGui::SubmitWidget(newProjectButton);
-
+    BoronGui::SubmitWidget(newProjectButton.getText());
     
-    static Borongui::Text newProjectText{};
-
-    newProjectText.setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
-    newProjectText.setFont(m_robotoFont);
-    newProjectText.setPosition({ (sw - NewProjectSize.x()) * 0.5f + sw * 0.03f, (sh - NewProjectSize.y()) * 0.5f - sh * 0.04f });
-    newProjectText.setText("New Project");
-    newProjectText.setZIndex(3);
-
-    BoronGui::SubmitWidget(newProjectText);
-    
-    if (newProjectButton.isClicked()) {
+    if (newProjectButton.wasClicked()) {
         showNewProjectWindow = true;
 
         showProjectsWindow = false;
@@ -727,22 +714,11 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
 
     BML::Vec2 buttonSize = BML::Vec2(sw / 8, sh / 12);
 
-    static bool clicked = false;
-
     static std::map<std::string, Borongui::Frame> projectButtons{};
 
-    static int counter = 50;
+    if (projectsButton.wasClicked()) {
+        Mouse::resetMouseButtons();
 
-    if (counter < 100) {
-        counter++;
-    }
-
-    if (projectsButton.isClicked() && counter >= 50) {
-        clicked = !clicked;
-        counter = 0;
-    }
-
-    if (clicked) {
         std::string picked{};
         
         Multiplatform::SelectFolderPopUp(picked);
@@ -755,8 +731,6 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
             g_projectName = picked;
             openProject = true;
         }
-
-        clicked = false;
     }
 
     return openProject;

@@ -6,7 +6,8 @@
 namespace Borongui {
 class TextFrame : public Borongui::Frame {
 public:
-	void updatePositions();
+	void updatePosition();
+
 	Borongui::Text& getText();
 	const Borongui::Text& getText() const;
 private:

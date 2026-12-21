@@ -238,6 +238,22 @@ const uint32_t& Borongui::Widget::getTextureID() const {
 	return m_textureID;
 }
 
+const bool& Borongui::Widget::wasClicked() const {
+	return m_clickEvent;
+}
+
+void Borongui::Widget::setClickEvent(bool p_clickEvent) {
+	m_clickEvent = p_clickEvent;
+}
+
+const std::chrono::steady_clock::time_point& Borongui::Widget::getLastClickTime() const {
+	return m_lastClickTime;
+}
+
+void Borongui::Widget::setLastClickTime(std::chrono::steady_clock::time_point p_lastClockTime) {
+	m_lastClickTime = p_lastClockTime;
+}
+
 void Borongui::Widget::setParent(Borongui::Widget* p_parent, const bool& p_force) {
 	if (m_parent == p_parent) {
 		return;

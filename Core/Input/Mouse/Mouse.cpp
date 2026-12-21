@@ -5,6 +5,7 @@ BML::Vec2 Mouse::m_lastMousePos{};
 BML::Vec2 Mouse::m_mousePos{};
 bool Mouse::m_leftClicked = false;
 bool Mouse::m_rightClicked = false;
+bool Mouse::m_middleClicked = false;
 
 void Mouse::updateMouse(Window* window) {
     double mouseX{};
@@ -16,6 +17,10 @@ void Mouse::updateMouse(Window* window) {
     glfwGetCursorPos(window->getWindow(), &mouseX, &mouseY);
     if (glfwGetMouseButton(window->getWindow(), GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS) {
         m_leftClicked = true;
+    }
+
+    if (glfwGetMouseButton(window->getWindow(), GLFW_MOUSE_BUTTON_MIDDLE) == GLFW_PRESS) {
+        m_middleClicked = true;
     }
 
     if (glfwGetMouseButton(window->getWindow(), GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS) {
@@ -34,6 +39,11 @@ void Mouse::updateMouse(Window* window) {
     m_lastMousePos = m_mousePos;
     m_mousePos.setX(static_cast<float>(mouseX));
     m_mousePos.setY(static_cast<float>(mouseY));
+}
+
+void Mouse::resetMouseButtons() {
+    m_leftClicked = false;
+    m_rightClicked = false;
 }
 
 const BML::Vec2& Mouse::getMousePos() {

@@ -122,6 +122,8 @@ void BoronGui::DrawWidgets() {
     for (auto it = s_widgets.rbegin(); it != s_widgets.rend(); ++it) { //input loop
         Borongui::Widget* widget = *it;
 
+        widget->setClickEvent(false);
+
         if (!widget->isEnabled()) {
             continue;
         }
@@ -129,20 +131,29 @@ void BoronGui::DrawWidgets() {
         widget->setHovered(false);
 
         BML::Vec2 mousePos = Mouse::getMousePos();
-
         mousePos = BML::Vec2(mousePos.x(), screen_height - mousePos.y());
 
         if (checkAABB(mousePos, *widget) && !isUsing) {
             widget->setHovered(true);
             isUsing = true;
 
-            if (Mouse::isLeftClicked() && !isDragging) {
-                isDragging = true;
+            if (Mouse::isLeftClicked()) {
+                constexpr std::chrono::milliseconds clickInterval = std::chrono::milliseconds(50);
+                const std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
 
-                widget->setPreviousZIndex(widget->getZIndex());
-                widget->setZIndex(biggestZindex + 1);
-                widget->setDragging(true);
-                widget->setClicked(true);
+                if (now - widget->getLastClickTime() >= clickInterval) {
+                    widget->setLastClickTime(now);
+                    widget->setClickEvent(true);
+                }
+
+                if (!isDragging) {
+                    isDragging = true;
+
+                    widget->setPreviousZIndex(widget->getZIndex());
+                    widget->setZIndex(biggestZindex + 1);
+                    widget->setDragging(true);
+                    widget->setClicked(true);
+                }
             }
         }
 
@@ -154,7 +165,7 @@ void BoronGui::DrawWidgets() {
             }
 
             if (widget->canDrag()) {
-                BML::Vec2 moveDist = BML::Vec2(Mouse::getDelta().x(),-Mouse::getDelta().y());
+                BML::Vec2 moveDist = BML::Vec2(Mouse::getDelta().x(), -Mouse::getDelta().y());
 
                 widget->addPosition(moveDist, true);
 

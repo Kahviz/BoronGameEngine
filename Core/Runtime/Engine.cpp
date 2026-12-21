@@ -31,9 +31,15 @@
 
 #include "Multiplatform/BoronPlatform.h"
 
+#include "Misc/Controller/ControllerControls.h"
+#include "Controller.h"
+
 Engine::Engine()
     : window(1280, 800, "BoronEngine v. " + std::format("{:.2f}", BGE_VERSION)) //2 decimals
 {
+    ControllerEffects::Init();
+    ControllerEffects::RumbleEffect(1, 1);
+
     #ifdef BGE_WIN
         CreateInfo("Win11 detected!");
     #endif
@@ -148,7 +154,8 @@ Engine::~Engine() {
 
     dcPresence.Destroy();
     BoronGui::Destroy();
-    
+    ControllerEffects::Shutdown();
+
     if (ImGuiInited) {
         #if DIRECTX11 == 1
             ImGui_ImplDX11_Shutdown();
@@ -209,6 +216,7 @@ int Engine::EngineRun() {
 
     while (!glfwWindowShouldClose(glfwWND)) {
         glfwPollEvents();
+        ControllerEffects::Update();
 
         auto now = clock::now();
 
@@ -377,11 +385,12 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
     Keyboard::Init(wnd->getWindow());
     Mouse::updateMouse(wnd);
 
-    #if INEDITOR == 1
-        if (ImGuiInited) {
-            ImGui_Impl_NewFrame();
-        }
-    #endif
+    ControllerControls::update(wnd->getGraphics()->getCamera(), deltatime);
+#if INEDITOR == 1
+    if (ImGuiInited) {
+        ImGui_Impl_NewFrame();
+    }
+#endif
 
     bool ctrlPressed = Keyboard::isHeld(window.getWindow(), Boron::Keys::LeftCtrl);
     bool RctrlPressed = Keyboard::isHeld(window.getWindow(), Boron::Keys::RightCtrl);
@@ -428,7 +437,7 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
     }
 
     static bool Init = false;
-    
+
     IRenderer& renderer = *window.getGraphics().get();
 
     ScreenResizerDetector(wnd);
@@ -462,9 +471,9 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
 
             CreateSuccess("Ended loading the project!");
 
-            #if VULKAN == 1
-                window.getGraphics()->UpdateDescriptorSets(m_ecs);
-            #endif
+#if VULKAN == 1
+            window.getGraphics()->UpdateDescriptorSets(m_ecs);
+#endif
 
             m_ecs.Each<HierarchyComponent>(
                 [&](EntityECS entity, HierarchyComponent& hierarchy)
@@ -476,10 +485,10 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
             );
 
             if (m_ecs.getNumberOfEntities() <= 2) {
-                AddAMesh(m_ecs, "Cube.obj", "Cube", { 0,-2,0 }, { 10,1,10 }, false, false,false);
+                AddAMesh(m_ecs, "Cube.obj", "Cube", { 0,-2,0 }, { 10,1,10 }, false, false, false);
                 AddAMesh(m_ecs, "Cube.obj", "Cube2", { 0,2,0 }, { 1,1,1 }, false, false, true);
             }
-            
+
             wnd->getGraphics()->getCamera().SetPosition(5, 5, 5);
             wnd->getGraphics()->getCamera().SetRotation(-0.615f, -2.356f, 0.0f);
             Init = true;

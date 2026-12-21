@@ -11,6 +11,7 @@ public:
 	}
 
 	static void updateMouse(Window* window);
+	static void resetMouseButtons();
 	static const BML::Vec2& getMousePos();
 	static const float& getMousePosX();
 	static const float& getMousePosY();
@@ -30,4 +31,5 @@ private:
 	static bool m_firstmouse;
 	static bool m_leftClicked;
 	static bool m_rightClicked;
+	static bool m_middleClicked;
 };

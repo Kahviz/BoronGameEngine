@@ -1,10 +1,12 @@
 #pragma once
 
+#include <filesystem>
+#include <chrono>
+
 #include "BoronMathLibrary.h"
 #include "Vertex2d.h"
 #include "IRenderer.h"
 
-#include <filesystem>
 namespace fs = std::filesystem; //[ADD] add this to its own file
 
 namespace Borongui {
@@ -83,7 +85,16 @@ public:
     void setPreviousZIndex(const bool& p_previousZIndex);
 
     const uint32_t& getTextureID() const;
+
+    const bool& wasClicked() const;
+    void setClickEvent(bool p_clickEvent);
+
+    const std::chrono::steady_clock::time_point& getLastClickTime() const;
+    void setLastClickTime(std::chrono::steady_clock::time_point p_lastClockTime);
 private:
+    bool m_clickEvent = false;
+    std::chrono::steady_clock::time_point m_lastClickTime{};
+
     Borongui::Widget* m_parent = nullptr;
 
     float m_rounding = 10.0f;
