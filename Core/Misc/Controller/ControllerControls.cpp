@@ -9,7 +9,7 @@ void ControllerControls::update(Camera& p_camera, const float& p_deltatime) {
 
     auto filter = [&](float v) {
         return (std::abs(v) < deadzone) ? 0.0f : v;
-        };
+    };
 
     BML::Vec4 rot = {
         filter(gyro.x()) * p_deltatime * sensitivity,

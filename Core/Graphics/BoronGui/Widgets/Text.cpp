@@ -52,6 +52,10 @@ Borongui::TextLayout& Borongui::Text::getTextLayout() {
 	return m_textLayout;
 }
 
+const std::string& Borongui::Text::getText() const {
+	return m_text;
+}
+
 const Borongui::Font& Borongui::Text::getFont() const {
 	return m_font;
 }

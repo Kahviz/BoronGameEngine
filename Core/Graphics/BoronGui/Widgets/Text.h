@@ -20,6 +20,7 @@ namespace Borongui {
 		void setTextColor(const GPUVector4& p_color);
 		void setLineHeight(const int& p_lineHeight);
 
+		const std::string& getText() const;
 		const Borongui::Font& getFont() const;
 		const Borongui::TextLayout& getTextLayout() const;
 		Borongui::TextLayout& getTextLayout();

@@ -16,6 +16,7 @@
 #include "Multiplatform/FolderSelect.h"
 
 #include "Widgets/TextFrame.h"
+#include "Widgets/InputFrame.h"
 
 struct MeshButton {
     const char* label{};
@@ -690,22 +691,47 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     newProjectButton.setColor({100, 200, 0, 1.0f});
     newProjectButton.setHoverColor({100, 275, 0, 1.0f});
     newProjectButton.setClickColor({100, 150, 0, 1.0f});
+    newProjectButton.setZIndex(3);
     newProjectButton.setCanDrag(false);
     newProjectButton.lockInitialization(true);
     newProjectButton.getText().setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
     newProjectButton.getText().setFont(m_robotoFont);
     newProjectButton.getText().setText("New Project");
-    newProjectButton.getText().setZIndex(3);
+    newProjectButton.getText().setZIndex(4);
     newProjectButton.updatePosition();
 
     BoronGui::SubmitWidget(newProjectButton);
     BoronGui::SubmitWidget(newProjectButton.getText());
     
-    if (newProjectButton.wasClicked()) {
-        showNewProjectWindow = true;
+    static bool openProjectScreen = false;
+
+    if (newProjectButton.wasClicked() || openProjectScreen) {
+        openProjectScreen = true;
+
+        Mouse::resetMouseButtons();
+
+        static Borongui::InputFrame nameInputFrame{};
+
+        nameInputFrame.setPosition({ 100,200 });
+        nameInputFrame.setSize({ NewProjectSize });
+        nameInputFrame.setColor({ 100, 200, 0, 1.0f });
+        nameInputFrame.setHoverColor({ 100, 275, 0, 1.0f });
+        nameInputFrame.setClickColor({ 100, 150, 0, 1.0f });
+        nameInputFrame.setCanDrag(false);
+        nameInputFrame.setZIndex(5);
+        nameInputFrame.getText().setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
+        nameInputFrame.getText().setFont(m_robotoFont);
+        nameInputFrame.getText().setZIndex(5);
+        nameInputFrame.updatePosition();
+        nameInputFrame.update();
+
+        BoronGui::SubmitWidget(nameInputFrame);
+        BoronGui::SubmitWidget(nameInputFrame.getText());
+
+        /*showNewProjectWindow = true;
 
         showProjectsWindow = false;
-        showConfigWindow = false;
+        showConfigWindow = false;*/
     }
     
     if (showNewProjectWindow) {

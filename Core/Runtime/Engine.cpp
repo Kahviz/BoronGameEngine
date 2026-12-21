@@ -38,7 +38,7 @@ Engine::Engine()
     : window(1280, 800, "BoronEngine v. " + std::format("{:.2f}", BGE_VERSION)) //2 decimals
 {
     ControllerEffects::Init();
-    ControllerEffects::RumbleEffect(1, 1);
+    ControllerEffects::RumbleEffect(5, 1);
 
     #ifdef BGE_WIN
         CreateInfo("Win11 detected!");
@@ -392,8 +392,8 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
     }
 #endif
 
-    bool ctrlPressed = Keyboard::isHeld(window.getWindow(), Boron::Keys::LeftCtrl);
-    bool RctrlPressed = Keyboard::isHeld(window.getWindow(), Boron::Keys::RightCtrl);
+    bool ctrlPressed = Keyboard::isHeld(Boron::Keys::LeftCtrl);
+    bool RctrlPressed = Keyboard::isHeld(Boron::Keys::RightCtrl);
 
     static int cubes = 0;
 
