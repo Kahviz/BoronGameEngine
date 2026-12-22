@@ -9,7 +9,7 @@ public:
 	Timer(const std::chrono::milliseconds p_time);
 	void update();
 	void reset();
-
+	
 	const bool& isFired() const;
 	bool useFired();
 private:

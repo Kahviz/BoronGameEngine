@@ -699,20 +699,32 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     newProjectButton.updatePosition();
 
     BoronGui::SubmitWidget(newProjectButton);
-    BoronGui::SubmitWidget(newProjectButton.getText());
     
     static bool openProjectScreen = false;
 
     if (newProjectButton.isClicked() || openProjectScreen) {
         openProjectScreen = true;
 
+        static Borongui::Frame createBackround{};
+
+        createBackround.setPosition({ sw / 2 - sw / 10, sh / 2 - sh / 8 });
+        createBackround.setSize({ sw / 5, sh / 3 });
+        createBackround.setColor({ 85, 90, 60, 1.0f });
+        createBackround.setHoverColor({ 85, 90, 55,1.0f });
+        createBackround.setClickColor({ 85, 90, 50,1.0f });
+        createBackround.setCanDrag(false);
+        createBackround.setZIndex(4);
+        createBackround.setCanBeFocused(false);
+
+        BoronGui::SubmitWidget(createBackround);
+
         static Borongui::InputFrame nameInputFrame{};
 
-        nameInputFrame.setPosition({ sw / 2, sh / 2 });
+        nameInputFrame.setPosition({ sw * 0.41f, sh / 2 + sh / 8 });
         nameInputFrame.setSize({ NewProjectSize });
-        nameInputFrame.setColor({ 100, 200, 0, 1.0f });
-        nameInputFrame.setHoverColor({ 100, 275, 0, 1.0f });
-        nameInputFrame.setClickColor({ 100, 150, 0, 1.0f });
+        nameInputFrame.setColor({ 89, 97, 91, 1.0f });
+        nameInputFrame.setHoverColor({ 90, 90, 90, 1.0f });
+        nameInputFrame.setClickColor({ 50, 50, 60, 1.0f });
         nameInputFrame.setCanDrag(false);
         nameInputFrame.setZIndex(5);
         nameInputFrame.getText().setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
@@ -721,6 +733,7 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
         nameInputFrame.setLabel("Name: ");
         nameInputFrame.updatePosition();
         nameInputFrame.update();
+        newProjectButton.getText().setVisible(false);
 
         BoronGui::SubmitWidget(nameInputFrame);
         BoronGui::SubmitWidget(nameInputFrame.getText());
@@ -730,7 +743,12 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
         showProjectsWindow = false;
         showConfigWindow = false;*/
     }
+    else {
+        newProjectButton.getText().setVisible(true);
+    }
     
+    BoronGui::SubmitWidget(newProjectButton.getText());
+
     if (showNewProjectWindow) {
         openProject = true;
     }
