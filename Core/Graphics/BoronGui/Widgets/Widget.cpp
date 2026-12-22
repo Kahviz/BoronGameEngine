@@ -89,6 +89,10 @@ void Borongui::Widget::setPosition(const BML::Vec2& p_position, const bool& p_fo
 }
 
 void Borongui::Widget::setPositionPersentage(const float& p_persentageX, const float& p_persentageY, const bool& p_force) {
+	if (p_persentageX > 1.0f || p_persentageY > 1.0f) {
+		CreateError("p_persentageX or p_persentageY cannot be greater then 1.0f, 1.0f = 100%, 0.5f = 50 etc");
+	}
+
 	if (!m_initLocked || p_force) {
 		setPosition({ static_cast<float>(screen_width) * p_persentageX, static_cast<float>(screen_height) * p_persentageY });
 	}

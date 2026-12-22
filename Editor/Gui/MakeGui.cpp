@@ -707,7 +707,7 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
 
         static Borongui::Frame createBackround{};
 
-        createBackround.setPosition({ sw / 2 - sw / 10, sh / 2 - sh / 8 });
+        createBackround.setPositionPersentage(0.4f, 0.35f);
         createBackround.setSize({ sw / 5, sh / 3 });
         createBackround.setColor({ 85, 90, 60, 1.0f });
         createBackround.setHoverColor({ 85, 90, 55,1.0f });
@@ -720,7 +720,7 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
 
         static Borongui::InputFrame nameInputFrame{};
 
-        nameInputFrame.setPosition({ sw * 0.41f, sh / 2 + sh / 8 });
+        nameInputFrame.setPositionPersentage(0.44f, 0.6f);
         nameInputFrame.setSize({ NewProjectSize });
         nameInputFrame.setColor({ 89, 97, 91, 1.0f });
         nameInputFrame.setHoverColor({ 90, 90, 90, 1.0f });
