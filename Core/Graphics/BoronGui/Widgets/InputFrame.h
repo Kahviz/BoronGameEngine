@@ -3,6 +3,7 @@
 #include <string>
 
 #include "TextFrame.h"
+#include "Timer/Timer.h"
 
 namespace Borongui {
 class InputFrame : public Borongui::TextFrame {
@@ -12,5 +13,6 @@ public:
 	const std::string& getLabel() const;
 private:
 	std::string m_label{};
+	Boron::Timer m_timer{std::chrono::milliseconds{100}};
 };
 }

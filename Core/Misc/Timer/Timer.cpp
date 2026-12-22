@@ -1,14 +1,31 @@
 #include "Timer.h"
 
-Timer::Timer(const std::chrono::milliseconds p_time) {
+Boron::Timer::Timer(const std::chrono::milliseconds p_time) {
 	m_time = p_time;
 	m_start = std::chrono::high_resolution_clock::now();
 }
 
-void Timer::update() {
+void Boron::Timer::update() {
+	m_fire = false;
 	std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
 
 	if (now - m_start >= m_time) {
 		m_fire = true;
+		m_start += m_time;
 	}
+}
+
+const bool& Boron::Timer::isFired() const {
+	return m_fire;
+}
+
+bool Boron::Timer::useFired() {
+	bool fire = m_fire;
+	m_fire = false;
+	return fire;
+}
+
+void Boron::Timer::reset() {
+	m_start = std::chrono::steady_clock::now();
+	m_fire = false;
 }

@@ -3,7 +3,6 @@
 #include "Keyboard/Keyboard.h"
 
 #include <algorithm>
-#include <chrono>
 
 std::string toLower(const char* p_input) {
 	std::string string(p_input);
@@ -12,14 +11,12 @@ std::string toLower(const char* p_input) {
 }
 
 void Borongui::InputFrame::update() {
-	using clock = std::chrono::steady_clock;
-
-	constexpr std::chrono::milliseconds repeatDelay(400); 
-	constexpr std::chrono::milliseconds repeatInterval(40);
+	m_timer.update();
 
 	static bool s_backSpaceHeld = false;
-	static clock::time_point s_nextBackSpace{};
 	
+	Boron::Keys key = Keyboard::getLastPressedKeyOnce();
+
 	if (!isFocused()) {
 		s_backSpaceHeld = false;
 		return;
@@ -27,37 +24,30 @@ void Borongui::InputFrame::update() {
 
 	const bool lowerCase = !Keyboard::isHeld(Boron::Keys::LeftShift);
 	const bool backSpace = Keyboard::isHeld(Boron::Keys::Backspace);
-	const auto now = clock::now();
 
 	if (backSpace) {
 		bool shouldDelete = false;
 
 		if (!s_backSpaceHeld) {
 			s_backSpaceHeld = true;
-			s_nextBackSpace = now + repeatDelay;
+			m_timer.reset();
 			shouldDelete = true;
 		}
-		else if (now >= s_nextBackSpace) {
-			s_nextBackSpace = now + repeatInterval;
+		else if (m_timer.useFired()) {
 			shouldDelete = true;
 		}
 
 		if (shouldDelete) {
 			std::string text = getText().getText();
-			if (text.size() <= m_label.size()) {
-				return;
+			if (text.size() > m_label.size()) {
+				text.pop_back();
+				getText().setText(text);
 			}
-
-			text.pop_back();
-			getText().setText(text);
 		}
-
 		return;
 	}
 
 	s_backSpaceHeld = false;
-
-	Boron::Keys key = Keyboard::getLastPressedKeyOnce();
 
 	if (key != Boron::Keys::None) {
 		if (key == Boron::Keys::LeftShift) {
