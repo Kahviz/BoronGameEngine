@@ -88,6 +88,12 @@ void Borongui::Widget::setPosition(const BML::Vec2& p_position, const bool& p_fo
 	}
 }
 
+void Borongui::Widget::setPositionPersentage(const float& p_persentageX, const float& p_persentageY, const bool& p_force) {
+	if (!m_initLocked || p_force) {
+		setPosition({ static_cast<float>(screen_width) * p_persentageX, static_cast<float>(screen_height) * p_persentageY });
+	}
+}
+
 void Borongui::Widget::addPosition(const BML::Vec2& p_position, const bool& p_force) {
 	if (!m_initLocked || p_force) {
 		m_position += p_position;
