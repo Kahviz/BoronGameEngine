@@ -175,7 +175,7 @@ add_executable(BoronEngine
     Core/Misc/DiscordPresence/DiscordPresence.cpp
 
     Core/Misc/Controller/Controller.cpp
-    Core/Misc/Timer/Timer.cpp
+    
 
     Core/Variables/Enums.h
 
@@ -305,7 +305,7 @@ add_executable(BoronEngine
     Core/BoronPhysics/Volume/CubeVolume.cpp
 
     Core/Formats/UTF-8.h
-  "Core/Multiplatform/FolderSelect.h" "Core/Graphics/BoronGui/Widgets/TextFrame.h" "Core/Graphics/BoronGui/Widgets/TextFrame.cpp" "Core/Misc/Controller/ControllerControls.h" "Core/Misc/Controller/ControllerControls.cpp" "Core/Graphics/BoronGui/Widgets/InputFrame.h" "Core/Graphics/BoronGui/Widgets/InputFrame.cpp")
+  "Core/Multiplatform/FolderSelect.h" "Core/Graphics/BoronGui/Widgets/TextFrame.h" "Core/Graphics/BoronGui/Widgets/TextFrame.cpp" "Core/Misc/Controller/ControllerControls.h" "Core/Misc/Controller/ControllerControls.cpp" "Core/Graphics/BoronGui/Widgets/InputFrame.h" "Core/Graphics/BoronGui/Widgets/InputFrame.cpp" "Core/Misc/Timer/Timer.h" "Core/Misc/Timer/Timer.cpp")
 
 if(WIN32)
     target_sources(BoronEngine PRIVATE        

@@ -1,20 +1,14 @@
-#include <chrono>
 #include "Timer.h"
 
-using namespace std::chrono;
-
-Timer::Timer() {
-    start = steady_clock::now();
-    last = start;
+Timer::Timer(const std::chrono::milliseconds p_time) {
+	m_time = p_time;
+	m_start = std::chrono::high_resolution_clock::now();
 }
 
-float Timer::Mark() {
-    const auto old = last;
-    last = steady_clock::now();
-    const duration<float> frameTime = last - old;
-    return frameTime.count();
-}
+void Timer::update() {
+	std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
 
-float Timer::Peek() const {
-    return duration<float>(steady_clock::now() - start).count();
+	if (now - m_start >= m_time) {
+		m_fire = true;
+	}
 }
