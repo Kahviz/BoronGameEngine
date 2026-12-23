@@ -258,6 +258,7 @@ void Texture::CreateRenderTarget(
         CreateWarning("p_width or p_height cannot be <= 0");
         return;
     }
+
     m_renderPass = p_renderPass;
     m_width = p_width;
     m_height = p_height;
@@ -277,6 +278,7 @@ void Texture::CreateRenderTarget(
     );
 
     VkImageViewCreateInfo view{};
+
     view.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
     view.image = m_image;
     view.viewType = VK_IMAGE_VIEW_TYPE_2D;
@@ -288,6 +290,7 @@ void Texture::CreateRenderTarget(
     vkCreateImageView(p_device, &view, nullptr, &m_imageView);
 
     VkSamplerCreateInfo sampler{};
+
     sampler.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
     sampler.magFilter = VK_FILTER_LINEAR;
     sampler.minFilter = VK_FILTER_LINEAR;
@@ -296,9 +299,12 @@ void Texture::CreateRenderTarget(
     sampler.addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
     sampler.addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
 
-    vkCreateSampler(p_device, &sampler, nullptr, &m_sampler);
+    if (!BGE_ASSERT_VKRESULT(vkCreateSampler(p_device, &sampler, nullptr, &m_sampler), "Failed to create sampler")) {
+        return;
+    }
 
     VkFramebufferCreateInfo framebufferInfo{};
+
     framebufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
     framebufferInfo.renderPass = m_renderPass;
     framebufferInfo.attachmentCount = 1;
@@ -306,16 +312,11 @@ void Texture::CreateRenderTarget(
     framebufferInfo.width = p_width;
     framebufferInfo.height = p_height;
     framebufferInfo.layers = 1;
-    
-    BGE_ASSERT_VKRESULT(
-        vkCreateFramebuffer(
-            p_device,
-            &framebufferInfo,
-            nullptr,
-            &m_framebuffer
-        ),
-        "Failed to create viewport framebuffer"
-    );
+
+    if (!BGE_ASSERT_VKRESULT(vkCreateFramebuffer(p_device, &framebufferInfo, nullptr, &m_framebuffer), "Failed to create viewport framebuffer")) {
+        return;
+    }
+
     m_loaded = true;
 }
 

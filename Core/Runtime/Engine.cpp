@@ -393,11 +393,12 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
     Mouse::updateMouse(wnd);
 
     ControllerControls::update(wnd->getGraphics()->getCamera(), deltatime);
-#if INEDITOR == 1
-    if (ImGuiInited) {
-        ImGui_Impl_NewFrame();
-    }
-#endif
+
+    #if INEDITOR == 1
+        if (ImGuiInited) {
+            ImGui_Impl_NewFrame();
+        }
+    #endif
 
     bool ctrlPressed = Keyboard::isHeld(Boron::Keys::LeftCtrl);
     bool RctrlPressed = Keyboard::isHeld(Boron::Keys::RightCtrl);

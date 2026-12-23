@@ -153,10 +153,8 @@ bool VulkanRender::Init(GLFWwindow* window) {
     fenceInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
     fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
 
-    BGE_ASSERT_VKRESULT(vkCreateSemaphore(vkDevice.GetDevice(), &semaphoreInfo, nullptr, &imageAvailableSemaphore),
-        "Failed to create synchronization object");
-    BGE_ASSERT_VKRESULT(vkCreateSemaphore(vkDevice.GetDevice(), &semaphoreInfo, nullptr, &renderFinishedSemaphore),
-        "Failed to create synchronization object");
+    BGE_ASSERT_VKRESULT(vkCreateSemaphore(vkDevice.GetDevice(), &semaphoreInfo, nullptr, &imageAvailableSemaphore), "Failed to create synchronization object");
+    BGE_ASSERT_VKRESULT(vkCreateSemaphore(vkDevice.GetDevice(), &semaphoreInfo, nullptr, &renderFinishedSemaphore), "Failed to create synchronization object");
     BGE_ASSERT_VKRESULT(vkCreateFence(vkDevice.GetDevice(), &fenceInfo, nullptr, &inFlightFence), "Failed to create fence");
 
     CreateSuccess("Synchronization objects created");
@@ -352,10 +350,6 @@ void VulkanRender::CleanUp() {
         viewportCommandBuffer = VK_NULL_HANDLE;
     }
 
-    if (vkDevice.GetDevice() != VK_NULL_HANDLE) {
-        vkDeviceWaitIdle(vkDevice.GetDevice());
-    }
-
     if (descriptorPool != VK_NULL_HANDLE) {
         vkDestroyDescriptorPool(vkDevice.GetDevice(), descriptorPool, nullptr);
         descriptorPool = VK_NULL_HANDLE;
@@ -375,25 +369,31 @@ void VulkanRender::CleanUp() {
         vkDestroyFramebuffer(vkDevice.GetDevice(), shadowFramebuffer, nullptr);
         shadowFramebuffer = VK_NULL_HANDLE;
     }
+
     if (shadowSampler != VK_NULL_HANDLE) {
         vkDestroySampler(vkDevice.GetDevice(), shadowSampler, nullptr);
         shadowSampler = VK_NULL_HANDLE;
     }
+
     if (shadowImageView != VK_NULL_HANDLE) {
         vkDestroyImageView(vkDevice.GetDevice(), shadowImageView, nullptr);
         shadowImageView = VK_NULL_HANDLE;
     }
+
     if (shadowImage != VK_NULL_HANDLE) {
         vkDestroyImage(vkDevice.GetDevice(), shadowImage, nullptr);
         shadowImage = VK_NULL_HANDLE;
     }
+
     if (shadowImageMemory != VK_NULL_HANDLE) {
         vkFreeMemory(vkDevice.GetDevice(), shadowImageMemory, nullptr);
         shadowImageMemory = VK_NULL_HANDLE;
     }
+
     if (!vkSwapchain.CleanupSwapchain(vkDevice.GetDevice(), vkCommandBuffer.GetCommandPool(), vkCommandBuffer.GetCommandBuffers())) {
         CreateError("A Error happened in vkSwapchain.CleanupSwapchain");
     }
+
     indexBuffer.Destroy();
     if (indexBufferMemory != VK_NULL_HANDLE) {
         vkFreeMemory(vkDevice.GetDevice(), indexBufferMemory, nullptr);
@@ -402,9 +402,12 @@ void VulkanRender::CleanUp() {
 
     if (vkPipeline.GetVertShaderModule() != VK_NULL_HANDLE) {
         vkDestroyShaderModule(vkDevice.GetDevice(), vkPipeline.GetVertShaderModule(), nullptr);
+        vkPipeline.GetVertShaderModule() = VK_NULL_HANDLE;
     }
+
     if (vkPipeline.GetFragShaderModule() != VK_NULL_HANDLE) {
         vkDestroyShaderModule(vkDevice.GetDevice(), vkPipeline.GetFragShaderModule(), nullptr);
+        vkPipeline.GetFragShaderModule() = VK_NULL_HANDLE;
     }
 
     if (depthImageView != VK_NULL_HANDLE) {
@@ -420,16 +423,29 @@ void VulkanRender::CleanUp() {
         depthImageMemory = VK_NULL_HANDLE;
     }
 
+    if (imageAvailableSemaphore != VK_NULL_HANDLE) {
+        vkDestroySemaphore(vkDevice.GetDevice(), imageAvailableSemaphore, nullptr);
+        imageAvailableSemaphore = VK_NULL_HANDLE;
+    }
+
+    if (renderFinishedSemaphore != VK_NULL_HANDLE) {
+        vkDestroySemaphore(vkDevice.GetDevice(), renderFinishedSemaphore, nullptr);
+        renderFinishedSemaphore = VK_NULL_HANDLE;
+    }
+
     if (vkDevice.GetSurface() != VK_NULL_HANDLE) {
         vkDestroySurfaceKHR(vkInstance.getInstance(), vkDevice.GetSurface(), nullptr);
+        vkDevice.GetSurface() = VK_NULL_HANDLE;
     }
 
     if (vkDevice.GetDevice() != VK_NULL_HANDLE) {
         vkDestroyDevice(vkDevice.GetDevice(), nullptr);
+        vkDevice.GetDevice() = VK_NULL_HANDLE;
     }
 
     if (vkInstance.getInstance() != VK_NULL_HANDLE) {
         vkDestroyInstance(vkInstance.getInstance(), nullptr);
+        vkInstance.getInstance() = VK_NULL_HANDLE;
     }
 
     CreateInfo("Cleaned up successfully!");
@@ -1116,8 +1132,8 @@ void VulkanRender::ReSizeViewport(int p_width, int p_height) {
     };
 
     VkFramebufferCreateInfo framebufferInfo{};
-    framebufferInfo.sType =
-        VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
+
+    framebufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
 
     framebufferInfo.renderPass = viewportRenderPass;
     framebufferInfo.attachmentCount = 2;
@@ -1257,26 +1273,33 @@ void VulkanRender::DrawFrame(float p_deltaTime, ECS& p_ecs) {
 
     uint32_t currentSize = p_ecs.getNumberOfEntities();
 
-    if (currentSize != lastFrameSize)
-    {
+    if (currentSize != lastFrameSize) {
         descriptorsDirty = true;
         lastFrameSize = currentSize;
     }
 
-    if (descriptorsDirty)
-    {
+    if (descriptorsDirty) {
         UpdateDescriptorSets(p_ecs);
         descriptorsDirty = false;
     }
 
-    VkResult result = vkAcquireNextImageKHR(
-        vkDevice.GetDevice(), vkSwapchain.GetSwapchain(), UINT64_MAX,
-        imageAvailableSemaphore,
-        VK_NULL_HANDLE,
-        &imageIndex
-    );
 
-    if (result == VK_ERROR_OUT_OF_DATE_KHR) {
+#if INEDITOR == 1
+    RecordViewportCommandBuffer();
+
+    VkSubmitInfo submitInfo{};
+
+    submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+    submitInfo.commandBufferCount = 1;
+    submitInfo.pCommandBuffers = &viewportCommandBuffer;
+
+    BGE_ASSERT_VKRESULT(vkQueueSubmit(vkDevice.GetGraphicsQueue(), 1, &submitInfo, VK_NULL_HANDLE), "Failed to submit viewport command buffer");
+
+    vkQueueWaitIdle(vkDevice.GetGraphicsQueue());
+#endif
+
+
+    if (!BGE_ASSERT_VKRESULT(vkAcquireNextImageKHR(vkDevice.GetDevice(), vkSwapchain.GetSwapchain(), UINT64_MAX, imageAvailableSemaphore, VK_NULL_HANDLE, &imageIndex), "Failed to acquire swapchain image")) {
         drawCommands.clear();
         shadowDrawCommands.clear();
 
@@ -1284,8 +1307,6 @@ void VulkanRender::DrawFrame(float p_deltaTime, ECS& p_ecs) {
 
         return;
     }
-
-    BGE_ASSERT_VKRESULT(result, "Failed to acquire swapchain image");
 
     BML::Vector3 lightDir = BML::Vector3(0.5f, -1.0f, 0.5f).normalized();
     BML::Vector3 center = BML::Vector3(0, 0, 0);
@@ -1361,20 +1382,6 @@ void VulkanRender::DrawFrame(float p_deltaTime, ECS& p_ecs) {
         RecreateSwapchain();
         return;
     }
-
-    #if INEDITOR == 1
-        RecordViewportCommandBuffer();
-
-        VkSubmitInfo submitInfo{};
-
-        submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
-        submitInfo.commandBufferCount = 1;
-        submitInfo.pCommandBuffers = &viewportCommandBuffer;
-
-        BGE_ASSERT_VKRESULT(vkQueueSubmit(vkDevice.GetGraphicsQueue(), 1, &submitInfo, VK_NULL_HANDLE), "Failed to submit viewport command buffer");
-
-        vkQueueWaitIdle(vkDevice.GetGraphicsQueue());
-    #endif
 
     bool RenderImGui = true;
     RecordCommandBuffer(imageIndex, RenderImGui, false);
@@ -1622,6 +1629,7 @@ void VulkanRender::createShadowRenderPass() {
     subpass.pDepthStencilAttachment = &depthAttachmentRef;
 
     VkSubpassDependency dependency{};
+
     dependency.srcSubpass = VK_SUBPASS_EXTERNAL;
     dependency.dstSubpass = 0;
     dependency.srcStageMask = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
@@ -1630,6 +1638,7 @@ void VulkanRender::createShadowRenderPass() {
     dependency.dstAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
 
     VkRenderPassCreateInfo renderPassInfo{};
+
     renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
     renderPassInfo.attachmentCount = 1;
     renderPassInfo.pAttachments = &depthAttachment;
@@ -1771,16 +1780,14 @@ void VulkanRender::createShadowPipeline() {
     pipelineInfo.subpass = 0;
     pipelineInfo.basePipelineHandle = VK_NULL_HANDLE;
 
-    BGE_ASSERT_VKRESULT(vkCreateGraphicsPipelines(vkDevice.GetDevice(), VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &shadowPipeline),
-        "Failed to create shadow pipeline!");
+    BGE_ASSERT_VKRESULT(vkCreateGraphicsPipelines(vkDevice.GetDevice(), VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &shadowPipeline), "Failed to create shadow pipeline!");
 
     vkDestroyShaderModule(vkDevice.GetDevice(), vertShaderModule, nullptr);
 
     CreateSuccess("Shadow pipeline created!");
 }
 
-void VulkanRender::createViewportRenderPass()
-{
+void VulkanRender::createViewportRenderPass() {
     CreateInfo("Creating viewport renderpass...");
 
     VkAttachmentDescription colorAttachment{};
@@ -1823,6 +1830,7 @@ void VulkanRender::createViewportRenderPass()
     };
 
     VkRenderPassCreateInfo renderPassInfo{};
+
     renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
     renderPassInfo.attachmentCount = static_cast<uint32_t>(attachments.size());
     renderPassInfo.pAttachments = attachments.data();

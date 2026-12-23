@@ -50,6 +50,7 @@ void VulkanBuffer::Destroy() {
 		vkUnmapMemory(m_device, m_memory);
 		m_mapped = nullptr;
 	}
+
 	if (m_memory != VK_NULL_HANDLE) {
 		vkFreeMemory(m_device, m_memory, nullptr);
 		m_memory = VK_NULL_HANDLE;

@@ -74,12 +74,10 @@ void Borongui::BoronGui_implVulkan::SetupRenderState(VkCommandBuffer commandBuff
     writeDescriptorSet.dstSet = s_textureDescriptorSet;
     writeDescriptorSet.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
     writeDescriptorSet.pImageInfo = descriptorImageInfos.data();
-    writeDescriptorSet.dstArrayElement = 1;
+    writeDescriptorSet.dstArrayElement = 0;
 
     if (!descriptorImageInfos.empty() && s_textureDescriptorSet != VK_NULL_HANDLE) {
-        vkUpdateDescriptorSets(
-            s_boronGuiNeeds.device,
-            1,
+        vkUpdateDescriptorSets(s_boronGuiNeeds.device,1,
             &writeDescriptorSet,
             0,
             0
@@ -111,6 +109,40 @@ void Borongui::BoronGui_implVulkan::Init() {
 }
 
 void Borongui::BoronGui_implVulkan::Destroy() {
+    vkDeviceWaitIdle(s_boronGuiNeeds.device);
+    s_vkBuffer.Destroy();
+    s_vkBufferIndex.Destroy();
+
+    if (s_graphicsPipeline != VK_NULL_HANDLE) {
+        vkDestroyPipeline(s_boronGuiNeeds.device, s_graphicsPipeline, nullptr);
+        s_graphicsPipeline = VK_NULL_HANDLE;
+    }
+
+    if (s_pipelineLayout != VK_NULL_HANDLE) {
+        vkDestroyPipelineLayout(s_boronGuiNeeds.device, s_pipelineLayout, nullptr);
+        s_pipelineLayout = VK_NULL_HANDLE;
+    }
+
+    if (s_fragShaderModule != VK_NULL_HANDLE) {
+        vkDestroyShaderModule(s_boronGuiNeeds.device, s_vertShaderModule, nullptr);
+        s_fragShaderModule = VK_NULL_HANDLE;
+    }
+
+    if (s_descriptorPool != VK_NULL_HANDLE) {
+        vkDestroyDescriptorPool(s_boronGuiNeeds.device, s_descriptorPool, nullptr);
+        s_descriptorPool = VK_NULL_HANDLE;
+    }
+
+    if (s_descriptorPool != VK_NULL_HANDLE) {
+        vkDestroyDescriptorPool(s_boronGuiNeeds.device, s_descriptorPool, nullptr);
+        s_descriptorPool = VK_NULL_HANDLE;
+    }
+
+    if (s_textureLayout != VK_NULL_HANDLE) {
+        vkDestroyDescriptorSetLayout(s_boronGuiNeeds.device, s_textureLayout, nullptr);
+        s_textureLayout = VK_NULL_HANDLE;
+    }
+
     CreateInfo("Destroy() called succelsful");
 }
 
@@ -225,17 +257,8 @@ void Borongui::BoronGui_implVulkan::UploadBatch(const std::vector<Vertex2d>& p_v
 
     }
     else if (lastVertexSize != vertexSize || lastIndexSize != indexSize) [[unlikely]] {
-        s_vkBuffer.Resize(
-            vertexSize,
-            s_boronGuiNeeds.commandPool,
-            s_boronGuiNeeds.graphicsQueue
-        );
-
-        s_vkBufferIndex.Resize(
-            indexSize,
-            s_boronGuiNeeds.commandPool,
-            s_boronGuiNeeds.graphicsQueue
-        );
+        s_vkBuffer.Resize(vertexSize, s_boronGuiNeeds.commandPool, s_boronGuiNeeds.graphicsQueue);
+        s_vkBufferIndex.Resize(indexSize, s_boronGuiNeeds.commandPool, s_boronGuiNeeds.graphicsQueue);
     }
 
     s_vkBuffer.UploadData(p_vertices.data(), vertexSize);
@@ -264,6 +287,10 @@ void Borongui::BoronGui_implVulkan::UploadBatch(const std::vector<Vertex2d>& p_v
 }
 
 void Borongui::BoronGui_implVulkan::DrawBatch() {
+    if (s_indexCount <= 0) {
+        return;
+    }
+
     vkCmdDrawIndexed(s_commandBuffer, s_indexCount, 1, 0, 0, 0);
 }
 
@@ -362,7 +389,7 @@ bool Borongui::BoronGui_implVulkan::InitPipeline() {
     colorBlending.pAttachments = &colorBlendAttachment;
 
     //PushConstant
-    VkPushConstantRange globalPushConstant = CreatePushConstantRange(VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(GlobalPushConstant));
+    VkPushConstantRange globalPushConstant = CreatePushConstantRange(VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(GlobalPushConstant));
 
     std::vector<VkPushConstantRange> pushConstants;
 
