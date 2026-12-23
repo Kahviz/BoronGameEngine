@@ -726,10 +726,10 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
         nameInputFrame.setHoverColor({ 90, 90, 90, 1.0f });
         nameInputFrame.setClickColor({ 50, 50, 60, 1.0f });
         nameInputFrame.setCanDrag(false);
-        nameInputFrame.setZIndex(5);
+        nameInputFrame.setZIndex(6);
         nameInputFrame.getText().setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
         nameInputFrame.getText().setFont(m_robotoFont);
-        nameInputFrame.getText().setZIndex(5);
+        nameInputFrame.getText().setZIndex(7);
         nameInputFrame.setLabel("Name: ");
         nameInputFrame.updatePosition();
         nameInputFrame.update();
@@ -738,10 +738,38 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
         BoronGui::SubmitWidget(nameInputFrame);
         BoronGui::SubmitWidget(nameInputFrame.getText());
 
-        /*showNewProjectWindow = true;
 
-        showProjectsWindow = false;
-        showConfigWindow = false;*/
+        static Borongui::TextFrame createButton{};
+
+        createButton.setPositionPersentage(0.44f, 0.375f);
+        createButton.setSize({ NewProjectSize });
+        createButton.setColor({ 100, 200, 0, 1.0f });
+        createButton.setHoverColor({ 100, 275, 0, 1.0f });
+        createButton.setClickColor({ 100, 150, 0, 1.0f });
+        createButton.setZIndex(5);
+        createButton.setCanDrag(false);
+        createButton.getText().setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
+        createButton.getText().setFont(m_robotoFont);
+        createButton.getText().setText("Create");
+        createButton.getText().setZIndex(7);
+        createButton.updatePosition();
+
+        std::cout << nameInputFrame.getInput() << std::endl;
+
+        if (createButton.isClicked() && !nameInputFrame.getInput().empty()) {
+            showNewProjectWindow = true;
+
+            showProjectsWindow = false;
+            showConfigWindow = false;
+
+            g_projectName = nameInputFrame.getInput();
+            std::cout << g_projectName << std::endl;
+        }
+
+        BoronGui::SubmitWidget(createButton);
+        BoronGui::SubmitWidget(createButton.getText());
+
+        /**/
     }
     else {
         newProjectButton.getText().setVisible(true);

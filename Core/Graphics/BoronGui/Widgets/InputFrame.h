@@ -11,6 +11,7 @@ public:
 	void update();
 	void setLabel(const std::string& p_label);
 	const std::string& getLabel() const;
+	std::string getInput() const;
 private:
 	std::string m_label{};
 	Boron::Timer m_timer{std::chrono::milliseconds{100}};

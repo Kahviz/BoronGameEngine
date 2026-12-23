@@ -75,3 +75,13 @@ void Borongui::InputFrame::setLabel(const std::string& p_label) {
 const std::string& Borongui::InputFrame::getLabel() const {
 	return m_label;
 }
+
+std::string Borongui::InputFrame::getInput() const {
+	const std::string& text = getText().getText();
+
+	if (text.compare(0, m_label.size(), m_label) == 0) {
+		return text.substr(m_label.size());
+	}
+
+	return text;
+}
