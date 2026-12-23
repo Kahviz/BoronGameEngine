@@ -759,6 +759,7 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
 
         boronViewport.setSize(500, 500);
         boronViewport.loadTexture(textures / "Placeholder.png", *renderer);
+        boronViewport.setZIndex(100);
 
         BoronGui::SubmitWidget(boronViewport);
 

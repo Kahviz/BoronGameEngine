@@ -16,6 +16,7 @@ void CameraControl::MakeCameraControls(Window& wnd, float deltaTime) {
     float sensitivity = 0.002f;
 
     Camera& cam = wnd.getGraphics()->getCamera();
+
     BML::Vector3 forward = cam.getForward();
     BML::Vector3 right = cam.getRight();
 
@@ -49,7 +50,6 @@ void CameraControl::MakeCameraControls(Window& wnd, float deltaTime) {
         cam.AdjustPosition(0.0f, speed, 0.0f);
     }
         
-
     if (glfwGetMouseButton(glfwWND, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS) {
         float x = -Mouse::getDeltaY() * sensitivity;
         float y = Mouse::getDeltaX() * sensitivity;

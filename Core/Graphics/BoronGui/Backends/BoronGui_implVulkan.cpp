@@ -74,7 +74,7 @@ void Borongui::BoronGui_implVulkan::SetupRenderState(VkCommandBuffer commandBuff
     writeDescriptorSet.dstSet = s_textureDescriptorSet;
     writeDescriptorSet.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
     writeDescriptorSet.pImageInfo = descriptorImageInfos.data();
-    writeDescriptorSet.dstArrayElement = 0;
+    writeDescriptorSet.dstArrayElement = 1;
 
     if (!descriptorImageInfos.empty() && s_textureDescriptorSet != VK_NULL_HANDLE) {
         vkUpdateDescriptorSets(s_boronGuiNeeds.device,1,
