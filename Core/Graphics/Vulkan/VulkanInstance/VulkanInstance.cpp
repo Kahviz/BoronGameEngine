@@ -29,7 +29,15 @@ bool VulkanInstance::Init() {
     instInfo.pApplicationInfo = &appInfo;
     instInfo.enabledExtensionCount = extCount;
     instInfo.ppEnabledExtensionNames = extensions;
-    instInfo.enabledLayerCount = 0;
+
+    #if VALIDATIONLAYERS == 1
+        instInfo.enabledLayerCount = static_cast<uint32_t>(m_validationLayers.size());
+
+        instInfo.ppEnabledLayerNames = m_validationLayers.data();
+    #else
+        deviceCreateInfo.enabledLayerCount = 0;
+        deviceCreateInfo.ppEnabledLayerNames = nullptr;
+    #endif
 
     BGE_ASSERT_VKRESULT(vkCreateInstance(&instInfo, nullptr, &m_instance), "Vulkan instance creation failed!");
 

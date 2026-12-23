@@ -36,11 +36,6 @@ void Borongui::BoronGui_implVulkan::BeginFrame() {
 void Borongui::BoronGui_implVulkan::SetupRenderState(VkCommandBuffer commandBuffer) {
     vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, s_graphicsPipeline);
 
-    if (GuiTextureManager::getTextureCount() != s_currentObjectCount) {
-        resizeDescriptorPool(GuiTextureManager::getTextureCount());
-        resizeTextureDescriptorSet();
-    }
-
     VkViewport viewport{};
     viewport.height = s_boronGuiNeeds.swapchainExtent.height;
     viewport.width = s_boronGuiNeeds.swapchainExtent.width;
@@ -64,6 +59,11 @@ void Borongui::BoronGui_implVulkan::SetupRenderState(VkCommandBuffer commandBuff
         imageInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
 
         descriptorImageInfos.push_back(imageInfo);
+    }
+
+    if (descriptorImageInfos.size() >= s_currentObjectCount) {
+        CreateError("GUI texture count exceeds the descriptor array capacity (one slot is reserved for texture ID 0)");
+        return;
     }
 
     VkWriteDescriptorSet writeDescriptorSet{};
@@ -98,51 +98,20 @@ void Borongui::BoronGui_implVulkan::SetupRenderState(VkCommandBuffer commandBuff
     );
 }
 
-void Borongui::BoronGui_implVulkan::EndFrame() {
-}
+void Borongui::BoronGui_implVulkan::EndFrame() {}
 
 void Borongui::BoronGui_implVulkan::Init() {
-	CreateInfo("Initing BoronGui Vulkan backend!");
-    
-    createDescriptorPool(s_currentObjectCount);
+    CreateInfo("Initing BoronGui Vulkan backend!");
+
     createTextureDescriptorSet();
+    createDescriptorPool(s_currentObjectCount);
     allocateDescriptorSet();
+
     InitPipeline();
 }
 
 void Borongui::BoronGui_implVulkan::Destroy() {
     CreateInfo("Destroy() called succelsful");
-}
-
-void Borongui::BoronGui_implVulkan::resizeDescriptorPool(uint32_t p_newMaxTextures) {
-    s_currentObjectCount = p_newMaxTextures;
-
-    if (s_descriptorPool != VK_NULL_HANDLE) {
-        vkDestroyDescriptorPool(s_boronGuiNeeds.device, s_descriptorPool, nullptr);
-    }
-
-    std::array<VkDescriptorPoolSize, 1> poolSizes{};
-
-    poolSizes[0].type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-    poolSizes[0].descriptorCount = p_newMaxTextures;
-
-    VkDescriptorPoolCreateInfo poolInfo{};
-    poolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
-    poolInfo.poolSizeCount = static_cast<uint32_t>(poolSizes.size());
-    poolInfo.pPoolSizes = poolSizes.data();
-    poolInfo.maxSets = 1;
-
-    BGE_ASSERT_VKRESULT(
-        vkCreateDescriptorPool(
-            s_boronGuiNeeds.device,
-            &poolInfo,
-            nullptr,
-            &s_descriptorPool
-        ),
-        "Failed to create descriptor pool"
-    );
-
-    allocateDescriptorSet();
 }
 
 void Borongui::BoronGui_implVulkan::createTextureDescriptorSet() {
@@ -158,30 +127,6 @@ void Borongui::BoronGui_implVulkan::createTextureDescriptorSet() {
     layoutInfo.pBindings = &textureBinding;
 
     BGE_ASSERT_VKRESULT(vkCreateDescriptorSetLayout(s_boronGuiNeeds.device, &layoutInfo, nullptr, &s_textureLayout), "Failed to create descriptor!");
-}
-
-void Borongui::BoronGui_implVulkan::resizeTextureDescriptorSet() {
-    if (s_textureLayout != VK_NULL_HANDLE) {
-        vkDestroyDescriptorSetLayout(s_boronGuiNeeds.device, s_textureLayout, nullptr);
-        s_textureLayout = VK_NULL_HANDLE;
-    }
-
-    VkDescriptorSetLayoutBinding textureBinding{};
-    textureBinding.binding = 0;
-    textureBinding.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-    textureBinding.descriptorCount = s_currentObjectCount;
-    textureBinding.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
-
-    VkDescriptorSetLayoutCreateInfo layoutInfo{};
-    layoutInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
-    layoutInfo.bindingCount = 1;
-    layoutInfo.pBindings = &textureBinding;
-
-    BGE_ASSERT_VKRESULT(vkCreateDescriptorSetLayout(s_boronGuiNeeds.device, &layoutInfo, nullptr, &s_textureLayout), "Failed to create descriptor!");
-}
-
-void Borongui::BoronGui_implVulkan::updateTextureDescriptors() {
-    
 }
 
 void Borongui::BoronGui_implVulkan::createDescriptorPool(uint32_t p_maxObjects) {

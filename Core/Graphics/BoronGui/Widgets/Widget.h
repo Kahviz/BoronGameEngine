@@ -7,6 +7,8 @@
 #include "Vertex2d.h"
 #include "IRenderer.h"
 
+#include "Texture.h"
+
 namespace fs = std::filesystem;
 
 namespace Borongui {
@@ -129,7 +131,7 @@ private:
     int m_zIndex = 0;
     int m_previousZIndex = 0;
 
-    static int currentzIndex;
+    static int s_currentzIndex;
 
     uint32_t m_textureID = 0;
 

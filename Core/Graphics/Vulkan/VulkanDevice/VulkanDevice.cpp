@@ -83,15 +83,6 @@ bool VulkanDevice::Init(GLFWwindow* window, VkInstance& instance) {
     deviceCreateInfo.queueCreateInfoCount = 1;
     deviceCreateInfo.pQueueCreateInfos = &queueCreateInfo;
 
-    #if VALIDATIONLAYERS == 1
-        deviceCreateInfo.enabledLayerCount = static_cast<uint32_t>(validationLayers.size());
-
-        deviceCreateInfo.ppEnabledLayerNames = validationLayers.data();
-    #else
-        deviceCreateInfo.enabledLayerCount = 0;
-        deviceCreateInfo.ppEnabledLayerNames = nullptr;
-    #endif
-
     deviceCreateInfo.enabledExtensionCount = 1;
     deviceCreateInfo.ppEnabledExtensionNames = deviceExtensions;
 

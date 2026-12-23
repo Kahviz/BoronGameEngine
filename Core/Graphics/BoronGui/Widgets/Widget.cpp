@@ -1,13 +1,12 @@
 #include "Widget.h"
 
 #include "GuiTexture/GuiTextureManager.h"
-#include "Texture.h"
 
-int Borongui::Widget::currentzIndex = 0;
+int Borongui::Widget::s_currentzIndex = 0;
 
 Borongui::Widget::Widget() {
-	currentzIndex++;
-	m_zIndex = currentzIndex;
+	s_currentzIndex++;
+	m_zIndex = s_currentzIndex;
 }
 
 const bool& Borongui::Widget::isClicked() const {
@@ -72,6 +71,7 @@ void Borongui::Widget::loadTexture(const fs::path& p_path, IRenderer& p_renderer
 	m_textureID = GuiTextureManager::genNewTextureID();
 
 	m_textureLoaded = true;
+
 }
 
 void Borongui::Widget::setSize(const BML::Vec2& p_size, const bool& p_force) {

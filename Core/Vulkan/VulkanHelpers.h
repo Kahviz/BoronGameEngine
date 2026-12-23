@@ -111,7 +111,7 @@ inline VkCommandBuffer BeginSingleTimeCommands(VkCommandPool commandPool,VkDevic
 }
 
 inline void EndSingleTimeCommands(VkCommandBuffer commandBuffer,VkQueue graphicsQueue, VkDevice device, VkCommandPool commandPool) {
-    vkEndCommandBuffer(commandBuffer);
+    BGE_ASSERT_VKRESULT(vkEndCommandBuffer(commandBuffer), "Failed to end commandBuffer");
 
     VkSubmitInfo submitInfo{};
     submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
@@ -244,7 +244,7 @@ inline void TransitionImageLayout(
         barrier.srcAccessMask = 0;
         barrier.dstAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
         sourceStage = VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;
-        destinationStage = VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT;
+        destinationStage = VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
     }
     else {
         CreateError("Unsupported image layout transition!");

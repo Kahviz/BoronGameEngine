@@ -49,6 +49,12 @@ bool Texture::LoadVK(const fs::path& path, IRenderer& renderer) {
         return false;
     }
 
+    if (texWidth <= 0 || texHeight <= 0) {
+        CreateError("Invalid texture dimensions!");
+        stbi_image_free(pixels);
+        return false;
+    }
+
     m_width = texWidth;
     m_height = texHeight;
 

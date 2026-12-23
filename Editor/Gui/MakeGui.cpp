@@ -560,6 +560,7 @@ void MakeGui::MakeIMGui(
 }
 
 void MakeGui::MakeIMViewPort(Window& wnd) {
+
     ImGuiIO& io = ImGui::GetIO();
 
     float screen_w = io.DisplaySize.x;
@@ -753,6 +754,14 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
         createButton.getText().setText("Create");
         createButton.getText().setZIndex(7);
         createButton.updatePosition();
+
+        static Borongui::Frame boronViewport{};
+
+        boronViewport.setSize(500, 500);
+        boronViewport.loadTexture(textures / "Placeholder.png", *renderer);
+        CreateError(textures / "Placeholder.png");
+
+        BoronGui::SubmitWidget(boronViewport);
 
         if (createButton.isClicked() && !nameInputFrame.getInput().empty()) {
             showNewProjectWindow = true;

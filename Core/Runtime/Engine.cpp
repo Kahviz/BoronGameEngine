@@ -117,7 +117,7 @@ Engine::Engine()
         init_info.UseDynamicRendering = false;
         init_info.Allocator = nullptr;
         init_info.CheckVkResultFn = [](VkResult err) {
-            BGE_ASSERT_VKRESULT(err, "");
+            BGE_ASSERT_VKRESULT(err, "Init info error");
         };
 
         if (!ImGui_ImplVulkan_Init(&init_info)) {
@@ -515,6 +515,7 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
                 world,
                 &renderer
             );
+
             makeGui.MakeIMViewPort(*wnd);
         }
         else {
@@ -530,8 +531,7 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
     //Physics
     std::thread physicsThread([&]() {
         m_ecs.Each<PhysicsComponent>(
-            [&](EntityECS entity, PhysicsComponent& physicsComp)
-            {
+            [&](EntityECS entity, PhysicsComponent& physicsComp) {
                 if (physicsComp.anchored) {
                     return;
                 }

@@ -13,11 +13,8 @@ public:
     static void BeginFrame();
     static void SetupRenderState(VkCommandBuffer commandBuffer);
     static void EndFrame();
-    static void resizeDescriptorPool(uint32_t p_newMaxTextures);
     static void createDescriptorPool(uint32_t p_maxObjects);
     static void createTextureDescriptorSet();
-    static void resizeTextureDescriptorSet();
-    static void updateTextureDescriptors();
     static void allocateDescriptorSet();
     void Init() override;
     void Destroy() override;

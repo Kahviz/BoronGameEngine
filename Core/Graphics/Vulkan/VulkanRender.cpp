@@ -1364,19 +1364,12 @@ void VulkanRender::DrawFrame(float p_deltaTime, ECS& p_ecs) {
         RecordViewportCommandBuffer();
 
         VkSubmitInfo submitInfo{};
+
         submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
         submitInfo.commandBufferCount = 1;
         submitInfo.pCommandBuffers = &viewportCommandBuffer;
 
-        BGE_ASSERT_VKRESULT(
-            vkQueueSubmit(
-                vkDevice.GetGraphicsQueue(),
-                1,
-                &submitInfo,
-                VK_NULL_HANDLE
-            ),
-            "Failed to submit viewport command buffer"
-        );
+        BGE_ASSERT_VKRESULT(vkQueueSubmit(vkDevice.GetGraphicsQueue(), 1, &submitInfo, VK_NULL_HANDLE), "Failed to submit viewport command buffer");
 
         vkQueueWaitIdle(vkDevice.GetGraphicsQueue());
     #endif
