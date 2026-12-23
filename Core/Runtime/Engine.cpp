@@ -161,17 +161,22 @@ Engine::~Engine() {
             ImGui_ImplDX11_Shutdown();
         #endif
 
-        #if VULKAN == 1 //TODO: Make it texture->Cleanup its destructor
-            m_ecs.Each<TextureComponent>(
-                [&](EntityECS entity, TextureComponent& textureComponent) {
-                    if (textureComponent.texture->IsLoaded()) {
-                        textureComponent.texture->Cleanup(window.getGraphics()->getDevice());
-                    }
+        m_ecs.Each<TextureComponent>(
+            [&](EntityECS entity, TextureComponent& textureComponent) {
+                if (textureComponent.texture == nullptr) {
+                    return;
                 }
-            );
 
-            window.getGraphics()->CleanUp();
-        #endif
+                if (textureComponent.texture->IsLoaded()) {
+                    textureComponent.texture->Cleanup(window.getGraphics()->getDevice());
+                }
+
+                delete textureComponent.texture;
+                textureComponent.texture = nullptr;
+            }
+        );
+
+        window.getGraphics()->CleanUp();
 
         ImGui_ImplGlfw_Shutdown();
         ImGui::DestroyContext();

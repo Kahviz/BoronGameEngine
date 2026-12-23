@@ -754,8 +754,6 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
         createButton.getText().setZIndex(7);
         createButton.updatePosition();
 
-        std::cout << nameInputFrame.getInput() << std::endl;
-
         if (createButton.isClicked() && !nameInputFrame.getInput().empty()) {
             showNewProjectWindow = true;
 
@@ -763,13 +761,11 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
             showConfigWindow = false;
 
             g_projectName = nameInputFrame.getInput();
-            std::cout << g_projectName << std::endl;
+            CreateInfo("Creating project, name: ", g_projectName);
         }
 
         BoronGui::SubmitWidget(createButton);
         BoronGui::SubmitWidget(createButton.getText());
-
-        /**/
     }
     else {
         newProjectButton.getText().setVisible(true);
