@@ -53,10 +53,10 @@ public:
         VkSampler GetSampler() const { return m_sampler; }
 
         bool LoadVK(const fs::path& path, IRenderer& renderer);
-        void CreateImage(VkDevice device, VkPhysicalDevice physicalDevice, uint32_t width, uint32_t height, VkFormat format, VkImageTiling tiling, VkImageUsageFlags usage, VkMemoryPropertyFlags properties);
-        void CopyBufferToImage(VkCommandBuffer cmd, VkBuffer buffer, uint32_t width, uint32_t height);
+        void CreateImage(VkDevice p_device, VkPhysicalDevice p_physicalDevice, const uint32_t& p_width, const uint32_t& p_height, VkFormat p_format, VkImageTiling p_tiling, VkImageUsageFlags usage, VkMemoryPropertyFlags properties);
+        void CopyBufferToImage(VkCommandBuffer p_commandBuffer, VkBuffer p_buffer, const uint32_t& p_width, const uint32_t& p_height);
         void Cleanup(VkDevice device);
-        void CreateRenderTarget(VkDevice device, VkPhysicalDevice physicalDevice, uint32_t width, uint32_t height, VkRenderPass renderPass);
+        void CreateRenderTarget(VkDevice p_device, VkPhysicalDevice p_physicalDevice, const uint32_t& p_width, const uint32_t& p_height, VkRenderPass p_renderPass);
         void DestroyRenderTarget(VkDevice device);
         ImTextureID getImGuiTexture() const { return m_imGuiTexture; }
         VkFramebuffer getFramebuffer() const { return m_framebuffer; }

@@ -5,8 +5,8 @@
 
 int screen_width = 800;
 int screen_height = 400;
-extern float viewport_width = 0;
-extern float viewport_height = 0;
+extern float viewport_width = 800;
+extern float viewport_height = 400;
 
 #include <cstdlib>
 

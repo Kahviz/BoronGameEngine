@@ -143,108 +143,68 @@ bool Texture::LoadVK(const fs::path& path, IRenderer& renderer) {
 }
 
 void Texture::CreateImage(
-    VkDevice device,
-    VkPhysicalDevice physicalDevice,
-    uint32_t width,
-    uint32_t height,
-    VkFormat format,
-    VkImageTiling tiling,
-    VkImageUsageFlags usage,
-    VkMemoryPropertyFlags properties)
+    VkDevice p_device,
+    VkPhysicalDevice p_physicalDevice,
+    const uint32_t& p_width,
+    const uint32_t& p_height,
+    VkFormat p_format,
+    VkImageTiling p_tiling,
+    VkImageUsageFlags p_usage,
+    VkMemoryPropertyFlags p_properties)
 {
+    if (p_width <= 0 || p_height <= 0) {
+        CreateWarning("p_width or p_height cannot be <= 0 on CreateImage");
+        return;
+    }
+
     VkImageCreateInfo imageInfo{};
 
     imageInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
     imageInfo.imageType = VK_IMAGE_TYPE_2D;
-    imageInfo.extent.width = width;
-    imageInfo.extent.height = height;
+    imageInfo.extent.width = p_width;
+    imageInfo.extent.height = p_height;
     imageInfo.extent.depth = 1;
     imageInfo.mipLevels = 1;
     imageInfo.arrayLayers = 1;
-    imageInfo.format = format;
-    imageInfo.tiling = tiling;
+    imageInfo.format = p_format;
+    imageInfo.tiling = p_tiling;
     imageInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-    imageInfo.usage = usage;
+    imageInfo.usage = p_usage;
     imageInfo.samples = VK_SAMPLE_COUNT_1_BIT;
     imageInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 
-    VkResult result = vkCreateImage(
-        device,
-        &imageInfo,
-        nullptr,
-        &m_image
-    );
-
-    if (result != VK_SUCCESS) {
-        CreateError(
-            "vkCreateImage failed: " +
-            std::to_string(result)
-        );
-        m_image = VK_NULL_HANDLE;
+    if (!BGE_ASSERT_VKRESULT(vkCreateImage(p_device, &imageInfo, nullptr, &m_image), "vkCreateImage failed")) {
         return;
     }
 
+
     VkMemoryRequirements memRequirements{};
-    vkGetImageMemoryRequirements(
-        device,
-        m_image,
-        &memRequirements
-    );
+    vkGetImageMemoryRequirements(p_device, m_image, &memRequirements);
 
-    uint32_t memoryTypeIndex;
-
-    try {
-        memoryTypeIndex = FindMemoryType(
-            memRequirements.memoryTypeBits,
-            properties,
-            physicalDevice
-        );
-    }
-    catch (...) {
-        vkDestroyImage(device, m_image, nullptr);
-        m_image = VK_NULL_HANDLE;
-        throw;
-    }
+    uint32_t memoryTypeIndex{};
+    memoryTypeIndex = FindMemoryType(memRequirements.memoryTypeBits, p_properties, p_physicalDevice);
 
     VkMemoryAllocateInfo allocInfo{};
+
     allocInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
     allocInfo.allocationSize = memRequirements.size;
     allocInfo.memoryTypeIndex = memoryTypeIndex;
 
-    result = vkAllocateMemory(
-        device,
-        &allocInfo,
-        nullptr,
-        &m_imageMemory
-    );
-
-    if (result != VK_SUCCESS) {
-        CreateError("vkAllocateMemory failed: " + std::to_string(result) + " | size: " + std::to_string(memRequirements.size));
-
-        vkDestroyImage(device, m_image, nullptr);
-
-        m_image = VK_NULL_HANDLE;
-        m_imageMemory = VK_NULL_HANDLE;
-
+    if (!BGE_ASSERT_VKRESULT(vkAllocateMemory(p_device, &allocInfo, nullptr, &m_imageMemory), "vkAllocateMemory failed")) {
         return;
     }
 
-    result = vkBindImageMemory(device, m_image, m_imageMemory, 0);
-
-    if (result != VK_SUCCESS) {
-        CreateError("vkBindImageMemory failed: " + std::to_string(result));
-
-        vkFreeMemory(device, m_imageMemory, nullptr);
-        vkDestroyImage(device, m_image, nullptr);
-
-        m_imageMemory = VK_NULL_HANDLE;
-        m_image = VK_NULL_HANDLE;
-
+    if (!BGE_ASSERT_VKRESULT(vkBindImageMemory(p_device, m_image, m_imageMemory, 0), "vkBindImageMemory failed")) {
         return;
     }
 }
 
-void Texture::CopyBufferToImage(VkCommandBuffer cmd, VkBuffer buffer, uint32_t width, uint32_t height) {
+void Texture::CopyBufferToImage(VkCommandBuffer p_commandBuffer, VkBuffer p_buffer, const uint32_t& p_width, const uint32_t& p_height) {
+    if (p_width <= 0 || p_height <= 0) {
+        CreateWarning("p_width or p_height cannot be <= 0 on CopyBufferToImage");
+        return;
+    }
+
     VkBufferImageCopy region{};
 
     region.bufferOffset = 0;
@@ -255,9 +215,9 @@ void Texture::CopyBufferToImage(VkCommandBuffer cmd, VkBuffer buffer, uint32_t w
     region.imageSubresource.baseArrayLayer = 0;
     region.imageSubresource.layerCount = 1;
     region.imageOffset = { 0, 0, 0 };
-    region.imageExtent = { width, height, 1 };
+    region.imageExtent = { p_width, p_height, 1 };
 
-    vkCmdCopyBufferToImage(cmd, buffer, m_image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region);
+    vkCmdCopyBufferToImage(p_commandBuffer, p_buffer, m_image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region);
 }
 
 void Texture::Cleanup(VkDevice device) {
@@ -288,28 +248,33 @@ void Texture::Cleanup(VkDevice device) {
 }
 
 void Texture::CreateRenderTarget(
-    VkDevice device,
-    VkPhysicalDevice physicalDevice,
-    uint32_t width,
-    uint32_t height,
-    VkRenderPass renderPass)
+    VkDevice p_device,
+    VkPhysicalDevice p_physicalDevice,
+    const uint32_t& p_width,
+    const uint32_t& p_height,
+    VkRenderPass p_renderPass)
 {
-    m_renderPass = renderPass;
-    m_width = width;
-    m_height = height;
+    if (p_width <= 0 || p_height <= 0) {
+        CreateWarning("p_width or p_height cannot be <= 0");
+        return;
+    }
+    m_renderPass = p_renderPass;
+    m_width = p_width;
+    m_height = p_height;
 
     CreateImage(
-        device,
-        physicalDevice,
-        width,
-        height,
+        p_device,
+        p_physicalDevice,
+        p_width,
+        p_height,
         VK_FORMAT_R8G8B8A8_UNORM,
         VK_IMAGE_TILING_OPTIMAL,
         VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
         VK_IMAGE_USAGE_SAMPLED_BIT |
         VK_IMAGE_USAGE_TRANSFER_SRC_BIT |
         VK_IMAGE_USAGE_TRANSFER_DST_BIT,
-        VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+        VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT
+    );
 
     VkImageViewCreateInfo view{};
     view.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
@@ -320,7 +285,7 @@ void Texture::CreateRenderTarget(
     view.subresourceRange.levelCount = 1;
     view.subresourceRange.layerCount = 1;
 
-    vkCreateImageView(device, &view, nullptr, &m_imageView);
+    vkCreateImageView(p_device, &view, nullptr, &m_imageView);
 
     VkSamplerCreateInfo sampler{};
     sampler.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
@@ -331,20 +296,20 @@ void Texture::CreateRenderTarget(
     sampler.addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
     sampler.addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
 
-    vkCreateSampler(device, &sampler, nullptr, &m_sampler);
+    vkCreateSampler(p_device, &sampler, nullptr, &m_sampler);
 
     VkFramebufferCreateInfo framebufferInfo{};
     framebufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
     framebufferInfo.renderPass = m_renderPass;
     framebufferInfo.attachmentCount = 1;
     framebufferInfo.pAttachments = &m_imageView;
-    framebufferInfo.width = width;
-    framebufferInfo.height = height;
+    framebufferInfo.width = p_width;
+    framebufferInfo.height = p_height;
     framebufferInfo.layers = 1;
     
     BGE_ASSERT_VKRESULT(
         vkCreateFramebuffer(
-            device,
+            p_device,
             &framebufferInfo,
             nullptr,
             &m_framebuffer

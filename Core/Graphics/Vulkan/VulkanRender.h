@@ -88,7 +88,7 @@ public:
     VkCommandBuffer getCurrentFrameCommandBuffer() override;
 
     void RecreateSwapchain();
-    void CreateDepthResources(uint32_t width, uint32_t height);
+    void CreateDepthResources(const uint32_t& p_width, const uint32_t& p_height);
     void DrawMeshesForRecordCommandBuffer(VkCommandBuffer& cmd);
     void RecordCommandBuffer(const uint32_t& p_imageIndex, const bool& p_renderImGui, const bool& p_usesTexture);
     void CreateFramebuffers();
@@ -118,7 +118,7 @@ public:
     void createShadowPipeline();
     void createViewportRenderPass();
 
-    void CreateViewportDepthResources(uint32_t width, uint32_t height);
+    void CreateViewportDepthResources(const uint32_t& p_width, const uint32_t& p_height);
 
     void RecordViewportCommandBuffer();
 private:

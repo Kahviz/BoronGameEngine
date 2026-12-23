@@ -2,8 +2,7 @@
 #include "BGE_ASSERTS.h"
 
 #if VULKAN == 1
-bool VulkanSwapchain::Init(VkDevice& device,VkPhysicalDevice& physicalDevice, VkSurfaceKHR& surface)
-{
+bool VulkanSwapchain::Init(VkDevice& device, VkPhysicalDevice& physicalDevice, VkSurfaceKHR& surface) {
     VkSurfaceCapabilitiesKHR surfaceCapabilities;
     vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, surface, &surfaceCapabilities);
 
@@ -53,7 +52,7 @@ bool VulkanSwapchain::Init(VkDevice& device,VkPhysicalDevice& physicalDevice, Vk
     swapchainCreateInfo.minImageCount = imageCount;
     swapchainCreateInfo.imageFormat = surfaceFormat.format;
     swapchainCreateInfo.imageColorSpace = surfaceFormat.colorSpace;
-    swapchainCreateInfo.imageExtent = ChooseSwapchainExtent(physicalDevice,surface);
+    swapchainCreateInfo.imageExtent = ChooseSwapchainExtent(physicalDevice, surface);
     swapchainCreateInfo.imageArrayLayers = 1;
     swapchainCreateInfo.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
     swapchainCreateInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
@@ -102,16 +101,18 @@ bool VulkanSwapchain::Init(VkDevice& device,VkPhysicalDevice& physicalDevice, Vk
         viewInfo.subresourceRange.levelCount = 1;
         viewInfo.subresourceRange.baseArrayLayer = 0;
         viewInfo.subresourceRange.layerCount = 1;
+        
         BGE_ASSERT_VKRESULT(vkCreateImageView(device, &viewInfo, nullptr, &swapchainImageViews[i]), "Failed to create image views");
     }
+
 	return true;
 }
 
-bool VulkanSwapchain::CleanupSwapchain(VkDevice& device, VkCommandPool& commandPool, std::vector<VkCommandBuffer>& commandBuffers)
-{
+bool VulkanSwapchain::CleanupSwapchain(VkDevice& device, VkCommandPool& commandPool, std::vector<VkCommandBuffer>& commandBuffers) {
     for (auto framebuffer : swapchainFramebuffers) {
         vkDestroyFramebuffer(device, framebuffer, nullptr);
     }
+
     swapchainFramebuffers.clear();
 
     for (auto imageView : swapchainImageViews) {
@@ -137,16 +138,17 @@ VkExtent2D VulkanSwapchain::ChooseSwapchainExtent(VkPhysicalDevice physicalDevic
     VkSurfaceCapabilitiesKHR surfaceCapabilities;
     vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, surface, &surfaceCapabilities);
 
-    VkExtent2D extent;
+    VkExtent2D extent{};
+
     if (surfaceCapabilities.currentExtent.width != UINT32_MAX) {
         extent = surfaceCapabilities.currentExtent;
     }
     else {
-        extent.width = std::max<uint32_t>(surfaceCapabilities.minImageExtent.width,
-            std::min<uint32_t>(surfaceCapabilities.maxImageExtent.width, static_cast<uint32_t>(screen_width)));
-        extent.height = std::max<uint32_t>(surfaceCapabilities.minImageExtent.height,
-            std::min<uint32_t>(surfaceCapabilities.maxImageExtent.height, static_cast<uint32_t>(screen_height)));
+        extent.width = std::max<uint32_t>(surfaceCapabilities.minImageExtent.width, std::min<uint32_t>(surfaceCapabilities.maxImageExtent.width, static_cast<uint32_t>(screen_width)));
+        extent.height = std::max<uint32_t>(surfaceCapabilities.minImageExtent.height, std::min<uint32_t>(surfaceCapabilities.maxImageExtent.height, static_cast<uint32_t>(screen_height)));
     }
+
+    swapchainExtent = extent;
 
     return extent;
 }

@@ -19,6 +19,7 @@ bool VulkanCommandBuffer::AllocateCommandBuffers(VkDevice device, uint32_t count
     m_CommandBuffers.resize(count);
 
     VkCommandBufferAllocateInfo allocInfo{};
+
     allocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
     allocInfo.commandPool = m_CommandPool;
     allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;

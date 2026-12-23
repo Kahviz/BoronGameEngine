@@ -124,7 +124,7 @@ bool VulkanRender::Init(GLFWwindow* window) {
     subpass.pDepthStencilAttachment = &depthAttachmentRef;
 
     //Create DepthRecources
-    CreateDepthResources(vkSwapchain.GetSwapchainExtent().width, vkSwapchain.GetSwapchainExtent().height);
+    CreateDepthResources(vkSwapchain.getSwapchainExtent().width, vkSwapchain.getSwapchainExtent().height);
 
     // Render pass
     VkRenderPassCreateInfo renderPassInfo{};
@@ -161,14 +161,12 @@ bool VulkanRender::Init(GLFWwindow* window) {
 
     CreateSuccess("Synchronization objects created");
 
-    uint32_t framebufferCount = static_cast<uint32_t>(vkSwapchain.GetSwapchainFramebuffers().size());
-
-    if (!vkCommandBuffer.AllocateCommandBuffers(vkDevice.GetDevice(), framebufferCount)) {
+    if (!vkCommandBuffer.AllocateCommandBuffers(vkDevice.GetDevice(), 1)) {
         CreateError("Failed to allocate command buffers!");
         return false;
     }
 
-    vkSwapchain.GetSwapchainExtent() = vkSwapchain.ChooseSwapchainExtent(vkDevice.GetPhysicalDevice(), vkDevice.GetSurface());
+    vkSwapchain.getSwapchainExtent() = vkSwapchain.ChooseSwapchainExtent(vkDevice.GetPhysicalDevice(), vkDevice.GetSurface());
     vkSwapchain.GetSwapchainImageFormat() = surfaceFormat.format;
 
     VkPhysicalDeviceProperties props{};
@@ -240,7 +238,7 @@ VkPhysicalDevice VulkanRender::getPhysicalDevice() {
 }
 
 VkExtent2D VulkanRender::getSwapchainExtent() {
-    return vkSwapchain.GetSwapchainExtent();
+    return vkSwapchain.getSwapchainExtent();
 }
 
 VkDevice VulkanRender::getDevice() {
@@ -283,13 +281,18 @@ VkCommandBuffer VulkanRender::getCurrentFrameCommandBuffer() {
     return vkCommandBuffer.GetCommandBuffers()[currentFrame];
 }
 
-void VulkanRender::CreateDepthResources(uint32_t width, uint32_t height) {
+void VulkanRender::CreateDepthResources(const uint32_t& p_width, const uint32_t& p_height) {
+    if (p_width <= 0 || p_height <= 0) {
+        CreateWarning("p_width or p_height cannot be <= 0 on CreateDepthResources");
+        return;
+    }
+
     VkImageCreateInfo imageInfo{};
 
     imageInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
     imageInfo.imageType = VK_IMAGE_TYPE_2D;
-    imageInfo.extent.width = width;
-    imageInfo.extent.height = height;
+    imageInfo.extent.width = p_width;
+    imageInfo.extent.height = p_height;
     imageInfo.extent.depth = 1;
     imageInfo.mipLevels = 1;
     imageInfo.arrayLayers = 1;
@@ -516,7 +519,7 @@ void VulkanRender::RecordCommandBuffer(const uint32_t& p_imageIndex, const bool&
 
     rp.renderPass = renderPass;
     rp.framebuffer = vkSwapchain.GetSwapchainFramebuffers()[imageIndex];
-    rp.renderArea.extent = vkSwapchain.GetSwapchainExtent();
+    rp.renderArea.extent = vkSwapchain.getSwapchainExtent();
     rp.clearValueCount = static_cast<uint32_t>(clearValues.size());
     rp.pClearValues = clearValues.data();
 
@@ -553,7 +556,7 @@ void VulkanRender::RecreateSwapchain() {
 
     CreateSwapchain(screen_width, screen_height);
     CreateImageViews();
-    CreateDepthResources(vkSwapchain.GetSwapchainExtent().width, vkSwapchain.GetSwapchainExtent().height);
+    CreateDepthResources(vkSwapchain.getSwapchainExtent().width, vkSwapchain.getSwapchainExtent().height);
     CreateFramebuffers();
 
     uint32_t framebufferCount = static_cast<uint32_t>(vkSwapchain.GetSwapchainFramebuffers().size());
@@ -581,11 +584,10 @@ void VulkanRender::CreateFramebuffers() {
         framebufferInfo.renderPass = renderPass;
         framebufferInfo.attachmentCount = static_cast<uint32_t>(attachments.size());
         framebufferInfo.pAttachments = attachments.data();
-        framebufferInfo.width = vkSwapchain.GetSwapchainExtent().width;
-        framebufferInfo.height = vkSwapchain.GetSwapchainExtent().height;
+        framebufferInfo.width = vkSwapchain.getSwapchainExtent().width;
+        framebufferInfo.height = vkSwapchain.getSwapchainExtent().height;
         framebufferInfo.layers = 1;
-        BGE_ASSERT_VKRESULT(vkCreateFramebuffer(vkDevice.GetDevice(), &framebufferInfo, nullptr, &vkSwapchain.GetSwapchainFramebuffers()[i]),
-            "Failed to create framebuffer");
+        BGE_ASSERT_VKRESULT(vkCreateFramebuffer(vkDevice.GetDevice(), &framebufferInfo, nullptr, &vkSwapchain.GetSwapchainFramebuffers()[i]), "Failed to create framebuffer");
     }
 }
 
@@ -707,7 +709,7 @@ void VulkanRender::CreateSwapchain(const int& p_width, const int& p_height) {
 
     BGE_ASSERT_VKRESULT(vkCreateSwapchainKHR(vkDevice.GetDevice(), &swapchainCreateInfo, nullptr, &vkSwapchain.GetSwapchain()), "Failed to create swapchain");
 
-    vkSwapchain.GetSwapchainExtent() = extent;
+    vkSwapchain.getSwapchainExtent() = extent;
     vkSwapchain.GetSwapchainImageFormat() = surfaceFormat.format;
 
     uint32_t swapchainImageCount = 0;
@@ -1479,11 +1481,17 @@ void VulkanRender::EndSingleTimeCommands(VkCommandBuffer commandBuffer) {
 }
 
 //Shadows
-void VulkanRender::createShadowResources()
-{
-    BGE_VK_ASSERT(vkDevice.GetPhysicalDevice(), "Physical device is VK_NULL_HANDLE!");
+void VulkanRender::createShadowResources() {
+    if (SHADOW_MAP_SIZE <= 0) {
+        CreateWarning("SHADOW_MAP_SIZE cannot be 0 disable it or smth");
+        return;
+    }
 
-    VkFormatProperties formatProps;
+    if (!BGE_VK_ASSERT(vkDevice.GetPhysicalDevice(), "Physical device is VK_NULL_HANDLE")) {
+        return;
+    }
+
+    VkFormatProperties formatProps{};
     vkGetPhysicalDeviceFormatProperties(vkDevice.GetPhysicalDevice(), VK_FORMAT_D32_SFLOAT, &formatProps);
 
     if (!(formatProps.optimalTilingFeatures & VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT)) {
@@ -1492,6 +1500,7 @@ void VulkanRender::createShadowResources()
     }
 
     VkImageCreateInfo imageinfo{};
+
     imageinfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
     imageinfo.imageType = VK_IMAGE_TYPE_2D;
     imageinfo.extent.width = SHADOW_MAP_SIZE;
@@ -1833,14 +1842,19 @@ void VulkanRender::createViewportRenderPass()
     CreateSuccess("Viewport render pass created");
 }
 
-void VulkanRender::CreateViewportDepthResources(uint32_t width, uint32_t height) {
+void VulkanRender::CreateViewportDepthResources(const uint32_t& p_width, const uint32_t& p_height) {
+    if (p_width <= 0 || p_height <= 0) {
+        CreateWarning("p_width or p_height cannot be <= 0 on CreateViewportDepthResources");
+        return;
+    }
+
     VkFormat format = FindDepthFormat(vkDevice.GetPhysicalDevice());
 
     VkImageCreateInfo imageInfo{};
 
     imageInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
     imageInfo.imageType = VK_IMAGE_TYPE_2D;
-    imageInfo.extent = { width, height, 1 };
+    imageInfo.extent = { p_width, p_height, 1 };
     imageInfo.mipLevels = 1;
     imageInfo.arrayLayers = 1;
     imageInfo.format = format;

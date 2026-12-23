@@ -16,8 +16,8 @@ public:
 	VkSwapchainKHR& GetSwapchain() { return swapchain; }
 	const VkSwapchainKHR& GetSwapchain() const { return swapchain; }
 
-	VkExtent2D& GetSwapchainExtent() { return swapchainExtent; }
-	const VkExtent2D& GetSwapchainExtent() const { return swapchainExtent; }
+	VkExtent2D& getSwapchainExtent() { return swapchainExtent; }
+	const VkExtent2D& getSwapchainExtent() const { return swapchainExtent; }
 
 	VkFormat& GetSwapchainImageFormat() { return swapchainImageFormat; }
 	const VkFormat& GetSwapchainImageFormat() const { return swapchainImageFormat; }
