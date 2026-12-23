@@ -167,9 +167,11 @@ Engine::~Engine() {
                     return;
                 }
 
-                if (textureComponent.texture->IsLoaded()) {
-                    textureComponent.texture->Cleanup(window.getGraphics()->getDevice());
-                }
+                #if VULKAN == 1
+                    if (textureComponent.texture->IsLoaded()) {
+                        textureComponent.texture->Cleanup(window.getGraphics()->getDevice());
+                    }
+                #endif
 
                 delete textureComponent.texture;
                 textureComponent.texture = nullptr;
