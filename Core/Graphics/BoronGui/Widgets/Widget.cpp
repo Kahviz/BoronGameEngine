@@ -1,7 +1,7 @@
 #include "Widget.h"
 
 #include "GuiTexture/GuiTextureManager.h"
-#include <Texture.h>
+#include "Texture.h"
 
 int Borongui::Widget::currentzIndex = 0;
 
@@ -59,17 +59,15 @@ void Borongui::Widget::loadTexture(const fs::path& p_path, IRenderer& p_renderer
 		return;
 	}
 
-	Texture texture{};
-
 	#if VULKAN == 1
-		texture.LoadVK(p_path, p_renderer);
+		m_texture.LoadVK(p_path, p_renderer);
 	#endif
 	
 	#if DIRECTX11 == 1
-		texture.Load(p_path, p_renderer);
+		m_texture.Load(p_path, p_renderer);
 	#endif
 
-	GuiTextureManager::getTextures().push_back(texture);
+	GuiTextureManager::getTextures().push_back(m_texture);
 
 	m_textureID = GuiTextureManager::genNewTextureID();
 
@@ -282,6 +280,14 @@ const bool& Borongui::Widget::canBeFocused() const {
 
 void Borongui::Widget::setCanBeFocused(const bool& p_canBeFocused) {
 	m_canBeFocused = p_canBeFocused;
+}
+
+Texture& Borongui::Widget::getTexture() {
+	return m_texture;
+}
+
+const Texture& Borongui::Widget::getTexture() const {
+	return m_texture;
 }
 
 void Borongui::Widget::setParent(Borongui::Widget* p_parent, const bool& p_force) {

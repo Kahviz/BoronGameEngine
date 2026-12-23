@@ -97,6 +97,9 @@ public:
 
     const bool& canBeFocused() const;
     void setCanBeFocused(const bool& p_canBeFocused);
+
+    Texture& getTexture();
+    const Texture& getTexture() const;
 private:
     bool m_clickEvent = false;
     std::chrono::steady_clock::time_point m_lastClickTime{};
@@ -147,5 +150,7 @@ private:
         0, 1, 2,
         2, 3, 0
     };
+
+    Texture m_texture{};
 };
 }
