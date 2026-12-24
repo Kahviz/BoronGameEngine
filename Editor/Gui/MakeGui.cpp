@@ -560,6 +560,11 @@ void MakeGui::MakeIMGui(
 }
 
 void MakeGui::MakeIMViewPort(Window& wnd) {
+    static Borongui::Frame boronViewport{};
+
+    boronViewport.setSize(500, 500);
+    boronViewport.loadTexture(textures / "Placeholder.png", *wnd.getGraphics());
+    boronViewport.setZIndex(100);
 
     ImGuiIO& io = ImGui::GetIO();
 
@@ -600,11 +605,16 @@ void MakeGui::MakeIMViewPort(Window& wnd) {
         #endif
 
         #if VULKAN == 1
+                boronViewport.getTexture().getSampler() = wnd.getGraphics()->getViewport()->getSampler();
+                boronViewport.getTexture().getImageView() = wnd.getGraphics()->getViewport()->getImageView();
+                boronViewport.getTexture().getImage() = wnd.getGraphics()->getViewport()->getImage();
+
                 ImGui::Image(viewport->getImGuiTexture(), size);
         #endif
     }
 
 
+    BoronGui::SubmitWidget(boronViewport);
     ImGui::End();
 }
 
@@ -754,14 +764,6 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
         createButton.getText().setText("Create");
         createButton.getText().setZIndex(7);
         createButton.updatePosition();
-
-        static Borongui::Frame boronViewport{};
-
-        boronViewport.setSize(500, 500);
-        boronViewport.loadTexture(textures / "Placeholder.png", *renderer);
-        boronViewport.setZIndex(100);
-
-        BoronGui::SubmitWidget(boronViewport);
 
         if (createButton.isClicked() && !nameInputFrame.getInput().empty()) {
             showNewProjectWindow = true;

@@ -50,7 +50,11 @@ public:
 
     #if VULKAN == 1
         VkImageView GetImageView() const { return m_imageView; }
+        VkImageView& getImageView() { return m_imageView; }
         VkSampler GetSampler() const { return m_sampler; }
+        VkSampler& getSampler() { return m_sampler; }
+        VkImage& getImage() { return m_image; }
+        const VkImage& getImage() const { return m_image; }
 
         bool LoadVK(const fs::path& path, IRenderer& renderer);
         void CreateImage(VkDevice p_device, VkPhysicalDevice p_physicalDevice, const uint32_t& p_width, const uint32_t& p_height, VkFormat p_format, VkImageTiling p_tiling, VkImageUsageFlags usage, VkMemoryPropertyFlags properties);
