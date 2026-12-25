@@ -9,17 +9,19 @@ namespace fs = std::filesystem;
 
 #define INEDITOR 1
 
-#define DIRECTX11 0
-#define VULKAN 1
+#define DIRECTX11 1
+#define VULKAN 0
 
-#define BGE_VERSION 1.3
+#define BGE_VERSION 1.4
 #define DEBUGFILEMAKING 0
-#define PRINTDEBUGINFO 1
+#define PRINTDEBUGINFO 0
 
 #define VALIDATIONLAYERS 0
 
 #if INEDITOR == 1
-	#define PROFILER
+	#ifdef DEBUG
+		#define PROFILER
+	#endif
 #endif
 
 #if VULKAN == 1
@@ -46,8 +48,6 @@ extern std::string g_projectName;
 
 extern fs::path g_appDataTarget;
 
-extern int g_Index;
 extern bool g_vSync;
 extern bool g_Running;
 extern bool g_Typing;
-extern float g_FOV;

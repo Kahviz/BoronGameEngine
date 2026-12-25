@@ -1,6 +1,8 @@
 #include "Globals.h"
+
 #include <string>
 #include <iostream>
+
 #include "Logger/Logger.h"
 
 int screen_width = 800;
@@ -10,18 +12,14 @@ extern float viewport_height = 400;
 
 #include <cstdlib>
 
-bool g_vSync = false; //Limit it to the monitors refresh rate, if true
+bool g_vSync = true; //Limit it to the monitors refresh rate, if true
 bool g_Running = true;
 bool g_Typing = false;
-float g_FOV = 90.0f;
-int g_Index = 0;
 
-std::string GetAppDataPath() {
+std::string getAppDataPath() {
     char* buffer = nullptr;
     size_t size = 0;
     #ifdef _WIN32
-        
-
         if (_dupenv_s(&buffer, &size, "APPDATA") == 0 && buffer != nullptr) {
             CreateSuccess("AppData Found!");
             std::string path(buffer);
@@ -82,7 +80,7 @@ fs::path GetAppDataDir() {
 }
 
 std::string g_projectName = "ProjectTest1";
-fs::path appData = GetAppDataPath();
+fs::path appData = getAppDataPath();
 
 fs::path BoronEnginePath = appData / "BoronEngine";
 fs::path savings = BoronEnginePath / "Savings";

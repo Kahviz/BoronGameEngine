@@ -10,5 +10,6 @@ inline float ZNEAR = 0.01f;
 inline float ZFAR = 1000.0f;
 
 inline float FOVY = 90.0f * PI / 180.0f;
+inline float FOV = 90.0f;
 
 inline Frustum FRUSTRUM = {};

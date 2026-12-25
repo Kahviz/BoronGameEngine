@@ -17,7 +17,7 @@
 #include "BoronGui.h"
 
 #define GLFW_EXPOSE_NATIVE_WIN32
-#include "GLFW/glfw3native.h"
+#include <GLFW/glfw3native.h>
 
 using namespace DirectX;
 using Microsoft::WRL::ComPtr;
@@ -35,7 +35,7 @@ bool Dx11Renderer::Init(GLFWwindow* p_window) {
 
     float aspect = aspectX / aspectY;
 
-    m_camera.SetProjectionValues(g_FOV, aspect, ZNEAR, ZFAR);
+    m_camera.SetProjectionValues(FOV, aspect, ZNEAR, ZFAR);
     HWND hwnd = glfwGetWin32Window(p_window);
 
     CreateDeviceAndSwapChain(aspectX, aspectY, hwnd);
@@ -588,7 +588,7 @@ void Dx11Renderer::ReSizeWindow(int p_width, int p_height, Window* p_window) {
 
     float aspect = static_cast<float>(p_width) / static_cast<float>(p_height);
 
-    m_camera.SetProjectionValues(g_FOV, aspect, ZNEAR, ZFAR);
+    m_camera.SetProjectionValues(FOV, aspect, ZNEAR, ZFAR);
 }
 
 void Dx11Renderer::CreateSceneDepthStencil(int p_width, int p_height) {
@@ -645,7 +645,7 @@ void Dx11Renderer::ReSizeViewport(int p_width, int p_height) {
 
     float aspect = static_cast<float>(p_width) / static_cast<float>(p_height);
     
-    m_camera.SetProjectionValues(g_FOV, aspect, ZNEAR, ZFAR);
+    m_camera.SetProjectionValues(FOV, aspect, ZNEAR, ZFAR);
 }
 
 void Dx11Renderer::CleanUp() {
