@@ -1,11 +1,9 @@
 #include "Dx11Renderer.h"
 #include "GLOBALS.h"
 
-#if DIRECTX11 == 1
 #pragma comment(lib,"d3d11.lib")
 #pragma comment(lib,"d3dcompiler.lib")
 
-#include "GraphicsBackends.h"
 #include "Texture.h"
 
 #include <assimp/Importer.hpp>
@@ -18,6 +16,8 @@
 
 #define GLFW_EXPOSE_NATIVE_WIN32
 #include <GLFW/glfw3native.h>
+
+#include "Mesh/Mesh.h"
 
 using namespace DirectX;
 using Microsoft::WRL::ComPtr;
@@ -238,14 +238,17 @@ void Dx11Renderer::RenderShadowMap(ECS& p_ecs) {
                 m_context->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
                 m_context->VSSetConstantBuffers(1, 1, m_shadowCB.GetAddressOf());
 
-                MeshDrawStruct meshDrawStruct(m_context.Get());
+                MeshDrawStruct meshDrawStruct;
+                meshDrawStruct.ctx = m_context.Get();
                 mesh->Draw(meshDrawStruct);
             }
         }
     );
 
     m_context->RSSetState(oldRasterizer);
-    if (oldRasterizer) oldRasterizer->Release();
+    if (oldRasterizer) {
+        oldRasterizer->Release();
+    }
 
     m_context->RSSetViewports(numViewports, oldViewports);
 
@@ -871,7 +874,8 @@ void Dx11Renderer::DrawFrame(float p_deltaTime, ECS& p_ecs) {
                 m_context->IASetInputLayout(m_layout.Get());
                 m_context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-                MeshDrawStruct meshDrawStruct(m_context.Get());
+                MeshDrawStruct meshDrawStruct;
+                meshDrawStruct.ctx = m_context.Get();
                 mesh->Draw(meshDrawStruct);
             }
         }
@@ -904,4 +908,3 @@ void Dx11Renderer::ClearBuffer(const float& p_red, const float& p_green, const f
     m_context->ClearRenderTargetView(m_target.Get(), color);
     m_context->ClearDepthStencilView(m_depthStencilView.Get(), D3D11_CLEAR_DEPTH, 1.0f, 0);
 }
-#endif

@@ -1,21 +1,25 @@
 #include "Texture.h"
+
 #include <iostream>
 #include <vector>
 #include <filesystem>
+#include <Libs/STBIcons/stb_image.h>
+#include <stdexcept>
+
 #include "BGE_ASSERTS.h"
 #include "IRenderer.h"
-#include <Libs/STBIcons/stb_image.h>
 
-#if VULKAN == 1
-    #include <stdexcept>
-    #include "Vulkan/VulkanHelpers.h"
+#include "BoronPlatform.h"
+
+#ifdef BGE_WIN 
+#include "Graphics/Dx11/Dx11Renderer.h"
+#include <wincodec.h>
+#include <combaseapi.h>
 #endif
 
-#if DIRECTX11 == 1
-    #include "Graphics/Dx11/Dx11Renderer.h"
-    #include <wincodec.h>
-    #include <combaseapi.h>
-#endif
+#include "Vulkan/VulkanHelpers.h"
+
+#include "VulkanRender.h"
 
 namespace fs = std::filesystem;
 
@@ -27,11 +31,12 @@ const int& Texture::getHeight() const {
     return m_height;
 }
 
-#if VULKAN == 1
 bool Texture::LoadVK(const fs::path& path, IRenderer& renderer) {
-    VkDevice device = renderer.getDevice();
+    VulkanRender* vulkan = dynamic_cast<VulkanRender*>(&renderer);
 
-    VkPhysicalDevice physicalDevice = renderer.getPhysicalDevice();
+    VkDevice device = vulkan->getDevice();
+
+    VkPhysicalDevice physicalDevice = vulkan->getPhysicalDevice();
     BGE_VK_ASSERT(device, "Device Can't Be VK_NULL_HANDLE");
     if (!fs::exists(path)) {
         CreateError("Texture Doesn't Exist! Path: " / path);
@@ -91,8 +96,8 @@ bool Texture::LoadVK(const fs::path& path, IRenderer& renderer) {
         VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT
     );
 
-    VkCommandPool commandPool = renderer.getCommandPool();
-    VkQueue graphicsQueue = renderer.getGraphicsQueue();
+    VkCommandPool commandPool = vulkan->getCommandPool();
+    VkQueue graphicsQueue = vulkan->getGraphicsQueue();
 
     VkCommandBuffer commandBuffer = BeginSingleTimeCommands(commandPool,device);
 
@@ -350,9 +355,8 @@ void Texture::DestroyRenderTarget(VkDevice device) {
 
     m_imGuiTexture = {};
 }
-#endif
 
-#if DIRECTX11 == 1
+#ifdef BGE_WIN
 void Texture::SetSRV(ID3D11ShaderResourceView* srv) {
     pTexture = srv;
     m_loaded = true;
@@ -364,7 +368,9 @@ ID3D11ShaderResourceView* Texture::Load(fs::path path, IRenderer& renderer) {
         return nullptr;
     }
 
-    if (!renderer.getDevice()) {
+    auto* dx11 = dynamic_cast<Dx11Renderer*>(&renderer);
+
+    if (!dx11->getDevice()) {
         CreateError("Device is null!");
         return nullptr;
     }
@@ -409,7 +415,7 @@ ID3D11ShaderResourceView* Texture::Load(fs::path path, IRenderer& renderer) {
 
     ID3D11Texture2D* texture = nullptr;
 
-    HRESULT hr = renderer.getDevice()->CreateTexture2D(
+    HRESULT hr = dx11->getDevice()->CreateTexture2D(
         &desc,
         &initData,
         &texture
@@ -423,7 +429,7 @@ ID3D11ShaderResourceView* Texture::Load(fs::path path, IRenderer& renderer) {
 
     ID3D11ShaderResourceView* srv = nullptr;
 
-    hr = renderer.getDevice()->CreateShaderResourceView(texture, nullptr, &srv);
+    hr = dx11->getDevice()->CreateShaderResourceView(texture, nullptr, &srv);
 
     texture->Release();
     stbi_image_free(data);

@@ -161,7 +161,7 @@ add_executable(BoronEngine
     Core/Camera/Camera.cpp
     Editor/Camera/CameraControl.cpp
 
-    Core/Graphics/GraphicsBackends.h
+    "Core/Graphics/GraphicsAPI.h"
 
     Core/Graphics/Texture/Texture.h
     Core/Graphics/Texture/Texture.cpp
@@ -253,7 +253,7 @@ add_executable(BoronEngine
     Core/Graphics/BoronGui/Backends/FontLoaderVulkan.cpp
 
     #Backend includers
-    Core/Graphics/Vulkan/Vulkan.h 
+     
     Core/Graphics/Dx11/DX11.h
 
     #Vulkan
@@ -315,7 +315,7 @@ add_executable(BoronEngine
     "Core/Graphics/BoronGui/Widgets/InputFrame.cpp"
     "Core/Misc/Timer/Timer.h" 
     "Core/Misc/Timer/Timer.cpp"
-  )
+    "Core/Graphics/GraphicsDevice.h")
 
 if(WIN32)
     target_sources(BoronEngine PRIVATE        
@@ -333,6 +333,10 @@ if(WIN32)
 
         Core/Graphics/BoronGui/Backends/FontRendererDX11.h
         Core/Graphics/BoronGui/Backends/FontRendererDX11.cpp
+
+        Core/Graphics/Dx11/TextureDX11.h
+        Core/Graphics/Dx11/TextureDX11.cpp
+
     )
 endif()
 
@@ -350,7 +354,7 @@ target_include_directories(BoronEngine PRIVATE
     ../Editor/
     Core/Debugging/
     Core/Misc/
-
+    Core/Multiplatform/
     #Assimp
     ${assimp_SOURCE_DIR}/include
     ${assimp_BINARY_DIR}/include
@@ -409,7 +413,6 @@ if (WIN32)
         ${imgui_SOURCE_DIR}/backends/imgui_impl_dx11.cpp
     )
 endif()
-
 add_library(imgui STATIC
     ${IMGUI_SOURCES}
 )

@@ -2,7 +2,6 @@
 
 #include "BGE_ASSERTS.h"
 
-#if VULKAN == 1
 #include "Vulkan/VulkanHelpers.h"
 
 bool VulkanBuffer::Create(VkDevice& p_device, VkPhysicalDevice p_physicalDevice, VkDeviceSize p_size, VkBufferUsageFlags p_usage, VkMemoryPropertyFlags p_properties) {
@@ -165,4 +164,3 @@ void* VulkanBuffer::getMappedMemory() const {
 bool VulkanBuffer::isCreated() const {
 	return m_created;
 }
-#endif

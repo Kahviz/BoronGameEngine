@@ -1,8 +1,8 @@
 #pragma once
 #include <string>
+
 #include "GLOBALS.h"
 #include "imgui.h"
-#include "GraphicsBackends.h"
 #include "Texture.h"
 
 class IRenderer;
@@ -24,9 +24,11 @@ public:
 private:
 	Texture m_texture;
 	bool m_isLoaded = false;
+
 	#if VULKAN == 1
 		VkDescriptorSet m_descriptorSet = VK_NULL_HANDLE;
 	#endif
+
 	#if DIRECTX11 == 1
 		ComPtr<ID3D11ShaderResourceView> srv;
 	#endif

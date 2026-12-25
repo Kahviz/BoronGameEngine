@@ -1,29 +1,20 @@
 #pragma once
 
-#include "GLOBALS.h"
+#include "BoronPlatform.h"
 
-#if DIRECTX11 == 1
+#ifdef BGE_WIN
 #include <d3d11.h>
 #include <wrl/client.h>
 #endif
 
-#if VULKAN == 1
-#include "vulkan.h"
-#endif
+#include <vulkan/vulkan.h>
+
+#include "GraphicsDevice.h"
 
 namespace Borongui {
-#if DIRECTX11 == 1
     struct BoronGuiNeedsStruct {
-        Microsoft::WRL::ComPtr<ID3D11Device> device = nullptr;
-        Microsoft::WRL::ComPtr<ID3D11DeviceContext> deviceContext = nullptr;
+        GraphicsDevice device{};
 
-        Microsoft::WRL::ComPtr<IDXGISwapChain> swapChain = nullptr;
-    };
-#endif
-
-#if VULKAN == 1
-    struct BoronGuiNeedsStruct {
-        VkDevice device = VK_NULL_HANDLE;
         VkPhysicalDevice physicalDevice = VK_NULL_HANDLE;
 
         VkRenderPass renderPass = VK_NULL_HANDLE;
@@ -32,6 +23,9 @@ namespace Borongui {
         VkCommandBuffer commandBuffer = VK_NULL_HANDLE;
 
         VkExtent2D swapchainExtent{};
+
+        Microsoft::WRL::ComPtr<ID3D11DeviceContext> deviceContext = nullptr;
+
+        Microsoft::WRL::ComPtr<IDXGISwapChain> swapChain = nullptr;
     };
-#endif
 };

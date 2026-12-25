@@ -1,10 +1,11 @@
 #include "VulkanInstance.h"
+
 #include <iostream>
 
-#include "Vulkan.h"
+#include <vulkan/vulkan.h>
+
 #include "BGE_ASSERTS.h"
 
-#if VULKAN == 1
 bool VulkanInstance::Init() {
     uint32_t extCount = 0;
     const char** extensions = glfwGetRequiredInstanceExtensions(&extCount);
@@ -52,4 +53,3 @@ VkInstance& VulkanInstance::getInstance() {
 const VkInstance& VulkanInstance::getInstance() const {
     return m_instance;
 }
-#endif

@@ -32,7 +32,7 @@ bool Borongui::FontRendererVulkan::IInit() {
 }
 
 bool Borongui::FontRendererVulkan::Destroy() {
-    VkDevice device = BoronGui::getBackend()->getBoronGuiNeeds().device;
+    VkDevice device = BoronGui::getBackend()->getBoronGuiNeeds().device.vkDevice;
 
 	if (m_vertShaderModule != VK_NULL_HANDLE) {
 		vkDestroyShaderModule(device, m_vertShaderModule, nullptr);
@@ -156,8 +156,8 @@ void Borongui::FontRendererVulkan::UploadBatch() {
     const VkDeviceSize indexSize = m_batchIndices.size() * sizeof(uint32_t);
 
     if (!m_vertexBuffer.isCreated() || !m_indexBuffer.isCreated()) {
-        m_vertexBuffer.Create(needs.device, needs.physicalDevice, vertexSize, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
-        m_indexBuffer.Create(needs.device, needs.physicalDevice, indexSize, VK_BUFFER_USAGE_INDEX_BUFFER_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+        m_vertexBuffer.Create(needs.device.vkDevice, needs.physicalDevice, vertexSize, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+        m_indexBuffer.Create(needs.device.vkDevice, needs.physicalDevice, indexSize, VK_BUFFER_USAGE_INDEX_BUFFER_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
         m_vertexCapacity = vertexSize;
         m_indexCapacity = indexSize;
     }
@@ -179,7 +179,7 @@ void Borongui::FontRendererVulkan::UploadBatch() {
 bool Borongui::FontRendererVulkan::createPipeline() {
 	CreateInfo("Initing VulkanPipeline for text");
 
-	VkDevice device = BoronGui::getBackend()->getBoronGuiNeeds().device;
+	VkDevice device = BoronGui::getBackend()->getBoronGuiNeeds().device.vkDevice;
 	VkRenderPass renderPass = BoronGui::getBackend()->getBoronGuiNeeds().renderPass;
 
 	auto vertShaderCode = ReadShader(TextVertexShader);
@@ -324,7 +324,7 @@ bool Borongui::FontRendererVulkan::createPipeline() {
 }
 
 bool Borongui::FontRendererVulkan::createDescriptorPool() {
-    VkDevice device = BoronGui::getBackend()->getBoronGuiNeeds().device;
+    VkDevice device = BoronGui::getBackend()->getBoronGuiNeeds().device.vkDevice;
 
     std::array<VkDescriptorPoolSize, 1> poolSizes{};
 
@@ -346,7 +346,7 @@ bool Borongui::FontRendererVulkan::createDescriptorPool() {
 }
 
 bool Borongui::FontRendererVulkan::createDescriptorSetLayout() {
-    VkDevice device = BoronGui::getBackend()->getBoronGuiNeeds().device;
+    VkDevice device = BoronGui::getBackend()->getBoronGuiNeeds().device.vkDevice;
 
     VkDescriptorSetLayoutBinding samplerLayoutBinding{};
 
@@ -375,10 +375,10 @@ bool Borongui::FontRendererVulkan::createBuffers(const Borongui::TextLayout& p_t
     const VkDeviceSize vertexSize = p_textLayout.getVertices().size() * sizeof(FontVertex);
     const VkDeviceSize indexSize = p_textLayout.getIndices().size() * sizeof(uint32_t);
 
-    if (!m_vertexBuffer.Create(boronGuiNeeds.device, boronGuiNeeds.physicalDevice, vertexSize, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)) {
+    if (!m_vertexBuffer.Create(boronGuiNeeds.device.vkDevice, boronGuiNeeds.physicalDevice, vertexSize, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)) {
         CreateError("Failed to create vertexBuffer");
     }
-    if (!m_indexBuffer.Create(boronGuiNeeds.device, boronGuiNeeds.physicalDevice, indexSize, VK_BUFFER_USAGE_INDEX_BUFFER_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)) {
+    if (!m_indexBuffer.Create(boronGuiNeeds.device.vkDevice, boronGuiNeeds.physicalDevice, indexSize, VK_BUFFER_USAGE_INDEX_BUFFER_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)) {
         CreateError("Failed to create indexBuffer");
     }
 
@@ -386,7 +386,7 @@ bool Borongui::FontRendererVulkan::createBuffers(const Borongui::TextLayout& p_t
 }
 
 bool Borongui::FontRendererVulkan::createDescriptorSet(VkImageView p_fontImageView, VkSampler p_fontSampler) {
-    VkDevice device = BoronGui::getBackend()->getBoronGuiNeeds().device;
+    VkDevice device = BoronGui::getBackend()->getBoronGuiNeeds().device.vkDevice;
 
     if (m_currentImageView == p_fontImageView && m_currentSampler == p_fontSampler) {
         return true;

@@ -37,7 +37,7 @@ ComPtr<ID3D11DepthStencilState> Borongui::BoronGui_implDX11::s_depthStencilState
 void Borongui::BoronGui_implDX11::Init() {
     CreateInfo("Initing BoronGui DX11 backend!");
 
-    if (!s_boronGuiNeeds.device || !s_boronGuiNeeds.deviceContext) {
+    if (!s_boronGuiNeeds.device.dx11Device || !s_boronGuiNeeds.deviceContext) {
         CreateError("DX11 Device or Context is nullptr");
         return;
     }
@@ -79,7 +79,7 @@ void Borongui::BoronGui_implDX11::CreateSamplerState() {
     desc.MinLOD = 0.0f;
     desc.MaxLOD = D3D11_FLOAT32_MAX;
 
-    BGE_ASSERT_HRESULT(s_boronGuiNeeds.device->CreateSamplerState(&desc, &s_samplerState), "Failed to create samplerState");
+    BGE_ASSERT_HRESULT(s_boronGuiNeeds.device.dx11Device->CreateSamplerState(&desc, &s_samplerState), "Failed to create samplerState");
 }
 
 void Borongui::BoronGui_implDX11::CreateViewportConstantBuffer() {
@@ -90,7 +90,7 @@ void Borongui::BoronGui_implDX11::CreateViewportConstantBuffer() {
     desc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
     desc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
 
-    BGE_ASSERT_HRESULT(s_boronGuiNeeds.device->CreateBuffer(
+    BGE_ASSERT_HRESULT(s_boronGuiNeeds.device.dx11Device->CreateBuffer(
         &desc,
         nullptr,
         s_viewportConstantBuffer.GetAddressOf()
@@ -140,7 +140,7 @@ void Borongui::BoronGui_implDX11::InitInputLayout() {
     };
     
     BGE_ASSERT_HRESULT(
-        s_boronGuiNeeds.device->CreateInputLayout(
+        s_boronGuiNeeds.device.dx11Device->CreateInputLayout(
             layout,
             ARRAYSIZE(layout),
             s_vertexShaderBlob->GetBufferPointer(),
@@ -181,7 +181,7 @@ void Borongui::BoronGui_implDX11::InitShaders() {
     ),"Failed to compile pixerShader");
 
     BGE_ASSERT_HRESULT(
-        s_boronGuiNeeds.device->CreateVertexShader(
+        s_boronGuiNeeds.device.dx11Device->CreateVertexShader(
             s_vertexShaderBlob->GetBufferPointer(),
             s_vertexShaderBlob->GetBufferSize(),
             nullptr,
@@ -192,7 +192,7 @@ void Borongui::BoronGui_implDX11::InitShaders() {
     CreateInfo("VertexShader compiled successfully!");
 
     BGE_ASSERT_HRESULT(
-        s_boronGuiNeeds.device->CreatePixelShader(
+        s_boronGuiNeeds.device.dx11Device->CreatePixelShader(
             s_pixelShaderBlob->GetBufferPointer(),
             s_pixelShaderBlob->GetBufferSize(),
             nullptr,
@@ -221,7 +221,7 @@ void Borongui::BoronGui_implDX11::CreateBlendState() {
     desc.IndependentBlendEnable = FALSE;
 
     BGE_ASSERT_HRESULT(
-        s_boronGuiNeeds.device->CreateBlendState(
+        s_boronGuiNeeds.device.dx11Device->CreateBlendState(
             &desc, &s_blendState
         ), "Failed to create BlendState"
     );
@@ -235,7 +235,7 @@ void Borongui::BoronGui_implDX11::CreateRasterizerState() {
     rasterizerDesc.ScissorEnable = false;
     rasterizerDesc.DepthClipEnable = true;
 
-    BGE_ASSERT_HRESULT(s_boronGuiNeeds.device->CreateRasterizerState(&rasterizerDesc, &s_rasterizerState), "Failed to create Rasterizer State");
+    BGE_ASSERT_HRESULT(s_boronGuiNeeds.device.dx11Device->CreateRasterizerState(&rasterizerDesc, &s_rasterizerState), "Failed to create Rasterizer State");
 }
 
 void Borongui::BoronGui_implDX11::InitGraphics() {
@@ -246,7 +246,7 @@ void Borongui::BoronGui_implDX11::InitGraphics() {
     vertexBufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
     vertexBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
 
-    BGE_ASSERT_HRESULT(s_boronGuiNeeds.device->CreateBuffer(&vertexBufferDesc, nullptr, &s_vertexBuffer), "Failed to create vertexBuffer");
+    BGE_ASSERT_HRESULT(s_boronGuiNeeds.device.dx11Device->CreateBuffer(&vertexBufferDesc, nullptr, &s_vertexBuffer), "Failed to create vertexBuffer");
 
     D3D11_BUFFER_DESC indexBufferDesc{};
 
@@ -255,7 +255,7 @@ void Borongui::BoronGui_implDX11::InitGraphics() {
     indexBufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
     indexBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
 
-    BGE_ASSERT_HRESULT(s_boronGuiNeeds.device->CreateBuffer(&indexBufferDesc, nullptr, &s_indexBuffer), "Failed to create indexBuffer");
+    BGE_ASSERT_HRESULT(s_boronGuiNeeds.device.dx11Device->CreateBuffer(&indexBufferDesc, nullptr, &s_indexBuffer), "Failed to create indexBuffer");
 
     CreateInfo("BoronGui DX11 graphics init");
 }
@@ -361,7 +361,7 @@ void Borongui::BoronGui_implDX11::CreateDepthStencilState() {
     desc.StencilEnable = FALSE;
 
     BGE_ASSERT_HRESULT(
-        s_boronGuiNeeds.device->CreateDepthStencilState(
+        s_boronGuiNeeds.device.dx11Device->CreateDepthStencilState(
             &desc,
             &s_depthStencilState
         ), "Failed to create BoronGui DepthStencilState"

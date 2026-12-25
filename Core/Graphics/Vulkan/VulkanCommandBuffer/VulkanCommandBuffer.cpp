@@ -1,6 +1,5 @@
 #include "VulkanCommandBuffer.h"
 
-#if VULKAN == 1
 bool VulkanCommandBuffer::CreateCommandPool(VkDevice device, uint32_t graphicsFamilyIndex) {
     VkCommandPoolCreateInfo poolInfo{};
     poolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
@@ -15,6 +14,7 @@ bool VulkanCommandBuffer::CreateCommandPool(VkDevice device, uint32_t graphicsFa
     CreateSuccess("Command pool created");
     return true;
 }
+
 bool VulkanCommandBuffer::AllocateCommandBuffers(VkDevice device, uint32_t count) {
     m_CommandBuffers.resize(count);
 
@@ -33,5 +33,3 @@ bool VulkanCommandBuffer::AllocateCommandBuffers(VkDevice device, uint32_t count
     CreateSuccess("Command buffers allocated");
     return true;
 }
-
-#endif

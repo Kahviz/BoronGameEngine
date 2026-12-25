@@ -1,6 +1,5 @@
 #include "BoronGui_implVulkan.h"
 
-#if VULKAN == 1
 #include <Logger/Logger.h>
 
 #include "Shaders/Vulkan/FragmentShader.h"
@@ -77,7 +76,8 @@ void Borongui::BoronGui_implVulkan::SetupRenderState(VkCommandBuffer commandBuff
     writeDescriptorSet.dstArrayElement = 1; 
 
     if (!descriptorImageInfos.empty() && s_textureDescriptorSet != VK_NULL_HANDLE) {
-        vkUpdateDescriptorSets(s_boronGuiNeeds.device,1,
+        vkUpdateDescriptorSets(s_boronGuiNeeds.device.vkDevice, 
+            1,
             &writeDescriptorSet,
             0,
             0
@@ -109,37 +109,37 @@ void Borongui::BoronGui_implVulkan::Init() {
 }
 
 void Borongui::BoronGui_implVulkan::Destroy() {
-    vkDeviceWaitIdle(s_boronGuiNeeds.device);
+    vkDeviceWaitIdle(s_boronGuiNeeds.device.vkDevice);
     s_vkBuffer.Destroy();
     s_vkBufferIndex.Destroy();
 
     if (s_graphicsPipeline != VK_NULL_HANDLE) {
-        vkDestroyPipeline(s_boronGuiNeeds.device, s_graphicsPipeline, nullptr);
+        vkDestroyPipeline(s_boronGuiNeeds.device.vkDevice, s_graphicsPipeline, nullptr);
         s_graphicsPipeline = VK_NULL_HANDLE;
     }
 
     if (s_pipelineLayout != VK_NULL_HANDLE) {
-        vkDestroyPipelineLayout(s_boronGuiNeeds.device, s_pipelineLayout, nullptr);
+        vkDestroyPipelineLayout(s_boronGuiNeeds.device.vkDevice, s_pipelineLayout, nullptr);
         s_pipelineLayout = VK_NULL_HANDLE;
     }
 
     if (s_fragShaderModule != VK_NULL_HANDLE) {
-        vkDestroyShaderModule(s_boronGuiNeeds.device, s_vertShaderModule, nullptr);
+        vkDestroyShaderModule(s_boronGuiNeeds.device.vkDevice, s_vertShaderModule, nullptr);
         s_fragShaderModule = VK_NULL_HANDLE;
     }
 
     if (s_descriptorPool != VK_NULL_HANDLE) {
-        vkDestroyDescriptorPool(s_boronGuiNeeds.device, s_descriptorPool, nullptr);
+        vkDestroyDescriptorPool(s_boronGuiNeeds.device.vkDevice, s_descriptorPool, nullptr);
         s_descriptorPool = VK_NULL_HANDLE;
     }
 
     if (s_descriptorPool != VK_NULL_HANDLE) {
-        vkDestroyDescriptorPool(s_boronGuiNeeds.device, s_descriptorPool, nullptr);
+        vkDestroyDescriptorPool(s_boronGuiNeeds.device.vkDevice, s_descriptorPool, nullptr);
         s_descriptorPool = VK_NULL_HANDLE;
     }
 
     if (s_textureLayout != VK_NULL_HANDLE) {
-        vkDestroyDescriptorSetLayout(s_boronGuiNeeds.device, s_textureLayout, nullptr);
+        vkDestroyDescriptorSetLayout(s_boronGuiNeeds.device.vkDevice, s_textureLayout, nullptr);
         s_textureLayout = VK_NULL_HANDLE;
     }
 
@@ -158,7 +158,7 @@ void Borongui::BoronGui_implVulkan::createTextureDescriptorSet() {
     layoutInfo.bindingCount = 1;
     layoutInfo.pBindings = &textureBinding;
 
-    BGE_ASSERT_VKRESULT(vkCreateDescriptorSetLayout(s_boronGuiNeeds.device, &layoutInfo, nullptr, &s_textureLayout), "Failed to create descriptor!");
+    BGE_ASSERT_VKRESULT(vkCreateDescriptorSetLayout(s_boronGuiNeeds.device.vkDevice, &layoutInfo, nullptr, &s_textureLayout), "Failed to create descriptor!");
 }
 
 void Borongui::BoronGui_implVulkan::createDescriptorPool(uint32_t p_maxObjects) {
@@ -175,7 +175,7 @@ void Borongui::BoronGui_implVulkan::createDescriptorPool(uint32_t p_maxObjects) 
 
     BGE_ASSERT_VKRESULT(
         vkCreateDescriptorPool(
-            s_boronGuiNeeds.device,
+            s_boronGuiNeeds.device.vkDevice,
             &poolInfo,
             nullptr,
             &s_descriptorPool
@@ -195,7 +195,7 @@ void Borongui::BoronGui_implVulkan::allocateDescriptorSet() {
     vkDescriptorSetAllocateInfo.descriptorSetCount = 1;
     vkDescriptorSetAllocateInfo.pSetLayouts = &s_textureLayout;
 
-    BGE_ASSERT_VKRESULT(vkAllocateDescriptorSets(s_boronGuiNeeds.device, &vkDescriptorSetAllocateInfo, &s_textureDescriptorSet), "Failed to allocate for descriptors");
+    BGE_ASSERT_VKRESULT(vkAllocateDescriptorSets(s_boronGuiNeeds.device.vkDevice, &vkDescriptorSetAllocateInfo, &s_textureDescriptorSet), "Failed to allocate for descriptors");
 }
 
 void Borongui::BoronGui_implVulkan::ReSizeViewport(GPUVector2 p_newSize) {
@@ -238,7 +238,7 @@ void Borongui::BoronGui_implVulkan::UploadBatch(const std::vector<Vertex2d>& p_v
 
     if (!buffersCreated) [[unlikely]] {
         s_vkBuffer.Create(
-            s_boronGuiNeeds.device,
+            s_boronGuiNeeds.device.vkDevice,
             s_boronGuiNeeds.physicalDevice,
             vertexSize,
             VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
@@ -247,7 +247,7 @@ void Borongui::BoronGui_implVulkan::UploadBatch(const std::vector<Vertex2d>& p_v
         );
 
         s_vkBufferIndex.Create(
-            s_boronGuiNeeds.device,
+            s_boronGuiNeeds.device.vkDevice,
             s_boronGuiNeeds.physicalDevice,
             indexSize,
             VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
@@ -300,8 +300,8 @@ bool Borongui::BoronGui_implVulkan::InitPipeline() {
     auto vertShaderCode = ReadShader(VertexShader);
     auto fragShaderCode = ReadShader(FragmentShader);
 
-    s_vertShaderModule = CreateShaderModule(s_boronGuiNeeds.device, vertShaderCode);
-    s_fragShaderModule = CreateShaderModule(s_boronGuiNeeds.device, fragShaderCode);
+    s_vertShaderModule = CreateShaderModule(s_boronGuiNeeds.device.vkDevice, vertShaderCode);
+    s_fragShaderModule = CreateShaderModule(s_boronGuiNeeds.device.vkDevice, fragShaderCode);
 
     VkPipelineShaderStageCreateInfo vertShaderStageInfo{};
 
@@ -403,7 +403,7 @@ bool Borongui::BoronGui_implVulkan::InitPipeline() {
     pipelineLayoutInfo.pPushConstantRanges = pushConstants.data();
     pipelineLayoutInfo.pushConstantRangeCount = static_cast<uint32_t>(pushConstants.size());
 
-    if (!BGE_ASSERT_VKRESULT(vkCreatePipelineLayout(s_boronGuiNeeds.device, &pipelineLayoutInfo, nullptr, &s_pipelineLayout), "Failed to create pipeline layout!")) {
+    if (!BGE_ASSERT_VKRESULT(vkCreatePipelineLayout(s_boronGuiNeeds.device.vkDevice, &pipelineLayoutInfo, nullptr, &s_pipelineLayout), "Failed to create pipeline layout!")) {
         return false;
     }
 
@@ -435,10 +435,9 @@ bool Borongui::BoronGui_implVulkan::InitPipeline() {
     pipelineInfo.renderPass = s_boronGuiNeeds.renderPass;
     pipelineInfo.subpass = 0;
 
-    if (!BGE_ASSERT_VKRESULT(vkCreateGraphicsPipelines(s_boronGuiNeeds.device, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &s_graphicsPipeline), "Failed to create graphics pipeline!")) {
+    if (!BGE_ASSERT_VKRESULT(vkCreateGraphicsPipelines(s_boronGuiNeeds.device.vkDevice, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &s_graphicsPipeline), "Failed to create graphics pipeline!")) {
         return false;
     }
 
     return true;
 }
-#endif

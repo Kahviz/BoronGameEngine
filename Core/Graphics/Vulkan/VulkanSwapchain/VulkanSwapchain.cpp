@@ -1,7 +1,7 @@
 #include "VulkanSwapchain.h"
+
 #include "BGE_ASSERTS.h"
 
-#if VULKAN == 1
 bool VulkanSwapchain::Init(VkDevice& device, VkPhysicalDevice& physicalDevice, VkSurfaceKHR& surface) {
     VkSurfaceCapabilitiesKHR surfaceCapabilities;
     vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, surface, &surfaceCapabilities);
@@ -152,4 +152,3 @@ VkExtent2D VulkanSwapchain::ChooseSwapchainExtent(VkPhysicalDevice physicalDevic
 
     return extent;
 }
-#endif

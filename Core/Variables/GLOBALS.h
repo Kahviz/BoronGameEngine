@@ -9,12 +9,12 @@ namespace fs = std::filesystem;
 
 #define INEDITOR 1
 
-#define DIRECTX11 0
-#define VULKAN 1
+#define DIRECTX11 1
+#define VULKAN 0
 
 #define BGE_VERSION 1.4
 #define DEBUGFILEMAKING 0
-#define PRINTDEBUGINFO 0
+#define PRINTDEBUGINFO 1
 
 #define VALIDATIONLAYERS 0
 

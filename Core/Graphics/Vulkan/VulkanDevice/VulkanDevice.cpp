@@ -1,8 +1,9 @@
 #include "VulkanDevice.h"
+
 #include <iostream>
+
 #include "BGE_ASSERTS.h"
 
-#if VULKAN == 1
 bool VulkanDevice::Init(GLFWwindow* window, VkInstance& instance) {
     uint32_t gpuCount = 0;
     vkEnumeratePhysicalDevices(instance, &gpuCount, nullptr);
@@ -95,4 +96,3 @@ bool VulkanDevice::Init(GLFWwindow* window, VkInstance& instance) {
 
     return true;
 }
-#endif

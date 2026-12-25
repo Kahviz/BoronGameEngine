@@ -2,16 +2,27 @@
 
 #include "GLOBALS.h"
 
-#include "GraphicsBackends.h"
+#include "BoronPlatform.h"
+
+#ifdef BGE_WIN
+#include "Dx11/Dx11Renderer.h"
+#endif
+
+#include "Vulkan/VulkanRender.h"
+
+#include "GraphicsAPI.h"
 
 std::unique_ptr<IRenderer> RenderFactory::Create() {
-    #if DIRECTX11 == 1
-        return std::make_unique<Dx11Renderer>();
-    #elif VULKAN == 1
+    switch (GraphicsAPI::getGraphicsAPIType()) {
+    #ifdef BGE_WIN
+        case GraphicsAPIType::DirectX11:
+            return std::make_unique<Dx11Renderer>();
+            break;
+    #endif        
+    default:
         return std::make_unique<VulkanRender>();
-    #else
-    #error "No graphics backend selected"
-    #endif
+        break;
+    }
 
     return nullptr;
 }

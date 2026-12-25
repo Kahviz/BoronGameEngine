@@ -13,12 +13,34 @@
 
 #include "Logger/Logger.h"
 
-#include "Vulkan.h"
-#include "DX11.h"
+#include "BoronPlatform.h"
+
+#ifdef BGE_WIN 
+#include <d3d11.h>
+#endif
+#include <vulkan/vulkan.h>
+
+#include "GraphicsDevice.h"
+
+struct MeshDrawStruct {
+    VkCommandBuffer commandBuffer{};
+    #ifdef BGE_WIN
+        ID3D11DeviceContext* ctx{};
+    #endif
+};
+
+struct MeshStruct {
+    VkPhysicalDevice physicalDevice{};
+    VkCommandPool commandPool{};
+    VkQueue graphicsQueue{};
+
+    GraphicsDevice device{};
+};
 
 class Mesh
 {
 public:
+    virtual void LoadMesh(const fs::path& p_file, MeshStruct& p_meshStruct) = 0;
     virtual void Draw(MeshDrawStruct& p_meshDrawStruct) const = 0;
 
     static std::shared_ptr<Mesh> Load(const fs::path& p_file, MeshStruct& p_meshStruct);
@@ -51,8 +73,8 @@ public:
         return m_verts;
     }
 private:
-    fs::path m_meshPath = "NULL";
-    std::string m_meshFileName = "NULL";
+    fs::path m_meshPath;
+    std::string m_meshFileName;
     bool m_cached = false;
 
     std::vector<Vertex> m_verts{};

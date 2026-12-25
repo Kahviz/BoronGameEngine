@@ -1,13 +1,14 @@
 #pragma once
 
-#include "GLOBALS.h"
-
-#if VULKAN == 1
-#include "Logger/Logger.h"
-#include <GLFW/glfw3.h>
-#include <vulkan/vulkan.h>
-#include <Graphics/Vulkan/ScoreCounter.h>
 #include <vector>
+
+#define GLFW_INCLUDE_VULKAN
+#include <GLFW/glfw3.h>
+
+#include <vulkan/vulkan.h>
+
+#include "Logger/Logger.h"
+#include "Graphics/Vulkan/ScoreCounter.h"
 
 class VulkanDevice {
 public:
@@ -38,4 +39,3 @@ private:
 
 	uint32_t graphicsFamilyIndex = UINT32_MAX;
 };
-#endif

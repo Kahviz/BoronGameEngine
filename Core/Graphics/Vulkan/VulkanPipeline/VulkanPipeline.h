@@ -1,13 +1,12 @@
 #pragma once
-#include "GLOBALS.h"
 
-#if VULKAN == 1
-#include "Logger/Logger.h"
 #include <GLFW/glfw3.h>
 #include <vulkan/vulkan.h>
-#include <Graphics/Vulkan/ScoreCounter.h>
-#include "Vulkan/VulkanHelpers.h"
+
+#include "Logger/Logger.h"
 #include "Instances/Vertex.h"
+#include "Vulkan/VulkanHelpers.h"
+#include "Graphics/Vulkan/ScoreCounter.h"
 
 class VulkanPipeline {
 public:
@@ -45,4 +44,3 @@ private:
     VkShaderModule texFragShaderModule = VK_NULL_HANDLE;
     VkDescriptorSetLayout descriptorSetLayout = VK_NULL_HANDLE;
 };
-#endif

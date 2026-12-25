@@ -1,14 +1,12 @@
 #pragma once
 
-#include "GLOBALS.h"
-#include "Vulkan.h"
-
-#if VULKAN == 1
 #include <filesystem>
 #include <fstream>
 #include <vector>
 #include <string>
 #include <stdexcept>
+
+#include <vulkan/vulkan.h>
 
 #include "BoronMathLibrary.h"
 #include "Logger/Logger.h"
@@ -253,5 +251,3 @@ inline void TransitionImageLayout(
 
     vkCmdPipelineBarrier(p_commandBuffer, sourceStage, destinationStage, 0, 0, nullptr, 0, nullptr, 1, &barrier);
 }
-
-#endif

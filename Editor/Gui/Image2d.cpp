@@ -1,8 +1,14 @@
 #include "Image2d.h"
+
 #include "IRenderer.h"
 
-void Image2d::Draw(ImVec2 size)
-{
+#include "BoronPlatform.h"
+#ifdef BGE_WIN
+#include <imgui_impl_dx11.h>
+#endif
+#include <imgui_impl_vulkan.h>
+
+void Image2d::Draw(ImVec2 size) {
     ImGui::Image(
         (ImTextureID)GetTexture(),
         size
@@ -13,11 +19,11 @@ bool Image2d::LoadImGuiImage(
     IRenderer* renderer,
     const fs::path& path
 ) {
-    if (m_isLoaded)
+    if (m_isLoaded) {
         return true;
+    }
 
     #if VULKAN == 1
-
         if (renderer == nullptr)
             return false;
 

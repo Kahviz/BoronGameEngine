@@ -9,8 +9,7 @@
 #include "Vulkan/VulkanHelpers.h"
 #include "Logger/Logger.h"
 
-#if VULKAN == 1
-void MeshBackend::LoadMesh(const fs::path& file, MeshStruct& p_meshStruct) {
+void MeshVulkan::LoadMesh(const fs::path& file, MeshStruct& p_meshStruct) {
     Assimp::Importer imp{};
     const aiScene* scene = imp.ReadFile(
         file.string(),
@@ -92,7 +91,8 @@ void MeshBackend::LoadMesh(const fs::path& file, MeshStruct& p_meshStruct) {
         VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
         vStaging,
         vStagingMem,
-        p_meshStruct.device, p_meshStruct.physicalDevice
+        p_meshStruct.device.vkDevice,
+        p_meshStruct.physicalDevice
     );
 
     CreateBuffer(
@@ -101,18 +101,18 @@ void MeshBackend::LoadMesh(const fs::path& file, MeshStruct& p_meshStruct) {
         VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
         iStaging,
         iStagingMem,
-        p_meshStruct.device,
+        p_meshStruct.device.vkDevice,
         p_meshStruct.physicalDevice
     );
 
     void* data;
-    vkMapMemory(p_meshStruct.device, vStagingMem, 0, vSize, 0, &data);
+    vkMapMemory(p_meshStruct.device.vkDevice, vStagingMem, 0, vSize, 0, &data);
     memcpy(data, getVertices().data(), (size_t)vSize);
-    vkUnmapMemory(p_meshStruct.device, vStagingMem);
+    vkUnmapMemory(p_meshStruct.device.vkDevice, vStagingMem);
 
-    vkMapMemory(p_meshStruct.device, iStagingMem, 0, iSize, 0, &data);
+    vkMapMemory(p_meshStruct.device.vkDevice, iStagingMem, 0, iSize, 0, &data);
     memcpy(data, getIndices().data(), (size_t)iSize);
-    vkUnmapMemory(p_meshStruct.device, iStagingMem);
+    vkUnmapMemory(p_meshStruct.device.vkDevice, iStagingMem);
 
     CreateBuffer(
         vSize,
@@ -120,7 +120,7 @@ void MeshBackend::LoadMesh(const fs::path& file, MeshStruct& p_meshStruct) {
         VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
         vertexBuffer,
         vertexMemory,
-        p_meshStruct.device,
+        p_meshStruct.device.vkDevice,
         p_meshStruct.physicalDevice
     );
 
@@ -130,17 +130,17 @@ void MeshBackend::LoadMesh(const fs::path& file, MeshStruct& p_meshStruct) {
         VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
         indexBuffer,
         indexMemory,
-        p_meshStruct.device,
+        p_meshStruct.device.vkDevice,
         p_meshStruct.physicalDevice
     );
 
     CopyBuffer(
-        vStaging,        // src
-        vertexBuffer,    // dst
-        vSize,           // size
-        p_meshStruct.commandPool,     // cmdp
-        p_meshStruct.device,          // device
-        p_meshStruct.graphicsQueue    // gQ
+        vStaging,
+        vertexBuffer,
+        vSize,
+        p_meshStruct.commandPool,
+        p_meshStruct.device.vkDevice,
+        p_meshStruct.graphicsQueue
     );
 
     CopyBuffer(
@@ -148,19 +148,19 @@ void MeshBackend::LoadMesh(const fs::path& file, MeshStruct& p_meshStruct) {
         indexBuffer,
         iSize,
         p_meshStruct.commandPool,
-        p_meshStruct.device,
+        p_meshStruct.device.vkDevice,
         p_meshStruct.graphicsQueue
     );
 
 
-    vkDestroyBuffer(p_meshStruct.device, vStaging, nullptr);
-    vkFreeMemory(p_meshStruct.device, vStagingMem, nullptr);
+    vkDestroyBuffer(p_meshStruct.device.vkDevice, vStaging, nullptr);
+    vkFreeMemory(p_meshStruct.device.vkDevice, vStagingMem, nullptr);
 
-    vkDestroyBuffer(p_meshStruct.device, iStaging, nullptr);
-    vkFreeMemory(p_meshStruct.device, iStagingMem, nullptr);
+    vkDestroyBuffer(p_meshStruct.device.vkDevice, iStaging, nullptr);
+    vkFreeMemory(p_meshStruct.device.vkDevice, iStagingMem, nullptr);
 }
 
-void MeshBackend::Draw(MeshDrawStruct& p_meshDrawStruct) const {
+void MeshVulkan::Draw(MeshDrawStruct& p_meshDrawStruct) const {
     VkBuffer vbs[] = { vertexBuffer };
     VkDeviceSize offsets[] = { 0 };
 
@@ -168,4 +168,3 @@ void MeshBackend::Draw(MeshDrawStruct& p_meshDrawStruct) const {
     vkCmdBindIndexBuffer(p_meshDrawStruct.commandBuffer, indexBuffer, 0, VK_INDEX_TYPE_UINT32);
     vkCmdDrawIndexed(p_meshDrawStruct.commandBuffer, indexCount, 1, 0, 0, 0);
 }
-#endif

@@ -1,7 +1,7 @@
 #include "GLOBALS.h"
 
-#if VULKAN == 1
-#include "vulkan/vulkan.h"
+#include <vulkan/vulkan.h>
+
 inline VkPipelineMultisampleStateCreateInfo createMultiSamplingCreateInfo(VkBool32 p_sampleShadingEnable = VK_FALSE, VkSampleCountFlagBits p_rasterizationSamples = VK_SAMPLE_COUNT_1_BIT) {
     VkPipelineMultisampleStateCreateInfo multisampling{};
 
@@ -11,4 +11,3 @@ inline VkPipelineMultisampleStateCreateInfo createMultiSamplingCreateInfo(VkBool
 
     return multisampling;
 }
-#endif

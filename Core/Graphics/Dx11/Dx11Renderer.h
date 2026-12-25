@@ -5,7 +5,6 @@
 #include "GLOBALS.h"
 #include "DX11.h"
 
-#if DIRECTX11 == 1
 #include "GraphicsSettings.h"
 
 #include <string>
@@ -18,6 +17,12 @@ class Texture;
 #include "BGE_ASSERTS.h"
 
 #include "ECS.h"
+
+#include <d3d11.h>
+#include <DirectXMath.h>
+#include <wrl/client.h>
+#include <wincodec.h>
+#include <d3dcompiler.h>
 
 using namespace DirectX;
 using Microsoft::WRL::ComPtr;
@@ -35,7 +40,6 @@ struct PixelConstantBuffer {
 class Dx11Renderer : public IRenderer
 {
 public:
-    //Overrides (coming)
     bool Init(GLFWwindow* p_window) override;
     void DrawFrame(float p_deltaTime, ECS& p_ecs) override;
     void EndFrame() override;
@@ -143,4 +147,3 @@ private:
 
     std::unique_ptr<Texture> m_viewportTexture{};
 };
-#endif

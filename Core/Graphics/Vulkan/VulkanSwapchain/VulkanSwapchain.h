@@ -1,9 +1,8 @@
 #pragma once
-#include "GLOBALS.h"
 
-#if VULKAN == 1
 #include <GLFW/glfw3.h>
 #include <vulkan/vulkan.h>
+
 #include "Logger/Logger.h"
 
 class VulkanSwapchain {
@@ -38,4 +37,3 @@ private:
 	std::vector<VkFramebuffer> swapchainFramebuffers = {};
 	std::vector<VkImageView> swapchainImageViews = {};
 };
-#endif

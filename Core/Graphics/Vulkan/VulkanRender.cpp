@@ -1,7 +1,6 @@
 #include "VulkanRender.h"
 #include "GLOBALS.h"
 
-#if VULKAN == 1
 #include <cstdint>
 #include <vulkan/vulkan.h>
 #include <iostream>
@@ -527,6 +526,7 @@ void VulkanRender::RecordCommandBuffer(const uint32_t& p_imageIndex, const bool&
     vkCmdSetViewport(cmd, 0, 1, &viewport);
 
     VkRect2D scissor{};
+
     scissor.offset = { 0, 0 };
     scissor.extent = { (uint32_t)screen_width, (uint32_t)screen_height };
     vkCmdSetScissor(cmd, 0, 1, &scissor);
@@ -1996,4 +1996,3 @@ void VulkanRender::InitViewport() {
 
     BGE_ASSERT_VKRESULT(vkAllocateCommandBuffers( vkDevice.GetDevice(), &allocInfo, &viewportCommandBuffer), "Failed to allocate viewport command buffer");
 }
-#endif

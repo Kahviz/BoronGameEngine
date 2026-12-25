@@ -4,7 +4,6 @@
 
 #include "IRenderer.h"
 
-#if VULKAN == 1
 #include "GraphicsSettings.h"
 
 #include <vector>
@@ -14,15 +13,18 @@
 #include <cstring>
 #include <string>
 #include <chrono>
-#include "BoronMathLibrary.h"
-#include "ScoreCounter.h"
+#include <unordered_map>
+
 #include <GLFW/glfw3.h>
+#include <vulkan/vulkan.h>
+
 #include "Vulkan/VulkanHelpers.h"
 #include "Instances/Vertex.h"
-#include <unordered_map>
 #include "Mesh/Mesh.h"
 #include "Mesh/Vulkan/MeshVulkan.h"
-#include <Camera/Camera.h>
+#include "Camera/Camera.h"
+#include "BoronMathLibrary.h"
+#include "ScoreCounter.h"
 
 #include "ECS.h"
 #include <memory>
@@ -48,13 +50,13 @@ public:
     ~VulkanRender();
 
     bool Init(GLFWwindow* window) override;
-    void InitViewport() override;
+    void InitViewport();
 
     void CleanUp() override;
     void DrawFrame(float p_deltaTime, ECS& p_ecs) override;
     void EndFrame() override;
     void ClearBuffer(const float& p_red, const float& p_green, const float& p_blue) override;
-    void UpdateDescriptorSets(ECS& ecs) override;
+    void UpdateDescriptorSets(ECS& ecs);
 
     Camera& getCamera() override;
     Texture* getViewport() override;
@@ -69,23 +71,23 @@ public:
     void setRenderTargetToBackBuffer() override;
     
     //Vulkan Only overrides
-    VkCommandPool getCommandPool() override;
-    VkQueue getGraphicsQueue() override;
-    VkPhysicalDevice getPhysicalDevice() override;
-    VkExtent2D getSwapchainExtent() override;
-    VkDevice getDevice() override;
-    VkRenderPass getRenderPass() override;
+    VkCommandPool getCommandPool();
+    VkQueue getGraphicsQueue();
+    VkPhysicalDevice getPhysicalDevice();
+    VkExtent2D getSwapchainExtent();
+    VkDevice getDevice();
+    VkRenderPass getRenderPass();
 
-    VkPipeline getPipeline() override;
-    VkInstance& getInstance() override;
+    VkPipeline getPipeline();
+    VkInstance& getInstance();
 
-    VkDescriptorPool& getImGuiPool() override;
-    VkDescriptorPool& getDescriptorPool() override;
+    VkDescriptorPool& getImGuiPool();
+    VkDescriptorPool& getDescriptorPool();
 
-    std::vector<VkCommandBuffer> getCommandBuffers() override;
-    uint32_t getGraphicsFamilyIndex() override;
-    std::vector<VkImageView> getSwapChainImageViews() override;
-    VkCommandBuffer getCurrentFrameCommandBuffer() override;
+    std::vector<VkCommandBuffer> getCommandBuffers();
+    uint32_t getGraphicsFamilyIndex();
+    std::vector<VkImageView> getSwapChainImageViews();
+    VkCommandBuffer getCurrentFrameCommandBuffer();
 
     void RecreateSwapchain();
     void CreateDepthResources(const uint32_t& p_width, const uint32_t& p_height);
@@ -170,7 +172,7 @@ private:
     VkViewport viewport{};
     VkRect2D scissor = {};
 
-    std::unordered_map<const Mesh*, std::unique_ptr<MeshBackend>> meshCache = {};
+    std::unordered_map<const Mesh*, std::unique_ptr<Mesh>> meshCache = {};
     std::vector<DrawCommand> drawCommands = {};
     std::vector<uint32_t> drawObjectIndices = {};
 
@@ -222,4 +224,3 @@ private:
     //Multi Desc
     std::vector<VkDescriptorSet> descriptorSets;
 };
-#endif

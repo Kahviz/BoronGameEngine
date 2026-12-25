@@ -287,7 +287,7 @@ bool Borongui::FontRendererDX11::CreateInputLayout() {
         { "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, offsetof(FontVertex, uv), D3D11_INPUT_PER_VERTEX_DATA, 0 }
     };
 
-    if (!BGE_ASSERT_HRESULT(BoronGui::getBackend()->getBoronGuiNeeds().device->CreateInputLayout(layout, ARRAYSIZE(layout), m_vertexShaderBlob->GetBufferPointer(), m_vertexShaderBlob->GetBufferSize(), &m_inputLayout), "Failed to create inputLayout")) {
+    if (!BGE_ASSERT_HRESULT(BoronGui::getBackend()->getBoronGuiNeeds().device.dx11Device->CreateInputLayout(layout, ARRAYSIZE(layout), m_vertexShaderBlob->GetBufferPointer(), m_vertexShaderBlob->GetBufferSize(), &m_inputLayout), "Failed to create inputLayout")) {
         return false;
     }
 
@@ -362,7 +362,7 @@ void Borongui::FontRendererDX11::DrawBatch() {
 }
 
 bool Borongui::FontRendererDX11::UploadBatch() {
-    ID3D11Device* device = BoronGui::getBackend()->getBoronGuiNeeds().device.Get();
+    ID3D11Device* device = BoronGui::getBackend()->getBoronGuiNeeds().device.dx11Device.Get();
     ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext.Get();
 
     const UINT vertexSize = static_cast<UINT>(m_batchVertices.size() * sizeof(FontVertex));
@@ -459,13 +459,13 @@ bool Borongui::FontRendererDX11::CompileShaders() {
         return false;
     }
     
-    if (!BGE_ASSERT_HRESULT(boronGuiNeeds.device->CreateVertexShader(m_vertexShaderBlob->GetBufferPointer(), m_vertexShaderBlob->GetBufferSize(), nullptr, &m_vertexShader), "Failed to create vertexShader!")) {
+    if (!BGE_ASSERT_HRESULT(boronGuiNeeds.device.dx11Device->CreateVertexShader(m_vertexShaderBlob->GetBufferPointer(), m_vertexShaderBlob->GetBufferSize(), nullptr, &m_vertexShader), "Failed to create vertexShader!")) {
         return false;
     }
 
     CreateInfo("VertexShader compiled successfully!");
 
-    if (!BGE_ASSERT_HRESULT(boronGuiNeeds.device->CreatePixelShader(m_pixelShaderBlob->GetBufferPointer(), m_pixelShaderBlob->GetBufferSize(), nullptr, &m_pixelShader), "Failed to create pixelShader!")) {
+    if (!BGE_ASSERT_HRESULT(boronGuiNeeds.device.dx11Device->CreatePixelShader(m_pixelShaderBlob->GetBufferPointer(), m_pixelShaderBlob->GetBufferSize(), nullptr, &m_pixelShader), "Failed to create pixelShader!")) {
         return false;
     }
 
@@ -482,7 +482,7 @@ bool Borongui::FontRendererDX11::CreateBuffers() {
     vertexBufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
     vertexBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
 
-    if (!BGE_ASSERT_HRESULT(BoronGui::getBackend()->getBoronGuiNeeds().device->CreateBuffer(&vertexBufferDesc, nullptr, &m_vertexBuffer), "Failed to create vertexBuffer")) {
+    if (!BGE_ASSERT_HRESULT(BoronGui::getBackend()->getBoronGuiNeeds().device.dx11Device->CreateBuffer(&vertexBufferDesc, nullptr, &m_vertexBuffer), "Failed to create vertexBuffer")) {
         return false;
     }
     CreateInfo("VertexBuffer created succelful");
@@ -494,7 +494,7 @@ bool Borongui::FontRendererDX11::CreateBuffers() {
     indexBufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
     indexBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
 
-    if (!BGE_ASSERT_HRESULT(BoronGui::getBackend()->getBoronGuiNeeds().device->CreateBuffer(&indexBufferDesc, nullptr, &m_indexBuffer), "Failed to create indexBuffer")) {
+    if (!BGE_ASSERT_HRESULT(BoronGui::getBackend()->getBoronGuiNeeds().device.dx11Device->CreateBuffer(&indexBufferDesc, nullptr, &m_indexBuffer), "Failed to create indexBuffer")) {
         return false;
     }
 
@@ -526,7 +526,7 @@ bool Borongui::FontRendererDX11::CreateConstantBuffer() {
     desc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
     desc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
 
-    if (!BGE_ASSERT_HRESULT(BoronGui::getBackend()->getBoronGuiNeeds().device->CreateBuffer(&desc, nullptr, m_viewportConstantBuffer.GetAddressOf()), "Failed to create viewportConstantBuffer")) {
+    if (!BGE_ASSERT_HRESULT(BoronGui::getBackend()->getBoronGuiNeeds().device.dx11Device->CreateBuffer(&desc, nullptr, m_viewportConstantBuffer.GetAddressOf()), "Failed to create viewportConstantBuffer")) {
         return false;
     }
 
@@ -557,7 +557,7 @@ bool Borongui::FontRendererDX11::CreateSamplerState() {
     desc.MinLOD = 0.0f;
     desc.MaxLOD = D3D11_FLOAT32_MAX;
 
-    BGE_ASSERT_HRESULT(BoronGui::getBackend()->getBoronGuiNeeds().device->CreateSamplerState(&desc, &m_samplerState), "Failed to create samplerState");
+    BGE_ASSERT_HRESULT(BoronGui::getBackend()->getBoronGuiNeeds().device.dx11Device->CreateSamplerState(&desc, &m_samplerState), "Failed to create samplerState");
 
     return true;
 }

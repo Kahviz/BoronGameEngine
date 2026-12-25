@@ -10,6 +10,15 @@
 
 #include "IRenderer.h"
 
+#include "BoronPlatform.h"
+
+#ifdef BGE_WIN 
+#include "Dx11Renderer.h"
+#endif
+#include "VulkanRender.h"
+
+#include "GraphicsAPI.h"
+
 namespace fs = std::filesystem;
 
 void SaveProject::Save(ECS& p_ecs) {
@@ -139,17 +148,21 @@ EntityECS AddAMesh(
 
     MeshStruct meshStruct{};
 
-    #if DIRECTX11 == 1
-        meshStruct = { window.getGraphics()->getDevice() };
+    #ifdef BGE_WIN
+        Dx11Renderer* dx11 = dynamic_cast<Dx11Renderer*>(window.getGraphics().get());
+
+        if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
+            meshStruct.device.dx11Device = dx11->getDevice();
+        }
     #endif
     
-    #if VULKAN == 1            
-        meshStruct = {
-            window.getGraphics()->getDevice(),
-            window.getGraphics()->getPhysicalDevice(),
-            window.getGraphics()->getCommandPool(),
-            window.getGraphics()->getGraphicsQueue()
-        };
+    #if VULKAN == 1        
+        VulkanRender* vulkan = dynamic_cast<VulkanRender*>(window.getGraphics().get());
+
+        meshStruct.device.vkDevice = vulkan->getDevice();
+        meshStruct.physicalDevice = vulkan->getPhysicalDevice();
+        meshStruct.commandPool = vulkan->getCommandPool();
+        meshStruct.graphicsQueue = vulkan->getGraphicsQueue();
     #endif
 
     if (!LiteralPath) {
@@ -184,7 +197,7 @@ EntityECS AddAMesh(
 
     #if VULKAN == 1
         if (UsesTexture) {
-            window.getGraphics()->UpdateDescriptorSets(ecs);
+            vulkan->UpdateDescriptorSets(ecs);
         }
     #endif
 
@@ -194,13 +207,13 @@ EntityECS AddAMesh(
 void SaveProject::Load(ECS& p_ecs, Window& p_window, EntityECS p_world) {
     CreateInfo("Loading project path: ", savings / g_projectName / "save.BGEproject");
     
-#if INEDITOR == 1
-    std::ifstream file(savings / g_projectName / "save.BGEproject"); //Ineditor
-#else
-    std::filesystem::path exePath = std::filesystem::current_path(); //In the game
+    #if INEDITOR == 1
+        std::ifstream file(savings / g_projectName / "save.BGEproject"); //Ineditor
+    #else
+        std::filesystem::path exePath = std::filesystem::current_path(); //In the game
 
-    std::ifstream file( exePath / "Game" / "save.BGEproject" );
-#endif
+        std::ifstream file( exePath / "Game" / "save.BGEproject" );
+    #endif
 
     if (!file.is_open()) {
         CreateInfo("File not found");

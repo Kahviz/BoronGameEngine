@@ -1,8 +1,8 @@
 #pragma once
-#include "GLOBALS.h"
-#include "Vulkan.h"
 
-#if VULKAN == 1
+#include "GLOBALS.h"
+
+#include "vulkan/vulkan.h"
 
 class VulkanBuffer {
 public:
@@ -37,4 +37,3 @@ private:
     //Mapping
     void* m_mapped = nullptr;
 };
-#endif

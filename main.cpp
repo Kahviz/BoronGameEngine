@@ -1,15 +1,27 @@
 ﻿#include <iostream>
+#include <format>
+#include <thread>
+
 #include "Runtime/Engine.h"
 #include "SetupPaths/MakeFiles.h"
-#include <Debugging/Profiler/Profiler.h>
-#include <thread>
+#include "Debugging/Profiler/Profiler.h"
 #include "Logger/Logger.h"
-#include <format>
 #include "BoronMathLibrary.h"
 #include "GLOBALS.h"
 
+#include "GraphicsAPI.h"
+
 int main() {
     CreateInfo("BoronEngine started!");
+    GraphicsAPI::setGraphicsAPIType(GraphicsAPIType::Vulkan);
+
+    #if DIRECTX11 == 1
+        GraphicsAPI::setGraphicsAPIType(GraphicsAPIType::DirectX11);
+    #endif
+
+    #if VULKAN == 1
+        GraphicsAPI::setGraphicsAPIType(GraphicsAPIType::Vulkan);
+    #endif
 
     #if VULKAN == 1
         #if DIRECTX11 == 1

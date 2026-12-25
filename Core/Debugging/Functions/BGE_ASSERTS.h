@@ -6,11 +6,13 @@
 #include <source_location>
 #include "GLOBALS.h"
 
-#if DIRECTX11 == 1
+#include "BoronPlatform.h"
+
+#ifdef BGE_WIN
 	#include <comdef.h>
 #endif
 
-#include "Vulkan.h"
+#include <vulkan/vulkan.h>
 
 #ifdef _DEBUG
 	template<typename T>
@@ -59,36 +61,34 @@
 		const std::string& conditionStr = "",
 		const std::source_location& location = std::source_location::current()) {
 
-		#if VULKAN == 1
-				if (result != VK_SUCCESS) {
-					std::string errorName;
-					switch (result) {
-					case VK_ERROR_OUT_OF_HOST_MEMORY: errorName = "VK_ERROR_OUT_OF_HOST_MEMORY"; break;
-					case VK_ERROR_OUT_OF_DEVICE_MEMORY: errorName = "VK_ERROR_OUT_OF_DEVICE_MEMORY"; break;
-					case VK_ERROR_INITIALIZATION_FAILED: errorName = "VK_ERROR_INITIALIZATION_FAILED"; break;
-					case VK_ERROR_DEVICE_LOST: errorName = "VK_ERROR_DEVICE_LOST"; break;
-					case VK_ERROR_OUT_OF_DATE_KHR: errorName = "VK_ERROR_OUT_OF_DATE_KHR"; break;
-					case VK_ERROR_SURFACE_LOST_KHR: errorName = "VK_ERROR_SURFACE_LOST_KHR"; break;
-					default: errorName = std::format("VkResult code: {}", static_cast<int>(result)); break;
-					}
+		if (result != VK_SUCCESS) {
+			std::string errorName;
+			switch (result) {
+			case VK_ERROR_OUT_OF_HOST_MEMORY: errorName = "VK_ERROR_OUT_OF_HOST_MEMORY"; break;
+			case VK_ERROR_OUT_OF_DEVICE_MEMORY: errorName = "VK_ERROR_OUT_OF_DEVICE_MEMORY"; break;
+			case VK_ERROR_INITIALIZATION_FAILED: errorName = "VK_ERROR_INITIALIZATION_FAILED"; break;
+			case VK_ERROR_DEVICE_LOST: errorName = "VK_ERROR_DEVICE_LOST"; break;
+			case VK_ERROR_OUT_OF_DATE_KHR: errorName = "VK_ERROR_OUT_OF_DATE_KHR"; break;
+			case VK_ERROR_SURFACE_LOST_KHR: errorName = "VK_ERROR_SURFACE_LOST_KHR"; break;
+			default: errorName = std::format("VkResult code: {}", static_cast<int>(result)); break;
+			}
 
-					std::string errorMsg = std::format(
-						"BGE_ASSERT_VKRESULT failed: {}\n"
-						"Result: {}\n"
-						"Message: {}\n"
-						"Location: {} (line: {})",
-						conditionStr.empty() ? errorName : conditionStr,
-						errorName,
-						message,
-						location.file_name(),
-						location.line()
-					);
+			std::string errorMsg = std::format(
+				"BGE_ASSERT_VKRESULT failed: {}\n"
+				"Result: {}\n"
+				"Message: {}\n"
+				"Location: {} (line: {})",
+				conditionStr.empty() ? errorName : conditionStr,
+				errorName,
+				message,
+				location.file_name(),
+				location.line()
+			);
 
-					CreateError(errorMsg);
+			CreateError(errorMsg);
 
-					std::exit(-100);
-				}
-		#endif
+			std::exit(-100);
+		}
 
 		return true;
 	}
@@ -129,18 +129,16 @@
 	template<typename T>
 	bool BGE_ASSERT_VK_HANDLE_IMPL(T handle, const std::string& message,
 		const std::source_location& location = std::source_location::current()) {
-		#if VULKAN == 1
-			if (handle == VK_NULL_HANDLE) {
-				std::string errorMsg = std::format("BGE_ASSERT failed: Vulkan handle is VK_NULL_HANDLE!\nMessage: {}\nFile: {} (line: {})",
-					message,
-					location.file_name(), location.line());
 
-				CreateError(errorMsg);
+		if (handle == VK_NULL_HANDLE) {
+			std::string errorMsg = std::format("BGE_ASSERT failed: Vulkan handle is VK_NULL_HANDLE!\nMessage: {}\nFile: {} (line: {})",
+				message,
+				location.file_name(), location.line());
 
-				return false;
-			}
-		#endif
+			CreateError(errorMsg);
 
+			return false;
+		}
 		return true;
 	}
 

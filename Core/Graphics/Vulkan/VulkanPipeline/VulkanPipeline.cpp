@@ -1,13 +1,12 @@
 #include "VulkanPipeline.h"
+
 #include <filesystem>
 
 #include "BGE_ASSERTS.h"
 
-#if VULKAN == 1
 #include "Vulkan/Helpers/Multisampling.h"
 
-bool VulkanPipeline::Init(VkDevice device, VkRenderPass renderPass)
-{
+bool VulkanPipeline::Init(VkDevice device, VkRenderPass renderPass) {
     CreateInfo("Initing VulkanPipeline!");
 
     createDescriptorSetLayout(device);
@@ -165,6 +164,3 @@ void VulkanPipeline::createDescriptorSetLayout(VkDevice device) {
 
     BGE_ASSERT_VKRESULT(vkCreateDescriptorSetLayout(device, &layoutInfo, nullptr, &descriptorSetLayout), "Failed to create descriptor set layout!");
 }
-#endif
-
-

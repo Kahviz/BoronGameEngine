@@ -21,18 +21,23 @@
     #define GLFW_EXPOSE_NATIVE_WIN32
 #endif
 
-#if VULKAN == 1
-    #include "backends/BoronGui_implVulkan.h"
-#endif
+#include "backends/BoronGui_implVulkan.h"
 
-#include "GraphicsBackends.h"
 #include "Components.h"
 #include "Texture.h"
 
-#include "Multiplatform/BoronPlatform.h"
+#include "BoronPlatform.h"
 
 #include "Misc/Controller/ControllerControls.h"
 #include "Controller.h"
+
+#ifdef BGE_WIN
+#include <imgui_impl_dx11.h>
+#include "Dx11Renderer.h"
+#endif
+
+#include <imgui_impl_vulkan.h>
+#include "VulkanRender.h"
 
 Engine::Engine()
     : window(1280, 800, "BoronEngine v. " + std::format("{:.2f}", BGE_VERSION)) //2 decimals
@@ -75,8 +80,10 @@ Engine::Engine()
         GLFWwindow* glfwWindow = window.getWindow();
 
         #if DIRECTX11 == 1
-            ID3D11Device* device = window.getGraphics()->getDevice();
-            ID3D11DeviceContext* contextDX11 = window.getGraphics()->getContext();
+            Dx11Renderer* dx11 = dynamic_cast<Dx11Renderer*>(window.getGraphics().get());
+
+            ID3D11Device* device = dx11->getDevice();
+            ID3D11DeviceContext* contextDX11 = dx11->getContext();
         #endif
 
         if (!ImGui_ImplGlfw_InitForOther(glfwWindow, true)) {
@@ -92,7 +99,14 @@ Engine::Engine()
             }
         #endif
 #if VULKAN == 1
-        VkRenderPass renderPass = window.getGraphics()->getRenderPass();
+        VulkanRender* vulkan = dynamic_cast<VulkanRender*>(window.getGraphics().get());
+
+        VkRenderPass renderPass = vulkan->getRenderPass();
+
+        if (vulkan) {
+            VkRenderPass renderPass = vulkan->getRenderPass();
+        }
+
         if (renderPass == VK_NULL_HANDLE) {
             CreateError("Render pass is nullptr!");
         }
@@ -100,14 +114,14 @@ Engine::Engine()
         ImGui_ImplVulkan_InitInfo init_info{};
 
         init_info.ApiVersion = VK_API_VERSION_1_2;
-        init_info.Instance = window.getGraphics()->getInstance();
-        init_info.PhysicalDevice = window.getGraphics()->getPhysicalDevice();
-        init_info.Device = window.getGraphics()->getDevice();
-        init_info.QueueFamily = window.getGraphics()->getGraphicsFamilyIndex();
-        init_info.Queue = window.getGraphics()->getGraphicsQueue();
-        init_info.DescriptorPool = window.getGraphics()->getImGuiPool();
+        init_info.Instance = vulkan->getInstance();
+        init_info.PhysicalDevice = vulkan->getPhysicalDevice();
+        init_info.Device = vulkan->getDevice();
+        init_info.QueueFamily = vulkan->getGraphicsFamilyIndex();
+        init_info.Queue = vulkan->getGraphicsQueue();
+        init_info.DescriptorPool = vulkan->getImGuiPool();
         init_info.MinImageCount = 2;
-        init_info.ImageCount = static_cast<uint32_t>(window.getGraphics()->getSwapChainImageViews().size());
+        init_info.ImageCount = static_cast<uint32_t>(vulkan->getSwapChainImageViews().size());
         init_info.PipelineCache = VK_NULL_HANDLE;
 
         init_info.PipelineInfoMain.RenderPass = renderPass;
@@ -168,8 +182,10 @@ Engine::~Engine() {
                 }
 
                 #if VULKAN == 1
+                    VulkanRender* vulkan = dynamic_cast<VulkanRender*>(window.getGraphics().get());
+
                     if (textureComponent.texture->IsLoaded()) {
-                        textureComponent.texture->Cleanup(window.getGraphics()->getDevice());
+                        textureComponent.texture->Cleanup(vulkan->getDevice());
                     }
                 #endif
 
@@ -201,18 +217,22 @@ int Engine::EngineRun() {
     Borongui::BoronGuiNeedsStruct boronGuiNeeds{};
 
     #if VULKAN == 1
-        boronGuiNeeds.commandPool = window.getGraphics()->getCommandPool();
-        boronGuiNeeds.graphicsQueue = window.getGraphics()->getGraphicsQueue();
-        boronGuiNeeds.physicalDevice = window.getGraphics()->getPhysicalDevice();
-        boronGuiNeeds.swapchainExtent = window.getGraphics()->getSwapchainExtent();
-        boronGuiNeeds.device = window.getGraphics()->getDevice();
-        boronGuiNeeds.renderPass = window.getGraphics()->getRenderPass();
+        VulkanRender* vulkan = dynamic_cast<VulkanRender*>(window.getGraphics().get());
+
+        boronGuiNeeds.commandPool = vulkan->getCommandPool();
+        boronGuiNeeds.graphicsQueue = vulkan->getGraphicsQueue();
+        boronGuiNeeds.physicalDevice = vulkan->getPhysicalDevice();
+        boronGuiNeeds.swapchainExtent = vulkan->getSwapchainExtent();
+        boronGuiNeeds.device.vkDevice = vulkan->getDevice();
+        boronGuiNeeds.renderPass = vulkan->getRenderPass();
     #endif
 
     #if DIRECTX11 == 1
-        boronGuiNeeds.device = window.getGraphics()->getDevice();
-        boronGuiNeeds.deviceContext = window.getGraphics()->getContext();
-        boronGuiNeeds.swapChain = window.getGraphics()->getSwapchain();
+        Dx11Renderer* dx11 = dynamic_cast<Dx11Renderer*>(window.getGraphics().get());
+
+        boronGuiNeeds.device.dx11Device = dx11->getDevice();
+        boronGuiNeeds.deviceContext = dx11->getContext();
+        boronGuiNeeds.swapChain = dx11->getSwapchain();
     #endif
 
     BoronGui::InitBoronGui(boronGuiNeeds);
@@ -271,32 +291,29 @@ EntityECS Engine::AddAMesh(ECS& ecs, const fs::path& Path, const std::string& Na
     physicsComp.anchored = true;
 
 #if VULKAN == 1
+    VulkanRender* vulkan = dynamic_cast<VulkanRender*>(window.getGraphics().get());
+
     MeshStruct meshStruct{};
 
-    meshStruct = {
-        window.getGraphics()->getDevice(),
-        window.getGraphics()->getPhysicalDevice(),
-        window.getGraphics()->getCommandPool(),
-        window.getGraphics()->getGraphicsQueue()
-    };
+    meshStruct.device.vkDevice = vulkan->getDevice();
+    meshStruct.physicalDevice = vulkan->getPhysicalDevice();
+    meshStruct.commandPool = vulkan->getCommandPool();
+    meshStruct.graphicsQueue = vulkan->getGraphicsQueue();
 
     if (!LiteralPath) {
-        objectComp.OBJmesh = Mesh::Load(
-            assets / Path,
-            meshStruct
-        );
+        objectComp.OBJmesh = Mesh::Load(assets / Path, meshStruct);
     }
     else {
-        objectComp.OBJmesh = Mesh::Load(
-            Path,
-            meshStruct
-        );
+        objectComp.OBJmesh = Mesh::Load(Path, meshStruct);
     }
 #endif
 #if DIRECTX11 == 1
-    auto* device = window.getGraphics()->getDevice();
+    Dx11Renderer* dx11 = dynamic_cast<Dx11Renderer*>(window.getGraphics().get());
 
-    MeshStruct meshStruct(device);
+    ID3D11Device* device = dx11->getDevice();
+
+    MeshStruct meshStruct;
+    meshStruct.device.dx11Device = device;
 
     if (!LiteralPath) {
         objectComp.OBJmesh = Mesh::Load(
@@ -324,7 +341,7 @@ EntityECS Engine::AddAMesh(ECS& ecs, const fs::path& Path, const std::string& Na
         #endif
 
         #if VULKAN == 1
-            window.getGraphics()->UpdateDescriptorSets(ecs);
+            vulkan->UpdateDescriptorSets(ecs);
         #endif
     }
 
@@ -361,9 +378,7 @@ void Engine::ScreenResizerDetector(Window* wnd) {
     int window_width, window_height;
     glfwGetWindowSize(wnd->getWindow(), &window_width, &window_height);
 
-    io.DisplayFramebufferScale = ImVec2(window_width > 0 ? (float)screen_width / (float)window_width : 1.0f,
-        window_height > 0 ? (float)screen_height / (float)window_height : 1.0f
-    );
+    io.DisplayFramebufferScale = ImVec2(window_width > 0 ? (float)screen_width / (float)window_width : 1.0f, window_height > 0 ? (float)screen_height / (float)window_height : 1.0f);
 }
 
 static float GetRandomFloat(float min, float max) { //Mathlib
@@ -479,9 +494,11 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
 
             CreateSuccess("Ended loading the project!");
 
-#if VULKAN == 1
-            window.getGraphics()->UpdateDescriptorSets(m_ecs);
-#endif
+            #if VULKAN == 1
+                VulkanRender* vulkan = dynamic_cast<VulkanRender*>(window.getGraphics().get());
+
+                vulkan->UpdateDescriptorSets(m_ecs);
+            #endif
 
             m_ecs.Each<HierarchyComponent>(
                 [&](EntityECS entity, HierarchyComponent& hierarchy)

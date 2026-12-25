@@ -1,8 +1,6 @@
 #include "ScoreCounter.h"
 
-#if VULKAN == 1
-int ScoreCounter::ScoreDevice(VkPhysicalDevice gpu)
-{
+int ScoreCounter::ScoreDevice(VkPhysicalDevice gpu) {
     VkPhysicalDeviceProperties props;
     VkPhysicalDeviceMemoryProperties memProps;
 
@@ -11,11 +9,11 @@ int ScoreCounter::ScoreDevice(VkPhysicalDevice gpu)
 
     int score = 0;
 
-    if (props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)
+    if (props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU) {
         score += 1000;
-    else if (props.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU)
+    } else if (props.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU) {
         score += 200;
-    else if (props.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU) {
+    } else if (props.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU) {
         score -= 500;
     }
 
@@ -32,4 +30,3 @@ int ScoreCounter::ScoreDevice(VkPhysicalDevice gpu)
 
     return score;
 }
-#endif

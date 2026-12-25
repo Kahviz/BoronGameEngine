@@ -1,11 +1,11 @@
 #pragma once
 #include "GLOBALS.h"
-#include "Vulkan.h"
 
-#if VULKAN == 1
 #include "VulkanBuffer.h"
 #include "IBackend.h"
 #include "BoronMathLibrary.h"
+
+#include "VulkanBuffer.h"
 
 namespace Borongui {
 class BoronGui_implVulkan : public BoronGuiBackends::IBackend {
@@ -54,4 +54,3 @@ private:
     static VkDescriptorSetLayout s_textureLayout;
 };
 };
-#endif

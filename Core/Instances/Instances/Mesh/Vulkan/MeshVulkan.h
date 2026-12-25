@@ -3,12 +3,11 @@
 #include <vector>
 #include <memory>
 
-#include "GLOBALS.h"
-#include "Vulkan.h"
+#include <vulkan/vulkan.h>
+
 #include "Mesh/Mesh.h"
 
-#if VULKAN == 1
-class MeshBackend : public Mesh
+class MeshVulkan : public Mesh
 {
 public:
     void LoadMesh(const fs::path& file, MeshStruct& p_meshStruct);
@@ -23,4 +22,3 @@ private:
 
     uint32_t indexCount = 0;
 };
-#endif

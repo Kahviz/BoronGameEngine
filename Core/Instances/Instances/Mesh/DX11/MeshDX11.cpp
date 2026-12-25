@@ -1,10 +1,10 @@
 #include "MeshDX11.h"
+
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
 
-#if DIRECTX11 == 1
-void MeshBackend::LoadMesh(const fs::path& p_file, MeshStruct& p_meshStruct) {
+void MeshDX11::LoadMesh(const fs::path& p_file, MeshStruct& p_meshStruct) {
     Assimp::Importer imp{};
     const aiScene* scene = imp.ReadFile(
         p_file.string(),
@@ -87,7 +87,7 @@ void MeshBackend::LoadMesh(const fs::path& p_file, MeshStruct& p_meshStruct) {
     D3D11_SUBRESOURCE_DATA vsd{};
     vsd.pSysMem = getVerticesMod().data();
 
-    if (FAILED(p_meshStruct.device->CreateBuffer(&vbd, &vsd, &m_vb))) {
+    if (FAILED(p_meshStruct.device.dx11Device.Get()->CreateBuffer(&vbd, &vsd, &m_vb))) {
         CreateError("Failed to create Vertex buffer");
     }
 
@@ -99,12 +99,12 @@ void MeshBackend::LoadMesh(const fs::path& p_file, MeshStruct& p_meshStruct) {
     D3D11_SUBRESOURCE_DATA isd{};
     isd.pSysMem = getIndicesMod().data();
 
-    if (FAILED(p_meshStruct.device->CreateBuffer(&ibd, &isd, &m_ib))) {
+    if (FAILED(p_meshStruct.device.dx11Device->CreateBuffer(&ibd, &isd, &m_ib))) {
         CreateError("Failed to create index buffer");
     }
 }
 
-void MeshBackend::Draw(MeshDrawStruct& p_meshDrawStruct) const {
+void MeshDX11::Draw(MeshDrawStruct& p_meshDrawStruct) const {
     static D3D_PRIMITIVE_TOPOLOGY lastTopology{};
     D3D_PRIMITIVE_TOPOLOGY currentTopology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 
@@ -121,4 +121,3 @@ void MeshBackend::Draw(MeshDrawStruct& p_meshDrawStruct) const {
 
     p_meshDrawStruct.ctx->DrawIndexed(m_indexCount, 0, 0);
 }
-#endif

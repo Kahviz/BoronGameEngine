@@ -229,7 +229,7 @@ void BoronGui::DrawWidgets() {
             Borongui::FontLoadingStruct fontLoadingStruct{};
 
             #if DIRECTX11 == 1
-                fontLoadingStruct.device = s_backend->getBoronGuiNeeds().device.Get();
+                fontLoadingStruct.device = s_backend->getBoronGuiNeeds().device.dx11Device.Get();
             #endif
 
             fontLoadingStruct.font = &text->getFont();
