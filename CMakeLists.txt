@@ -494,72 +494,74 @@ set(SHADER_TYPES
     ps_5_0
 )
 
-#Copy HLSL files
-foreach(shader_file ${SHADER_FILES})
+#Copy HLSL files only if they exist
+if(SHADER_FILES)
+    foreach(shader_file ${SHADER_FILES})
 
-    set(source_file "${CMAKE_SOURCE_DIR}/Core/Shaders/${shader_file}")
+        set(source_file "${CMAKE_SOURCE_DIR}/Core/Shaders/${shader_file}")
 
-    add_custom_command(TARGET BoronEngine POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy
-        ${source_file}
-        $<TARGET_FILE_DIR:BoronEngine>
-        COMMENT "Copying ${shader_file}"
-    )
-
-endforeach()
-
-#Compile shaders
-if(WIN32)
-    list(LENGTH SHADER_FILES SHADER_COUNT)
-
-    foreach(index RANGE ${SHADER_COUNT})
-
-        math(EXPR current_index "${index} - 1")
-
-        if(current_index GREATER -1 AND current_index LESS ${SHADER_COUNT})
-
-            list(GET SHADER_FILES ${current_index} shader_file)
-            list(GET SHADER_TYPES ${current_index} shader_type)
-
-            string(REPLACE ".hlsl" "" shader_name ${shader_file})
-
-            set(output_file "${CMAKE_CURRENT_BINARY_DIR}/${shader_name}.cso")
-            set(input_file "${CMAKE_SOURCE_DIR}/Core/Shaders/${shader_file}")
-
-            add_custom_command(
-                OUTPUT ${output_file}
-
-                COMMAND ${CMAKE_COMMAND} -E remove -f ${output_file}
-
-                COMMAND fxc.exe
-                    /T ${shader_type}
-                    /E main
-                    /Fo "${output_file}"
-                    "${input_file}"
-
-                DEPENDS ${input_file}
-
-                COMMENT "Compiling ${shader_file} -> ${shader_name}.cso"
-            )
-
-            list(APPEND GENERATED_SHADERS ${output_file})
-
-            add_custom_command(TARGET BoronEngine POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy
-                ${output_file}
-                $<TARGET_FILE_DIR:BoronEngine>
-                COMMENT "Copying ${shader_name}.cso"
-            )
-
-        endif()
+        add_custom_command(TARGET BoronEngine POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy
+            ${source_file}
+            $<TARGET_FILE_DIR:BoronEngine>
+            COMMENT "Copying ${shader_file}"
+        )
 
     endforeach()
 
-    if(GENERATED_SHADERS)
-        add_custom_target(CompileShaders DEPENDS ${GENERATED_SHADERS})
-        add_dependencies(BoronEngine CompileShaders)
-    endif()
+    #Compile shaders
+    if(WIN32)
+        list(LENGTH SHADER_FILES SHADER_COUNT)
 
+        foreach(index RANGE ${SHADER_COUNT})
+
+            math(EXPR current_index "${index} - 1")
+
+            if(current_index GREATER -1 AND current_index LESS ${SHADER_COUNT})
+
+                list(GET SHADER_FILES ${current_index} shader_file)
+                list(GET SHADER_TYPES ${current_index} shader_type)
+
+                string(REPLACE ".hlsl" "" shader_name ${shader_file})
+
+                set(output_file "${CMAKE_CURRENT_BINARY_DIR}/${shader_name}.cso")
+                set(input_file "${CMAKE_SOURCE_DIR}/Core/Shaders/${shader_file}")
+
+                add_custom_command(
+                    OUTPUT ${output_file}
+
+                    COMMAND ${CMAKE_COMMAND} -E remove -f ${output_file}
+
+                    COMMAND fxc.exe
+                        /T ${shader_type}
+                        /E main
+                        /Fo "${output_file}"
+                        "${input_file}"
+
+                    DEPENDS ${input_file}
+
+                    COMMENT "Compiling ${shader_file} -> ${shader_name}.cso"
+                )
+
+                list(APPEND GENERATED_SHADERS ${output_file})
+
+                add_custom_command(TARGET BoronEngine POST_BUILD
+                    COMMAND ${CMAKE_COMMAND} -E copy
+                    ${output_file}
+                    $<TARGET_FILE_DIR:BoronEngine>
+                    COMMENT "Copying ${shader_name}.cso"
+                )
+
+            endif()
+
+        endforeach()
+
+        if(GENERATED_SHADERS)
+            add_custom_target(CompileShaders DEPENDS ${GENERATED_SHADERS})
+            add_dependencies(BoronEngine CompileShaders)
+        endif()
+
+    endif()
 endif()
 
 if(MSVC)

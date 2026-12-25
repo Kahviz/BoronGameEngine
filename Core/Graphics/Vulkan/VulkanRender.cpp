@@ -29,7 +29,7 @@ bool VulkanRender::Init(GLFWwindow* window) {
     float aspectY = (float)screen_height;
     float aspect = aspectX / aspectY;
 
-    m_Camera.SetProjectionValues(g_FOV, aspect, ZNEAR, ZFAR);
+    m_Camera.SetProjectionValues(FOV, aspect, ZNEAR, ZFAR);
 
     CreateInfo("Vulkan Init Started!");
     viewportTexture = std::make_unique<Texture>();
