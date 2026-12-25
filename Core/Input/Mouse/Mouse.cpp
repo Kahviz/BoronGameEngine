@@ -35,7 +35,6 @@ void Mouse::updateMouse(Window* window) {
         m_firstmouse = false;
     }
 
-
     m_lastMousePos = m_mousePos;
     m_mousePos.setX(static_cast<float>(mouseX));
     m_mousePos.setY(static_cast<float>(mouseY));
@@ -67,15 +66,15 @@ const float& Mouse::getMousePosYFromBottom() {
     return screen_height - getMousePosY();
 }
 
-const BML::Vec2& Mouse::getDelta() {
+BML::Vec2 Mouse::getDelta() {
     return BML::Vec2(m_mousePos - m_lastMousePos);
 }
 
-const float& Mouse::getDeltaX() {
+float Mouse::getDeltaX() {
     return m_mousePos.x() - m_lastMousePos.x();
 }
 
-const float& Mouse::getDeltaY() {
+float Mouse::getDeltaY() {
     return m_mousePos.y() - m_lastMousePos.y();
 }
 

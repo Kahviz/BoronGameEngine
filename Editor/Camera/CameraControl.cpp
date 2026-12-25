@@ -11,8 +11,8 @@
 
 #include "IRenderer.h"
 
-void CameraControl::MakeCameraControls(Window& wnd, float deltaTime) {
-    float speed = 5.0f * deltaTime;
+void CameraControl::MakeCameraControls(Window& wnd, const float& p_deltaTime) {
+    float speed = 5.0f * p_deltaTime;
     float sensitivity = 0.002f;
 
     Camera& cam = wnd.getGraphics()->getCamera();
@@ -23,7 +23,7 @@ void CameraControl::MakeCameraControls(Window& wnd, float deltaTime) {
     GLFWwindow* glfwWND = wnd.getWindow();
 
     if (Keyboard::isHeld(Boron::Keys::LeftShift)) {
-        speed = 100.0f * deltaTime;
+        speed = 100.0f * p_deltaTime;
     }
 
     if (Keyboard::isHeld(Boron::Keys::A)) {
@@ -53,7 +53,6 @@ void CameraControl::MakeCameraControls(Window& wnd, float deltaTime) {
     if (glfwGetMouseButton(glfwWND, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS) {
         float x = -Mouse::getDeltaY() * sensitivity;
         float y = Mouse::getDeltaX() * sensitivity;
-
         cam.SetRotationX(std::clamp(cam.getRotationVector().x() + x, DegreesToRadians(-89.9f), DegreesToRadians(89.9f)));
         cam.AdjustRotation(0.0f, y, 0.0f);
     }

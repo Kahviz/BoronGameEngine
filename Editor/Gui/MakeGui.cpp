@@ -560,12 +560,6 @@ void MakeGui::MakeIMGui(
 }
 
 void MakeGui::MakeIMViewPort(Window& wnd) {
-    static Borongui::Frame boronViewport{};
-
-    boronViewport.setSize(500, 500);
-    boronViewport.loadTexture(textures / "Placeholder.png", *wnd.getGraphics());
-    boronViewport.setZIndex(100);
-
     ImGuiIO& io = ImGui::GetIO();
 
     float screen_w = io.DisplaySize.x;
@@ -605,16 +599,10 @@ void MakeGui::MakeIMViewPort(Window& wnd) {
         #endif
 
         #if VULKAN == 1
-                boronViewport.getTexture().getSampler() = wnd.getGraphics()->getViewport()->getSampler();
-                boronViewport.getTexture().getImageView() = wnd.getGraphics()->getViewport()->getImageView();
-                boronViewport.getTexture().getImage() = wnd.getGraphics()->getViewport()->getImage();
-
-                ImGui::Image(viewport->getImGuiTexture(), size);
+            ImGui::Image(viewport->getImGuiTexture(), size);
         #endif
     }
 
-
-    BoronGui::SubmitWidget(boronViewport);
     ImGui::End();
 }
 

@@ -20,9 +20,9 @@ public:
 
 	static const float& getMousePosYFromBottom();
 
-	static const BML::Vec2& getDelta();
-	static const float& getDeltaX();
-	static const float& getDeltaY();
+	static BML::Vec2 getDelta();
+	static float getDeltaX();
+	static float getDeltaY();
 	static const bool& isLeftClicked();
 	static const bool& isRightClicked();
 private:
