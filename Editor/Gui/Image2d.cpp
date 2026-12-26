@@ -2,6 +2,8 @@
 
 #include "IRenderer.h"
 
+#include "GraphicsAPI.h"
+
 #include "BoronPlatform.h"
 #ifdef BGE_WIN
 #include <imgui_impl_dx11.h>

@@ -164,7 +164,7 @@ void MeshVulkan::Draw(MeshDrawStruct& p_meshDrawStruct) const {
     VkBuffer vbs[] = { vertexBuffer };
     VkDeviceSize offsets[] = { 0 };
 
-    vkCmdBindVertexBuffers(p_meshDrawStruct.commandBuffer, 0, 1, vbs, offsets);
-    vkCmdBindIndexBuffer(p_meshDrawStruct.commandBuffer, indexBuffer, 0, VK_INDEX_TYPE_UINT32);
-    vkCmdDrawIndexed(p_meshDrawStruct.commandBuffer, indexCount, 1, 0, 0, 0);
+    vkCmdBindVertexBuffers(p_meshDrawStruct.vulkan.commandBuffer, 0, 1, vbs, offsets);
+    vkCmdBindIndexBuffer(p_meshDrawStruct.vulkan.commandBuffer, indexBuffer, 0, VK_INDEX_TYPE_UINT32);
+    vkCmdDrawIndexed(p_meshDrawStruct.vulkan.commandBuffer, indexCount, 1, 0, 0, 0);
 }

@@ -238,8 +238,8 @@ void Dx11Renderer::RenderShadowMap(ECS& p_ecs) {
                 m_context->VSSetConstantBuffers(0, 1, m_constantBuffer.GetAddressOf());
                 m_context->VSSetConstantBuffers(1, 1, m_shadowCB.GetAddressOf());
 
-                MeshDrawStruct meshDrawStruct;
-                meshDrawStruct.ctx = m_context.Get();
+                MeshDrawStruct meshDrawStruct{};
+                meshDrawStruct.dx11.ctx = m_context.Get();
                 mesh->Draw(meshDrawStruct);
             }
         }
@@ -874,8 +874,8 @@ void Dx11Renderer::DrawFrame(float p_deltaTime, ECS& p_ecs) {
                 m_context->IASetInputLayout(m_layout.Get());
                 m_context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-                MeshDrawStruct meshDrawStruct;
-                meshDrawStruct.ctx = m_context.Get();
+                MeshDrawStruct meshDrawStruct{};
+                meshDrawStruct.dx11.ctx = m_context.Get();
                 mesh->Draw(meshDrawStruct);
             }
         }

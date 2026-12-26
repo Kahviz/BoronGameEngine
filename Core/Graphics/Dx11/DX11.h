@@ -1,8 +1,8 @@
 #pragma once
 
-#include "GLOBALS.h"
+#include "BoronPlatform.h"
 
-#if DIRECTX11 == 1
+#ifdef BGE_WIN
 	#include <d3d11.h>
 	#include <DirectXMath.h>
 	#include <wrl/client.h>
@@ -11,5 +11,4 @@
 
 	//Imgui
 	#include "backends/imgui_impl_dx11.h"
-
 #endif

@@ -2,15 +2,14 @@
 
 #include <memory>
 
-#include "GLOBALS.h"
+#include "BoronPlatform.h"
+#include "GraphicsAPI.h"
 
-#if VULKAN == 1
-#include <Backends/FontRendererVulkan.h>
-#endif
-
-#if DIRECTX11 == 1
+#ifdef BGE_WIN
 #include "Backends/FontRendererDX11.h"
 #endif
+
+#include "Backends/FontRendererVulkan.h"
 
 #include "Logger/Logger.h"
 
@@ -30,9 +29,15 @@ bool Borongui::IFontRenderer::isInited() {
 }
 
 std::unique_ptr<Borongui::IFontRenderer> Borongui::Creators::CreateFontRenderer() {
-	#if DIRECTX11 == 1
-		return std::make_unique<Borongui::FontRendererDX11>();
-	#else
-		return std::make_unique<Borongui::FontRendererVulkan>();
+	#ifdef BGE_WIN
+		if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
+			CreateInfo("Using Dx11 in IFontRenderer");
+			return std::make_unique<Borongui::FontRendererDX11>();
+		}
 	#endif
+
+	if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
+		CreateInfo("Using Vulkan in IFontRenderer");
+		return std::make_unique<Borongui::FontRendererVulkan>();
+	}
 }

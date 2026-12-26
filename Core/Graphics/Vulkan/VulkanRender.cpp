@@ -501,7 +501,7 @@ void VulkanRender::DrawMeshesForRecordCommandBuffer(VkCommandBuffer& cmd) {
 
         if (drawCmd.mesh) {
             MeshDrawStruct meshDrawStruct{};
-            meshDrawStruct.commandBuffer = cmd;
+            meshDrawStruct.vulkan.commandBuffer = cmd;
             drawCmd.mesh->get()->Draw(meshDrawStruct);
         }
     }
@@ -792,8 +792,7 @@ void VulkanRender::createDescriptorPool(uint32_t maxObjects)
     );
 }
 
-void VulkanRender::UpdateDescriptorSets(ECS& ecs)
-{
+void VulkanRender::UpdateDescriptorSets(ECS& ecs) {
     vkDeviceWaitIdle(vkDevice.GetDevice());
 
     if (descriptorPool != VK_NULL_HANDLE)
@@ -1210,7 +1209,7 @@ void VulkanRender::RecordShadowCommandBuffer() {
         );
 
         MeshDrawStruct meshDrawStruct{};
-        meshDrawStruct.commandBuffer = shadowCommandBuffer;
+        meshDrawStruct.vulkan.commandBuffer = shadowCommandBuffer;
         cmd.mesh->get()->Draw(meshDrawStruct);
     }
 

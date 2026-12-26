@@ -16,8 +16,8 @@ std::vector<Borongui::FontDrawingStruct> BoronGui::s_texts{};
 std::unique_ptr<BoronGuiBackends::IBackend> BoronGui::s_backend{};
 Borongui::Font BoronGui::s_font{};
 
-std::unique_ptr<Borongui::IFontRenderer> BoronGui::s_fontRenderer = Borongui::Creators::CreateFontRenderer();
-std::unique_ptr<Borongui::IFontLoader> BoronGui::s_fontLoader = Borongui::Creators::CreateFontLoader();
+std::unique_ptr<Borongui::IFontRenderer> BoronGui::s_fontRenderer = nullptr;
+std::unique_ptr<Borongui::IFontLoader> BoronGui::s_fontLoader = nullptr;
 
 bool BoronGui::s_inited = false;
 
@@ -26,17 +26,22 @@ void BoronGui::UpdatePerFrameOBJ(Borongui::PerFrameStruct& p_perFrameStuct) {
 }
 
 void BoronGui::InitBoronGui(Borongui::BoronGuiNeedsStruct& p_boronGuiNeeds) {
+    s_fontRenderer = Borongui::Creators::CreateFontRenderer();
+    s_fontLoader = Borongui::Creators::CreateFontLoader();
+
 	bool inited = false;
 
     if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
         s_backend = std::make_unique<Borongui::BoronGui_implVulkan>();
         inited = true;
+        CreateInfo("Using BoronGui_implVulkan");
     }
     
     #ifdef BGE_WIN
         if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
             s_backend = std::make_unique<Borongui::BoronGui_implDX11>();
             inited = true;
+            CreateInfo("Using BoronGui_implDX11");
         }
     #endif
 

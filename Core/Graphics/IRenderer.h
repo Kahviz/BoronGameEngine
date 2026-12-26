@@ -31,4 +31,5 @@ public:
     virtual void setRenderTargetToBackBuffer() = 0;
 
     virtual void InitViewport() {};
+    virtual void UpdateDescriptorSets(ECS& ecs) {};
 };

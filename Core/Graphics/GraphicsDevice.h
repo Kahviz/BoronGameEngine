@@ -1,17 +1,17 @@
 #pragma once
 
 #include "BoronPlatform.h"
+#include <vulkan/vulkan.h>
 
 #ifdef BGE_WIN
 #include <d3d11.h>
-#include <wrl/client.h> 
+#include <wrl/client.h>
 #endif
 
-#include <vulkan/vulkan.h>
 struct GraphicsDevice {
-    VkDevice vkDevice{};
+    VkDevice vkDevice = VK_NULL_HANDLE;
 
-#ifdef BGE_WIN
-    Microsoft::WRL::ComPtr<ID3D11Device> dx11Device = nullptr;
-#endif
+    #ifdef BGE_WIN
+        Microsoft::WRL::ComPtr<ID3D11Device> dx11Device;
+    #endif
 };

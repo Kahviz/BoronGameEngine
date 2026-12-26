@@ -111,13 +111,13 @@ void MeshDX11::Draw(MeshDrawStruct& p_meshDrawStruct) const {
     UINT stride = sizeof(Vertex);
     UINT offset = 0;
 
-    p_meshDrawStruct.ctx->IASetVertexBuffers(0, 1, &m_vb, &stride, &offset);
-    p_meshDrawStruct.ctx->IASetIndexBuffer(m_ib, DXGI_FORMAT_R32_UINT, 0);
+    p_meshDrawStruct.dx11.ctx->IASetVertexBuffers(0, 1, &m_vb, &stride, &offset);
+    p_meshDrawStruct.dx11.ctx->IASetIndexBuffer(m_ib, DXGI_FORMAT_R32_UINT, 0);
 
     if (lastTopology != currentTopology) {
-        p_meshDrawStruct.ctx->IASetPrimitiveTopology(currentTopology);
+        p_meshDrawStruct.dx11.ctx->IASetPrimitiveTopology(currentTopology);
         lastTopology = currentTopology; 
     }
 
-    p_meshDrawStruct.ctx->DrawIndexed(m_indexCount, 0, 0);
+    p_meshDrawStruct.dx11.ctx->DrawIndexed(m_indexCount, 0, 0);
 }

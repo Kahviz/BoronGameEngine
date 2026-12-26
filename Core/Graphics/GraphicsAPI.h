@@ -4,9 +4,7 @@
 
 enum class GraphicsAPIType {
     Vulkan,
-    #ifdef BGE_WIN
-        DirectX11
-    #endif
+    DirectX11
 };
 
 class GraphicsAPI

@@ -3,7 +3,6 @@
 #include "IFontRenderer.h"
 #include "GLOBALS.h"
 
-#if VULKAN == 1
 #include "VulkanBuffer.h"
 
 namespace Borongui {
@@ -64,4 +63,3 @@ private:
 	VkDeviceSize m_indexCapacity = 0;
 };
 }
-#endif

@@ -1,6 +1,8 @@
 #include "Widget.h"
 
 #include "GuiTexture/GuiTextureManager.h"
+#include "BoronPlatform.h"
+#include "GraphicsAPI.h"
 
 int Borongui::Widget::s_currentzIndex = 0;
 
@@ -58,12 +60,14 @@ void Borongui::Widget::loadTexture(const fs::path& p_path, IRenderer& p_renderer
 		return;
 	}
 
-	#if VULKAN == 1
+	if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
 		m_texture.LoadVK(p_path, p_renderer);
-	#endif
+	}
 	
-	#if DIRECTX11 == 1
-		m_texture.Load(p_path, p_renderer);
+	#ifdef BGE_WIN
+		if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
+			m_texture.Load(p_path, p_renderer);
+		}
 	#endif
 
 	GuiTextureManager::getTextures().push_back(m_texture);
@@ -71,7 +75,6 @@ void Borongui::Widget::loadTexture(const fs::path& p_path, IRenderer& p_renderer
 	m_textureID = GuiTextureManager::genNewTextureID();
 
 	m_textureLoaded = true;
-
 }
 
 void Borongui::Widget::setSize(const BML::Vec2& p_size, const bool& p_force) {

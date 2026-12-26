@@ -1,9 +1,9 @@
 #pragma once
 
 #include "IFontLoader.h"
-#include "GLOBALS.h"
 
-#if VULKAN == 1
+#include <Vulkan/vulkan.h>
+
 namespace Borongui {
 class FontLoaderVulkan : public Borongui::IFontLoader {
 public:
@@ -27,4 +27,3 @@ private:
 	VkImageView m_fontImageView = VK_NULL_HANDLE;
 };
 }
-#endif

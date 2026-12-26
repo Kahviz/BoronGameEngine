@@ -3,7 +3,6 @@
 #include "BGE_ASSERTS.h"
 #include "BoronGui.h"
 
-#if VULKAN == 1
 #include "Vulkan/VulkanHelpers.h"
 
 Borongui::FontLoaderVulkan::FontLoaderVulkan() {
@@ -194,4 +193,3 @@ bool Borongui::FontLoaderVulkan::CreateFontTexture() {
 
 	return true;
 }
-#endif

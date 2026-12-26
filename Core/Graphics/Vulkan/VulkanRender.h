@@ -56,7 +56,7 @@ public:
     void DrawFrame(float p_deltaTime, ECS& p_ecs) override;
     void EndFrame() override;
     void ClearBuffer(const float& p_red, const float& p_green, const float& p_blue) override;
-    void UpdateDescriptorSets(ECS& ecs);
+    void UpdateDescriptorSets(ECS& ecs) override;
 
     Camera& getCamera() override;
     Texture* getViewport() override;

@@ -79,71 +79,73 @@ Engine::Engine()
 
         GLFWwindow* glfwWindow = window.getWindow();
 
-        #if DIRECTX11 == 1
-            Dx11Renderer* dx11 = dynamic_cast<Dx11Renderer*>(window.getGraphics().get());
-
-            ID3D11Device* device = dx11->getDevice();
-            ID3D11DeviceContext* contextDX11 = dx11->getContext();
-        #endif
-
         if (!ImGui_ImplGlfw_InitForOther(glfwWindow, true)) {
             CreateError("Failed to initialize ImGui GLFW backend");
         }
 
-        #if DIRECTX11 == 1 
-            if (!ImGui_ImplDX11_Init(device, contextDX11)) {
-                CreateError("Failed to initialize ImGui DX11 backend");
-            }
-            else {
-                ImGuiInited = true;
+        #ifdef BGE_WIN
+            if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
+                Dx11Renderer* dx11 = dynamic_cast<Dx11Renderer*>(window.getGraphics().get());
+
+                ID3D11Device* device = dx11->getDevice();
+                ID3D11DeviceContext* contextDX11 = dx11->getContext();
+
+                if (!ImGui_ImplDX11_Init(device, contextDX11)) {
+                    CreateError("Failed to initialize ImGui DX11 backend");
+                }
+                else {
+                    ImGuiInited = true;
+                }
             }
         #endif
-#if VULKAN == 1
-        VulkanRender* vulkan = dynamic_cast<VulkanRender*>(window.getGraphics().get());
+        
+        if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
+            VulkanRender* vulkan = dynamic_cast<VulkanRender*>(window.getGraphics().get());
 
-        VkRenderPass renderPass = vulkan->getRenderPass();
-
-        if (vulkan) {
             VkRenderPass renderPass = vulkan->getRenderPass();
+
+            if (vulkan) {
+                VkRenderPass renderPass = vulkan->getRenderPass();
+            }
+
+            if (renderPass == VK_NULL_HANDLE) {
+                CreateError("Render pass is nullptr!");
+            }
+
+            ImGui_ImplVulkan_InitInfo init_info{};
+
+            init_info.ApiVersion = VK_API_VERSION_1_2;
+            init_info.Instance = vulkan->getInstance();
+            init_info.PhysicalDevice = vulkan->getPhysicalDevice();
+            init_info.Device = vulkan->getDevice();
+            init_info.QueueFamily = vulkan->getGraphicsFamilyIndex();
+            init_info.Queue = vulkan->getGraphicsQueue();
+            init_info.DescriptorPool = vulkan->getImGuiPool();
+            init_info.MinImageCount = 2;
+            init_info.ImageCount = static_cast<uint32_t>(vulkan->getSwapChainImageViews().size());
+            init_info.PipelineCache = VK_NULL_HANDLE;
+
+            init_info.PipelineInfoMain.RenderPass = renderPass;
+            init_info.PipelineInfoMain.Subpass = 0;
+
+            init_info.PipelineInfoForViewports = init_info.PipelineInfoMain;
+            init_info.UseDynamicRendering = false;
+            init_info.Allocator = nullptr;
+            init_info.CheckVkResultFn = [](VkResult err) {
+                BGE_ASSERT_VKRESULT(err, "Init info error");
+            };
+
+            if (!ImGui_ImplVulkan_Init(&init_info)) {
+                CreateError("Failed to initialize ImGui Vulkan backend");
+            }
+
+            ImGuiInited = true;
+
+            #if INEDITOR == 1
+                window.getGraphics()->InitViewport();
+            #endif
         }
 
-        if (renderPass == VK_NULL_HANDLE) {
-            CreateError("Render pass is nullptr!");
-        }
-
-        ImGui_ImplVulkan_InitInfo init_info{};
-
-        init_info.ApiVersion = VK_API_VERSION_1_2;
-        init_info.Instance = vulkan->getInstance();
-        init_info.PhysicalDevice = vulkan->getPhysicalDevice();
-        init_info.Device = vulkan->getDevice();
-        init_info.QueueFamily = vulkan->getGraphicsFamilyIndex();
-        init_info.Queue = vulkan->getGraphicsQueue();
-        init_info.DescriptorPool = vulkan->getImGuiPool();
-        init_info.MinImageCount = 2;
-        init_info.ImageCount = static_cast<uint32_t>(vulkan->getSwapChainImageViews().size());
-        init_info.PipelineCache = VK_NULL_HANDLE;
-
-        init_info.PipelineInfoMain.RenderPass = renderPass;
-        init_info.PipelineInfoMain.Subpass = 0;
-
-        init_info.PipelineInfoForViewports = init_info.PipelineInfoMain;
-        init_info.UseDynamicRendering = false;
-        init_info.Allocator = nullptr;
-        init_info.CheckVkResultFn = [](VkResult err) {
-            BGE_ASSERT_VKRESULT(err, "Init info error");
-        };
-
-        if (!ImGui_ImplVulkan_Init(&init_info)) {
-            CreateError("Failed to initialize ImGui Vulkan backend");
-        }
-
-        ImGuiInited = true;
-
-        #if INEDITOR == 1
-            window.getGraphics()->InitViewport();
-        #endif
-#endif
         ImGuiIO& io = ImGui::GetIO();
         ImFont* font = io.Fonts->AddFontFromFileTTF(fontPath.string().c_str(), 16.0f);
 
@@ -171,8 +173,10 @@ Engine::~Engine() {
     ControllerEffects::Shutdown();
 
     if (ImGuiInited) {
-        #if DIRECTX11 == 1
-            ImGui_ImplDX11_Shutdown();
+        #ifdef BGE_WIN
+            if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
+                ImGui_ImplDX11_Shutdown();
+            }
         #endif
 
         m_ecs.Each<TextureComponent>(
@@ -225,6 +229,7 @@ int Engine::EngineRun() {
         boronGuiNeeds.vulkan.swapchainExtent = vulkan->getSwapchainExtent();
         boronGuiNeeds.device.vkDevice = vulkan->getDevice();
         boronGuiNeeds.vulkan.renderPass = vulkan->getRenderPass();
+        std::cout << vulkan->getDevice() << std::endl;
     }
 
     #ifdef BGE_WIN
@@ -292,15 +297,26 @@ EntityECS Engine::AddAMesh(ECS& ecs, const fs::path& Path, const std::string& Na
     transformComp.transform = transform;
     physicsComp.anchored = true;
 
-#if VULKAN == 1
-    VulkanRender* vulkan = dynamic_cast<VulkanRender*>(window.getGraphics().get());
-
     MeshStruct meshStruct{};
 
-    meshStruct.device.vkDevice = vulkan->getDevice();
-    meshStruct.physicalDevice = vulkan->getPhysicalDevice();
-    meshStruct.commandPool = vulkan->getCommandPool();
-    meshStruct.graphicsQueue = vulkan->getGraphicsQueue();
+    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
+        VulkanRender* vulkan = dynamic_cast<VulkanRender*>(window.getGraphics().get());
+
+        meshStruct.device.vkDevice = vulkan->getDevice();
+        meshStruct.physicalDevice = vulkan->getPhysicalDevice();
+        meshStruct.commandPool = vulkan->getCommandPool();
+        meshStruct.graphicsQueue = vulkan->getGraphicsQueue();
+    }
+
+#ifdef BGE_WIN
+    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
+        Dx11Renderer* dx11 = dynamic_cast<Dx11Renderer*>(window.getGraphics().get());
+
+        ID3D11Device* device = dx11->getDevice();
+
+        meshStruct.device.dx11Device = device;
+    }
+#endif
 
     if (!LiteralPath) {
         objectComp.OBJmesh = Mesh::Load(assets / Path, meshStruct);
@@ -308,43 +324,24 @@ EntityECS Engine::AddAMesh(ECS& ecs, const fs::path& Path, const std::string& Na
     else {
         objectComp.OBJmesh = Mesh::Load(Path, meshStruct);
     }
-#endif
-#if DIRECTX11 == 1
-    Dx11Renderer* dx11 = dynamic_cast<Dx11Renderer*>(window.getGraphics().get());
 
-    ID3D11Device* device = dx11->getDevice();
-
-    MeshStruct meshStruct;
-    meshStruct.device.dx11Device = device;
-
-    if (!LiteralPath) {
-        objectComp.OBJmesh = Mesh::Load(
-            assets / Path,
-            meshStruct
-        );
-    }
-    else {
-        objectComp.OBJmesh = Mesh::Load(
-            Path,
-            meshStruct
-        );
-    }
-#endif
     fs::path fullPath = textures / "TestTexture.png";
 
     if (UsesTexture) {
         textureComp.texture = new Texture();
 
-        #if VULKAN == 1
+        if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
             textureComp.texture->LoadVK(fullPath, *window.getGraphics().get());
-        #endif
-        #if DIRECTX11 == 1
-            textureComp.texture->Load(fullPath, *window.getGraphics());
-        #endif
+        }
+    #ifdef BGE_WIN
+        if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
+            textureComp.texture->Load(fullPath, *window.getGraphics().get());
+        }
+    #endif
 
-        #if VULKAN == 1
-            vulkan->UpdateDescriptorSets(ecs);
-        #endif
+        if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
+            window.getGraphics()->UpdateDescriptorSets(ecs);
+        }
     }
 
     hierarcyComp.parent = world;
@@ -391,13 +388,15 @@ static float GetRandomFloat(float min, float max) { //Mathlib
 }
 
 static void ImGui_Impl_NewFrame() {
-    #if DIRECTX11 == 1
+#ifdef BGE_WIN
+    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
         ImGui_ImplDX11_NewFrame();
-    #endif
-
-    #if VULKAN == 1
+    }
+#endif
+    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
         ImGui_ImplVulkan_NewFrame();
-    #endif
+    }
+
 
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
@@ -565,12 +564,12 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
 
     physicsThread.join();
     
-    #if DIRECTX11 == 1
-        renderer.DrawFrame(deltatime,m_ecs);
-    #endif
-
     if (!ctrlPressed && !g_Typing) {
         camC.MakeCameraControls(*wnd, deltatime);
+    }
+
+    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
+        wnd->getGraphics()->DrawFrame(deltatime, m_ecs);
     }
 
     #if INEDITOR == 1
@@ -588,9 +587,9 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
     float fps = 1.0f / deltatime;
     profiler.AddFPS(fps);
 
-    #if VULKAN == 1
+    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
         wnd->getGraphics()->DrawFrame(deltatime, m_ecs);
-    #endif
+    }
 
     static int updateCounter = 0;
     if (++updateCounter % 2 == 0) {

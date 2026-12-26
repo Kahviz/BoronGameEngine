@@ -1,12 +1,10 @@
 #pragma once
 
-#include "BoronMathLibrary.h"
-#include "GLOBALS.h"
-
-#if VULKAN == 1
 #include <array>
+
+#include "BoronMathLibrary.h"
+
 #include <vulkan/vulkan.h>
-#endif
 
 struct FontVertex {
 	GPUVector4 color = { 0,0,0,1 };
@@ -44,7 +42,6 @@ struct FontVertex {
 		return uv.y;
 	}
 
-#if VULKAN == 1
     static VkVertexInputBindingDescription getBindingDescription() {
         VkVertexInputBindingDescription bindingDescription{};
 
@@ -84,5 +81,4 @@ struct FontVertex {
 
         return attributes;
     }
-#endif
 };

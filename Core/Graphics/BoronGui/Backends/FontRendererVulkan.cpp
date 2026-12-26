@@ -10,8 +10,11 @@
 #include "Shaders/Vulkan/TextFragmentShader.h"
 #include "FontLoaderVulkan.h"
 
-#if VULKAN == 1
 bool Borongui::FontRendererVulkan::IInit() {
+    if (BoronGui::getBackend()->getBoronGuiNeeds().device.vkDevice == VK_NULL_HANDLE) {
+        CreateError("vulkan device cannot be nullptr");
+    }
+
     if (!createDescriptorSetLayout()) {
         CreateError("createDescriptorSetLayout failed");
         return false;
@@ -511,4 +514,3 @@ void Borongui::FontRendererVulkan::BindBuffers(VkCommandBuffer p_commandBuffer) 
 void Borongui::FontRendererVulkan::Draw(VkCommandBuffer p_commandBuffer) {
     vkCmdDrawIndexed(p_commandBuffer, m_currentIndexCount, 1, 0, 0, 0);
 }
-#endif

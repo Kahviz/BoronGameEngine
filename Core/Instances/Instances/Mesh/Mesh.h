@@ -23,10 +23,17 @@
 #include "GraphicsDevice.h"
 
 struct MeshDrawStruct {
-    VkCommandBuffer commandBuffer{};
-    #ifdef BGE_WIN
-        ID3D11DeviceContext* ctx{};
-    #endif
+    union {
+        struct {
+            VkCommandBuffer commandBuffer{};
+        } vulkan;
+
+        struct {
+            #ifdef BGE_WIN
+                ID3D11DeviceContext* ctx{};
+            #endif
+        } dx11;
+    };
 };
 
 struct MeshStruct {

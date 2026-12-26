@@ -1,14 +1,11 @@
 #include "IFontLoader.h"
 
-#include "GLOBALS.h"
-
-#include "Multiplatform/BoronPlatform.h"
+#include "BoronPlatform.h"
+#include "GraphicsAPI.h"
 #include "Logger/Logger.h"
 
-#if VULKAN == 1
 #include "Backends/FontLoaderVulkan.h"
-#endif
-#if DIRECTX11 == 1
+#ifdef BGE_WIN
 #include "Backends/FontLoaderDX11.h"
 #endif
 
@@ -51,9 +48,12 @@ bool Borongui::IFontLoader::isLoaded() const {
 }
 
 std::unique_ptr<Borongui::IFontLoader> Borongui::Creators::CreateFontLoader() {
-	#if DIRECTX11 == 1
+#ifdef BGE_WIN
+	if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
 		return std::make_unique<Borongui::FontLoaderDX11>();
-	#else
+	}
+#endif
+	if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
 		return std::make_unique<Borongui::FontLoaderVulkan>();
-	#endif
+	}
 }
