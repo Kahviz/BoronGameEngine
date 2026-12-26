@@ -1,8 +1,5 @@
 #pragma once
 
-#include "GLOBALS.h"
-
-#if DIRECTX11 == 1
 #include "IBackend.h"
 
 #include "Structs/BoronGuiNeedsStruct.h"
@@ -60,4 +57,3 @@ private:
     static Microsoft::WRL::ComPtr<ID3D11DepthStencilState> s_depthStencilState;
 };
 };
-#endif

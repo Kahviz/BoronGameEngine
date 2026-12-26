@@ -216,23 +216,25 @@ int Engine::EngineRun() {
 
     Borongui::BoronGuiNeedsStruct boronGuiNeeds{};
 
-    #if VULKAN == 1
+    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
         VulkanRender* vulkan = dynamic_cast<VulkanRender*>(window.getGraphics().get());
 
-        boronGuiNeeds.commandPool = vulkan->getCommandPool();
-        boronGuiNeeds.graphicsQueue = vulkan->getGraphicsQueue();
-        boronGuiNeeds.physicalDevice = vulkan->getPhysicalDevice();
-        boronGuiNeeds.swapchainExtent = vulkan->getSwapchainExtent();
+        boronGuiNeeds.vulkan.commandPool = vulkan->getCommandPool();
+        boronGuiNeeds.vulkan.graphicsQueue = vulkan->getGraphicsQueue();
+        boronGuiNeeds.vulkan.physicalDevice = vulkan->getPhysicalDevice();
+        boronGuiNeeds.vulkan.swapchainExtent = vulkan->getSwapchainExtent();
         boronGuiNeeds.device.vkDevice = vulkan->getDevice();
-        boronGuiNeeds.renderPass = vulkan->getRenderPass();
-    #endif
+        boronGuiNeeds.vulkan.renderPass = vulkan->getRenderPass();
+    }
 
-    #if DIRECTX11 == 1
-        Dx11Renderer* dx11 = dynamic_cast<Dx11Renderer*>(window.getGraphics().get());
+    #ifdef BGE_WIN
+        if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
+            Dx11Renderer* dx11 = dynamic_cast<Dx11Renderer*>(window.getGraphics().get());
 
-        boronGuiNeeds.device.dx11Device = dx11->getDevice();
-        boronGuiNeeds.deviceContext = dx11->getContext();
-        boronGuiNeeds.swapChain = dx11->getSwapchain();
+            boronGuiNeeds.device.dx11Device = dx11->getDevice();
+            boronGuiNeeds.dx11.deviceContext = dx11->getContext();
+            boronGuiNeeds.dx11.swapChain = dx11->getSwapchain();
+        }
     #endif
 
     BoronGui::InitBoronGui(boronGuiNeeds);

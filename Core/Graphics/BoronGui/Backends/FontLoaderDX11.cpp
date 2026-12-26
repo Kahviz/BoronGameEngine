@@ -1,11 +1,11 @@
 #include "FontLoaderDX11.h"
 
-#include "Logger/Logger.h"
-#include "BGE_ASSERTS.h"
-
 #include <vector>
 
-#if DIRECTX11 == 1
+#include "Logger/Logger.h"
+#include "BGE_ASSERTS.h"
+#include "BoronGui.h"
+
 bool Borongui::FontLoaderDX11::ILoad(Borongui::FontLoadingStruct& p_fontLoadingStruct) {
     m_fontLoadingStruct = p_fontLoadingStruct;
 
@@ -42,11 +42,11 @@ bool Borongui::FontLoaderDX11::CreateFontTexture() {
     data.SysMemPitch = m_fontLoadingStruct.font->getAtlasSize().x * sizeof(uint8_t);
     data.SysMemSlicePitch = 0;
 
-    if (!BGE_ASSERT_HRESULT(m_fontLoadingStruct.device->CreateTexture2D(&desc, &data, &m_fontTexture), "Failed to create fontTexture")) {
+    if (!BGE_ASSERT_HRESULT(BoronGui::getBackend()->getBoronGuiNeeds().device.dx11Device->CreateTexture2D(&desc, &data, &m_fontTexture), "Failed to create fontTexture")) {
         return false;
     }
 
-    if (!BGE_ASSERT_HRESULT(m_fontLoadingStruct.device->CreateShaderResourceView(m_fontTexture.Get(), nullptr, &m_fontTextureSRV),"Failed to create srv for font")) {
+    if (!BGE_ASSERT_HRESULT(BoronGui::getBackend()->getBoronGuiNeeds().device.dx11Device->CreateShaderResourceView(m_fontTexture.Get(), nullptr, &m_fontTextureSRV),"Failed to create srv for font")) {
         return false;
     }
 
@@ -60,4 +60,3 @@ ID3D11ShaderResourceView& Borongui::FontLoaderDX11::getFontTextureSRV() const {
 const Borongui::FontLoadingStruct& Borongui::FontLoaderDX11::getFontLoadingStruct() const {
     return m_fontLoadingStruct;
 }
-#endif

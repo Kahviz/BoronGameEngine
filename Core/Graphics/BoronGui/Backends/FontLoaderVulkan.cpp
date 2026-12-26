@@ -90,7 +90,7 @@ bool Borongui::FontLoaderVulkan::CreateFontTexture() {
     VkMemoryAllocateInfo allocationInfo{};
 
     allocationInfo.allocationSize = memoryRequirements.size;
-    allocationInfo.memoryTypeIndex = FindMemoryType(memoryRequirements.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, BoronGui::getBackend()->getBoronGuiNeeds().physicalDevice);
+    allocationInfo.memoryTypeIndex = FindMemoryType(memoryRequirements.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, BoronGui::getBackend()->getBoronGuiNeeds().vulkan.physicalDevice);
     allocationInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
     allocationInfo.pNext = nullptr;
 
@@ -122,7 +122,7 @@ bool Borongui::FontLoaderVulkan::CreateFontTexture() {
     VkBuffer stagingBuffer{};
     VkDeviceMemory stagingBufferMemory{};
 
-    if (!CreateBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, stagingBuffer, stagingBufferMemory, BoronGui::getBackend()->getBoronGuiNeeds().device.vkDevice, BoronGui::getBackend()->getBoronGuiNeeds().physicalDevice)) {
+    if (!CreateBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, stagingBuffer, stagingBufferMemory, BoronGui::getBackend()->getBoronGuiNeeds().device.vkDevice, BoronGui::getBackend()->getBoronGuiNeeds().vulkan.physicalDevice)) {
         return false;
     }
 
@@ -134,7 +134,7 @@ bool Borongui::FontLoaderVulkan::CreateFontTexture() {
     memcpy(data, m_fontLoadingStruct.font->getAtlasPixels().data(), static_cast<size_t>(bufferSize));
     vkUnmapMemory(BoronGui::getBackend()->getBoronGuiNeeds().device.vkDevice, stagingBufferMemory);
     
-    VkCommandBuffer commandBuffer = BeginSingleTimeCommands(BoronGui::getBackend()->getBoronGuiNeeds().commandPool, BoronGui::getBackend()->getBoronGuiNeeds().device.vkDevice);
+    VkCommandBuffer commandBuffer = BeginSingleTimeCommands(BoronGui::getBackend()->getBoronGuiNeeds().vulkan.commandPool, BoronGui::getBackend()->getBoronGuiNeeds().device.vkDevice);
     
     TransitionImageLayout(commandBuffer, VK_FORMAT_R8_UNORM, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, m_fontImage);
     
@@ -142,7 +142,7 @@ bool Borongui::FontLoaderVulkan::CreateFontTexture() {
     
     TransitionImageLayout(commandBuffer, VK_FORMAT_R8_UNORM, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, m_fontImage);
 
-    EndSingleTimeCommands(commandBuffer, BoronGui::getBackend()->getBoronGuiNeeds().graphicsQueue, BoronGui::getBackend()->getBoronGuiNeeds().device.vkDevice, BoronGui::getBackend()->getBoronGuiNeeds().commandPool);
+    EndSingleTimeCommands(commandBuffer, BoronGui::getBackend()->getBoronGuiNeeds().vulkan.graphicsQueue, BoronGui::getBackend()->getBoronGuiNeeds().device.vkDevice, BoronGui::getBackend()->getBoronGuiNeeds().vulkan.commandPool);
     
     VkSamplerCreateInfo samplerInfo{};
 

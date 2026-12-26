@@ -1,22 +1,25 @@
 #pragma once
 
-#include "Logger/Logger.h"
 #include <format>
 #include <string>
 #include <source_location>
-#include "GLOBALS.h"
 
+#include <vulkan/vulkan.h>
+
+#include "Logger/Logger.h"
 #include "BoronPlatform.h"
+#include "GraphicsAPI.h"
 
 #ifdef BGE_WIN
 	#include <comdef.h>
 #endif
 
-#include <vulkan/vulkan.h>
 
+class BGE_ASSERTS {
+public:
 #ifdef _DEBUG
 	template<typename T>
-	bool BGE_ASSERT_PTR_IMPL(
+	static bool BGE_ASSERT_PTR_IMPL(
 		const T& ptr,
 		const std::string& message,
 		const std::source_location& location = std::source_location::current())
@@ -40,7 +43,7 @@
 	}
 
 	template<typename T>
-	bool BGE_ASSERT_CONDITION_IMPL(T&& condition, const std::string& message,
+	static bool BGE_ASSERT_CONDITION_IMPL(T&& condition, const std::string& message,
 		const std::string& conditionStr,
 		const std::source_location& location = std::source_location::current()) {
 		if (!condition) {
@@ -57,7 +60,7 @@
 
 
 	template<typename Result>
-	bool BGE_ASSERT_VKRESULT_IMPL(Result result, const std::string& message,
+	static bool BGE_ASSERT_VKRESULT_IMPL(Result result, const std::string& message,
 		const std::string& conditionStr = "",
 		const std::source_location& location = std::source_location::current()) {
 
@@ -93,14 +96,15 @@
 		return true;
 	}
 
-	template<typename HResult>
-	bool BGE_ASSERT_HRESULT_IMPL(
-		HResult result,
+
+#ifdef BGE_WIN
+	static bool BGE_ASSERT_HRESULT_IMPL(
+		HRESULT result,
 		const std::string& message,
 		const std::string& conditionStr = "",
 		const std::source_location& location = std::source_location::current())
 	{
-		#if DIRECTX11 == 1
+		if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
 			if (FAILED(result)) {
 				_com_error err(result);
 				std::string errorName = err.ErrorMessage();
@@ -121,13 +125,14 @@
 
 				return false;
 			}
-
-		#endif
+		}
 
 		return true;
 	}
+#endif
+
 	template<typename T>
-	bool BGE_ASSERT_VK_HANDLE_IMPL(T handle, const std::string& message,
+	static bool BGE_ASSERT_VK_HANDLE_IMPL(T handle, const std::string& message,
 		const std::source_location& location = std::source_location::current()) {
 
 		if (handle == VK_NULL_HANDLE) {
@@ -143,23 +148,29 @@
 	}
 
 	#define BGE_VK_ASSERT(handle, message) \
-		BGE_ASSERT_VK_HANDLE_IMPL(handle, message)
+			BGE_ASSERTS::BGE_ASSERT_VK_HANDLE_IMPL(handle, message)
 
 	#define BGE_ASSERT(condition, message) \
-		BGE_ASSERT_CONDITION_IMPL(condition, message, #condition)
+			BGE_ASSERTS::BGE_ASSERT_CONDITION_IMPL(condition, message, #condition)
 
 	#define BGE_ASSERT_PTR(ptr, message) \
-		BGE_ASSERT_PTR_IMPL(ptr, message)
+			BGE_ASSERTS::BGE_ASSERT_PTR_IMPL(ptr, message)
 
 	#define BGE_ASSERT_VKRESULT(VkResult, message) \
-		BGE_ASSERT_VKRESULT_IMPL(VkResult, message, #VkResult)
+			BGE_ASSERTS::BGE_ASSERT_VKRESULT_IMPL(VkResult, message, #VkResult)
 
+	#ifdef BGE_WIN
 	#define BGE_ASSERT_HRESULT(HResult, message) \
-		BGE_ASSERT_HRESULT_IMPL(HResult, message, #HResult)
-#else
+			BGE_ASSERTS::BGE_ASSERT_HRESULT_IMPL(HResult, message, #HResult)
+	#else
+	#define BGE_ASSERT_HRESULT(expr, message) ((void)(expr), true )
+	#endif
+
+	#else
 	#define BGE_ASSERT_VKRESULT(expr, message) ((void)(expr), true )
 	#define BGE_VK_ASSERT(handle, message) ((void)(handle), true )
 	#define BGE_ASSERT(condition, message) ((void)(condition), true )
 	#define BGE_ASSERT_HRESULT(expr, message) ((void)(expr), true )
 	#define BGE_ASSERT_PTR(ptr, message) ((void)(ptr), true )
-#endif
+	#endif
+};

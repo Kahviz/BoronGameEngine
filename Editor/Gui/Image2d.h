@@ -30,6 +30,6 @@ private:
 	#endif
 
 	#if DIRECTX11 == 1
-		ComPtr<ID3D11ShaderResourceView> srv;
+		Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srv;
 	#endif
 };

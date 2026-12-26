@@ -4,7 +4,8 @@
 #include "Backends/IBackend.h"
 
 #include "Mouse/Mouse.h"
-#include <FontDrawingStruct.h>
+#include "FontDrawingStruct.h"
+#include "GraphicsAPI.h"
 
 std::vector<Borongui::Widget*> BoronGui::s_widgets{};
 
@@ -25,19 +26,21 @@ void BoronGui::UpdatePerFrameOBJ(Borongui::PerFrameStruct& p_perFrameStuct) {
 }
 
 void BoronGui::InitBoronGui(Borongui::BoronGuiNeedsStruct& p_boronGuiNeeds) {
-	bool Inited = false;
+	bool inited = false;
 
-	#if VULKAN == 1
+    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
         s_backend = std::make_unique<Borongui::BoronGui_implVulkan>();
-		Inited = true;
-	#endif
+        inited = true;
+    }
+    
+    #ifdef BGE_WIN
+        if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
+            s_backend = std::make_unique<Borongui::BoronGui_implDX11>();
+            inited = true;
+        }
+    #endif
 
-	#if DIRECTX11 == 1
-        s_backend = std::make_unique<Borongui::BoronGui_implDX11>();
-        Inited = true;
-	#endif
-
-	if (Inited) {
+	if (inited) {
         s_backend->SetBoronGuiNeeds(p_boronGuiNeeds);
         s_backend->Init();
         s_inited = true;
@@ -227,10 +230,6 @@ void BoronGui::DrawWidgets() {
             }
 
             Borongui::FontLoadingStruct fontLoadingStruct{};
-
-            #if DIRECTX11 == 1
-                fontLoadingStruct.device = s_backend->getBoronGuiNeeds().device.dx11Device.Get();
-            #endif
 
             fontLoadingStruct.font = &text->getFont();
 

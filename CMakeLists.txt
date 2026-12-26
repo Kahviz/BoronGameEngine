@@ -315,7 +315,7 @@ add_executable(BoronEngine
     "Core/Graphics/BoronGui/Widgets/InputFrame.cpp"
     "Core/Misc/Timer/Timer.h" 
     "Core/Misc/Timer/Timer.cpp"
-    "Core/Graphics/GraphicsDevice.h")
+    "Core/Graphics/GraphicsDevice.h" )
 
 if(WIN32)
     target_sources(BoronEngine PRIVATE        

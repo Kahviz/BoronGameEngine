@@ -13,8 +13,6 @@
 #ifdef BGE_WIN
 #include <d3d11.h>
 #include <wrl/client.h>
-
-using Microsoft::WRL::ComPtr;
 #endif
 
 #include "vulkan/vulkan.h"
@@ -40,11 +38,11 @@ public:
         return pTexture.GetAddressOf();
     }
 
-    const ComPtr<ID3D11ShaderResourceView>& GetTextureComPtr() const {
+    const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& GetTextureComPtr() const {
         return pTexture;
     }
 
-    ComPtr<ID3D11ShaderResourceView>& GetTextureComPtr() {
+    Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& GetTextureComPtr() {
         return pTexture;
     }
 #endif
@@ -84,7 +82,7 @@ public:
 private:
     bool m_loaded = false;
 #ifdef BGE_WIN
-    ComPtr<ID3D11ShaderResourceView> pTexture = nullptr;
+    Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> pTexture = nullptr;
 #endif
     VkImage m_image = VK_NULL_HANDLE;
     VkDeviceMemory m_imageMemory = VK_NULL_HANDLE;

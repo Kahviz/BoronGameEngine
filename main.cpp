@@ -23,19 +23,19 @@ int main() {
         GraphicsAPI::setGraphicsAPIType(GraphicsAPIType::Vulkan);
     #endif
 
-    #if VULKAN == 1
-        #if DIRECTX11 == 1
+    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
+        if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
             CreateError("Cannot have multiple graphicsbackends at once");
             return -1;
-        #endif
-    #endif
+        }
+    }
 
-    #if VULKAN == 0
-        #if DIRECTX11 == 0
+    if (GraphicsAPI::getGraphicsAPIType() != GraphicsAPIType::DirectX11) {
+        if (GraphicsAPI::getGraphicsAPIType() != GraphicsAPIType::Vulkan) {
             CreateError("You have to have one graphics backend");
-            return -1;
-        #endif
-    #endif
+            return -2;
+        }
+    }
 
     MakeFiles mf;
     mf.MakeAPPDATAFolders();
@@ -55,12 +55,12 @@ int main() {
         engine.EngineRun();
     }
     catch (const std::exception& e) {
-        std::cerr << "\033[1;31m[ERROR]\033[0m " << e.what() << std::endl;
-        return -5;
+        CreateError(e.what());
+        return -3;
     }
     catch (...) {
-        std::cerr << "\033[1;31m[ERROR]\033[0m Unknown exception occurred!" << std::endl;
-        return -6;
+        CreateError("Unknown exception happened view logs for more information");
+        return -4;
     }
 
     std::string WaitTimeString = std::format("Waiting For {} second(s) before closing!", WaitTime);

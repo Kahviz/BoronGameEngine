@@ -88,9 +88,9 @@ bool Borongui::FontRendererVulkan::DrawText(const Borongui::FontDrawingStruct& p
     }
 
     if (m_currentIndexCount != 0) {
-        Bind(boronGuiNeeds.commandBuffer);
-        BindBuffers(boronGuiNeeds.commandBuffer);
-        Draw(boronGuiNeeds.commandBuffer);
+        Bind(boronGuiNeeds.vulkan.commandBuffer);
+        BindBuffers(boronGuiNeeds.vulkan.commandBuffer);
+        Draw(boronGuiNeeds.vulkan.commandBuffer);
     }
 
 	return true;
@@ -131,7 +131,7 @@ void Borongui::FontRendererVulkan::DrawBatch() {
     }
 
     Borongui::BoronGuiNeedsStruct needs = BoronGui::getBackend()->getBoronGuiNeeds();
-    VkCommandBuffer commandBuffer = needs.commandBuffer;
+    VkCommandBuffer commandBuffer = needs.vulkan.commandBuffer;
 
     m_viewportPushConstant.viewportSize = {
         static_cast<float>(screen_width),
@@ -156,19 +156,19 @@ void Borongui::FontRendererVulkan::UploadBatch() {
     const VkDeviceSize indexSize = m_batchIndices.size() * sizeof(uint32_t);
 
     if (!m_vertexBuffer.isCreated() || !m_indexBuffer.isCreated()) {
-        m_vertexBuffer.Create(needs.device.vkDevice, needs.physicalDevice, vertexSize, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
-        m_indexBuffer.Create(needs.device.vkDevice, needs.physicalDevice, indexSize, VK_BUFFER_USAGE_INDEX_BUFFER_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+        m_vertexBuffer.Create(needs.device.vkDevice, needs.vulkan.physicalDevice, vertexSize, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+        m_indexBuffer.Create(needs.device.vkDevice, needs.vulkan.physicalDevice, indexSize, VK_BUFFER_USAGE_INDEX_BUFFER_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
         m_vertexCapacity = vertexSize;
         m_indexCapacity = indexSize;
     }
     else {
         if (vertexSize > m_vertexCapacity) {
             m_vertexCapacity = vertexSize * 2;
-            m_vertexBuffer.Resize(m_vertexCapacity, needs.commandPool, needs.graphicsQueue);
+            m_vertexBuffer.Resize(m_vertexCapacity, needs.vulkan.commandPool, needs.vulkan.graphicsQueue);
         }
         if (indexSize > m_indexCapacity) {
             m_indexCapacity = indexSize * 2;
-            m_indexBuffer.Resize(m_indexCapacity, needs.commandPool, needs.graphicsQueue);
+            m_indexBuffer.Resize(m_indexCapacity, needs.vulkan.commandPool, needs.vulkan.graphicsQueue);
         }
     }
 
@@ -180,7 +180,7 @@ bool Borongui::FontRendererVulkan::createPipeline() {
 	CreateInfo("Initing VulkanPipeline for text");
 
 	VkDevice device = BoronGui::getBackend()->getBoronGuiNeeds().device.vkDevice;
-	VkRenderPass renderPass = BoronGui::getBackend()->getBoronGuiNeeds().renderPass;
+	VkRenderPass renderPass = BoronGui::getBackend()->getBoronGuiNeeds().vulkan.renderPass;
 
 	auto vertShaderCode = ReadShader(TextVertexShader);
 	auto fragShaderCode = ReadShader(TextFragmentShader);
@@ -375,10 +375,10 @@ bool Borongui::FontRendererVulkan::createBuffers(const Borongui::TextLayout& p_t
     const VkDeviceSize vertexSize = p_textLayout.getVertices().size() * sizeof(FontVertex);
     const VkDeviceSize indexSize = p_textLayout.getIndices().size() * sizeof(uint32_t);
 
-    if (!m_vertexBuffer.Create(boronGuiNeeds.device.vkDevice, boronGuiNeeds.physicalDevice, vertexSize, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)) {
+    if (!m_vertexBuffer.Create(boronGuiNeeds.device.vkDevice, boronGuiNeeds.vulkan.physicalDevice, vertexSize, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)) {
         CreateError("Failed to create vertexBuffer");
     }
-    if (!m_indexBuffer.Create(boronGuiNeeds.device.vkDevice, boronGuiNeeds.physicalDevice, indexSize, VK_BUFFER_USAGE_INDEX_BUFFER_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)) {
+    if (!m_indexBuffer.Create(boronGuiNeeds.device.vkDevice, boronGuiNeeds.vulkan.physicalDevice, indexSize, VK_BUFFER_USAGE_INDEX_BUFFER_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)) {
         CreateError("Failed to create indexBuffer");
     }
 
@@ -462,9 +462,9 @@ bool Borongui::FontRendererVulkan::UploadText(const Borongui::TextLayout& p_text
         createBuffers(p_textLayout);
     }
     else if (lastVertexSize != vertexSize || lastIndexSize != indexSize) [[unlikely]] {
-        m_vertexBuffer.Resize(vertexSize, boronGuiNeeds.commandPool, boronGuiNeeds.graphicsQueue);
+        m_vertexBuffer.Resize(vertexSize, boronGuiNeeds.vulkan.commandPool, boronGuiNeeds.vulkan.graphicsQueue);
 
-        m_indexBuffer.Resize(indexSize, boronGuiNeeds.commandPool, boronGuiNeeds.graphicsQueue);
+        m_indexBuffer.Resize(indexSize, boronGuiNeeds.vulkan.commandPool, boronGuiNeeds.vulkan.graphicsQueue);
     }
 
     m_vertexBuffer.UploadData(p_textLayout.getVertices().data(), vertexSize);
@@ -484,8 +484,8 @@ void Borongui::FontRendererVulkan::Bind(VkCommandBuffer p_commandBuffer) {
     VkViewport viewport{};
     viewport.x = 0.0f;
     viewport.y = 0.0f;
-    viewport.width = (float)boronGuiNeeds.swapchainExtent.width;
-    viewport.height = (float)boronGuiNeeds.swapchainExtent.height;
+    viewport.width = (float)boronGuiNeeds.vulkan.swapchainExtent.width;
+    viewport.height = (float)boronGuiNeeds.vulkan.swapchainExtent.height;
     viewport.minDepth = 0.0f;
     viewport.maxDepth = 1.0f;
     vkCmdSetViewport(p_commandBuffer, 0, 1, &viewport);
@@ -493,7 +493,7 @@ void Borongui::FontRendererVulkan::Bind(VkCommandBuffer p_commandBuffer) {
     VkRect2D scissor{};
 
     scissor.offset = { 0, 0 };
-    scissor.extent = boronGuiNeeds.swapchainExtent;
+    scissor.extent = boronGuiNeeds.vulkan.swapchainExtent;
     vkCmdSetScissor(p_commandBuffer, 0, 1, &scissor);
 
     vkCmdBindDescriptorSets(p_commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, m_pipelineLayout, 0, 1, &m_descriptorSet, 0, nullptr);

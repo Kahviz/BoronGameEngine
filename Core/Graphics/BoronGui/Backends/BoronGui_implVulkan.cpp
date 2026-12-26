@@ -36,15 +36,15 @@ void Borongui::BoronGui_implVulkan::SetupRenderState(VkCommandBuffer commandBuff
     vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, s_graphicsPipeline);
 
     VkViewport viewport{};
-    viewport.height = s_boronGuiNeeds.swapchainExtent.height;
-    viewport.width = s_boronGuiNeeds.swapchainExtent.width;
+    viewport.height = s_boronGuiNeeds.vulkan.swapchainExtent.height;
+    viewport.width = s_boronGuiNeeds.vulkan.swapchainExtent.width;
     viewport.minDepth = 0.0f;
     viewport.maxDepth = 1.0f;
 
     vkCmdSetViewport(commandBuffer, 0, 1, &viewport);
 
     VkRect2D scissor{};
-    scissor.extent = { s_boronGuiNeeds.swapchainExtent.width, s_boronGuiNeeds.swapchainExtent.height };
+    scissor.extent = { s_boronGuiNeeds.vulkan.swapchainExtent.width, s_boronGuiNeeds.vulkan.swapchainExtent.height };
 
     vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
 
@@ -199,8 +199,8 @@ void Borongui::BoronGui_implVulkan::allocateDescriptorSet() {
 }
 
 void Borongui::BoronGui_implVulkan::ReSizeViewport(GPUVector2 p_newSize) {
-    s_boronGuiNeeds.swapchainExtent.width = static_cast<uint32_t>(p_newSize.x);
-    s_boronGuiNeeds.swapchainExtent.height = static_cast<uint32_t>(p_newSize.y);
+    s_boronGuiNeeds.vulkan.swapchainExtent.width = static_cast<uint32_t>(p_newSize.x);
+    s_boronGuiNeeds.vulkan.swapchainExtent.height = static_cast<uint32_t>(p_newSize.y);
 }
 
 void Borongui::BoronGui_implVulkan::SetBoronGuiNeeds(Borongui::BoronGuiNeedsStruct& p_boronGuiNeeds) {
@@ -213,7 +213,7 @@ Borongui::BoronGuiNeedsStruct& Borongui::BoronGui_implVulkan::getBoronGuiNeeds()
 
 void Borongui::BoronGui_implVulkan::UpdatePerFrameOBJ(Borongui::PerFrameStruct& p_perFrameStuct) {
     s_commandBuffer = p_perFrameStuct.commandBuffer;
-    s_boronGuiNeeds.commandBuffer = p_perFrameStuct.commandBuffer;
+    s_boronGuiNeeds.vulkan.commandBuffer = p_perFrameStuct.commandBuffer;
 }
 
 void Borongui::BoronGui_implVulkan::UploadBatch(const std::vector<Vertex2d>& p_vertices, const std::vector<uint32_t>& p_indices) {
@@ -222,7 +222,7 @@ void Borongui::BoronGui_implVulkan::UploadBatch(const std::vector<Vertex2d>& p_v
         return;
     }
 
-    s_globalPushConstant.viewportSize = {static_cast<float>(s_boronGuiNeeds.swapchainExtent.width), static_cast<float>(s_boronGuiNeeds.swapchainExtent.height)};
+    s_globalPushConstant.viewportSize = {static_cast<float>(s_boronGuiNeeds.vulkan.swapchainExtent.width), static_cast<float>(s_boronGuiNeeds.vulkan.swapchainExtent.height)};
 
     vkCmdPushConstants(s_commandBuffer, s_pipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(GlobalPushConstant), &s_globalPushConstant);
 
@@ -239,7 +239,7 @@ void Borongui::BoronGui_implVulkan::UploadBatch(const std::vector<Vertex2d>& p_v
     if (!buffersCreated) [[unlikely]] {
         s_vkBuffer.Create(
             s_boronGuiNeeds.device.vkDevice,
-            s_boronGuiNeeds.physicalDevice,
+            s_boronGuiNeeds.vulkan.physicalDevice,
             vertexSize,
             VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
             VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
@@ -248,7 +248,7 @@ void Borongui::BoronGui_implVulkan::UploadBatch(const std::vector<Vertex2d>& p_v
 
         s_vkBufferIndex.Create(
             s_boronGuiNeeds.device.vkDevice,
-            s_boronGuiNeeds.physicalDevice,
+            s_boronGuiNeeds.vulkan.physicalDevice,
             indexSize,
             VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
             VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
@@ -257,8 +257,8 @@ void Borongui::BoronGui_implVulkan::UploadBatch(const std::vector<Vertex2d>& p_v
 
     }
     else if (lastVertexSize != vertexSize || lastIndexSize != indexSize) [[unlikely]] {
-        s_vkBuffer.Resize(vertexSize, s_boronGuiNeeds.commandPool, s_boronGuiNeeds.graphicsQueue);
-        s_vkBufferIndex.Resize(indexSize, s_boronGuiNeeds.commandPool, s_boronGuiNeeds.graphicsQueue);
+        s_vkBuffer.Resize(vertexSize, s_boronGuiNeeds.vulkan.commandPool, s_boronGuiNeeds.vulkan.graphicsQueue);
+        s_vkBufferIndex.Resize(indexSize, s_boronGuiNeeds.vulkan.commandPool, s_boronGuiNeeds.vulkan.graphicsQueue);
     }
 
     s_vkBuffer.UploadData(p_vertices.data(), vertexSize);
@@ -432,7 +432,7 @@ bool Borongui::BoronGui_implVulkan::InitPipeline() {
     pipelineInfo.pColorBlendState = &colorBlending;
     pipelineInfo.pDynamicState = &dynamicState;
     pipelineInfo.layout = s_pipelineLayout;
-    pipelineInfo.renderPass = s_boronGuiNeeds.renderPass;
+    pipelineInfo.renderPass = s_boronGuiNeeds.vulkan.renderPass;
     pipelineInfo.subpass = 0;
 
     if (!BGE_ASSERT_VKRESULT(vkCreateGraphicsPipelines(s_boronGuiNeeds.device.vkDevice, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &s_graphicsPipeline), "Failed to create graphics pipeline!")) {

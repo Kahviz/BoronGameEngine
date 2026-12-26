@@ -1,8 +1,5 @@
 #include "FontRendererDX11.h"
 
-#include "GLOBALS.h"
-
-#if DIRECTX11 == 1
 #include "BGE_ASSERTS.h"
 
 #include "BoronGui.h"
@@ -88,7 +85,7 @@ bool Borongui::FontRendererDX11::UploadText(const Borongui::TextLayout& p_textLa
         }
     }
 
-    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext.Get();
+    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().dx11.deviceContext;
 
     if (!context) {
         CreateError("Context is doesnt exist");
@@ -160,7 +157,7 @@ bool Borongui::FontRendererDX11::DrawText(const FontDrawingStruct& p_fontDrawing
 }
 
 bool Borongui::FontRendererDX11::BindShaders() {
-    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext.Get();
+    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().dx11.deviceContext;
 
     if (!context) {
         CreateError("Context is doesnt exist");
@@ -174,7 +171,7 @@ bool Borongui::FontRendererDX11::BindShaders() {
 }
 
 bool Borongui::FontRendererDX11::BindInputLayout() {
-    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext.Get();
+    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().dx11.deviceContext;
 
     if (!context) {
         CreateError("Context is doesnt exist");
@@ -187,7 +184,7 @@ bool Borongui::FontRendererDX11::BindInputLayout() {
 }
 
 bool Borongui::FontRendererDX11::BindBuffers() {
-    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext.Get();
+    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().dx11.deviceContext;
 
     if (!context) {
         CreateError("Context is doesnt exist");
@@ -208,7 +205,7 @@ bool Borongui::FontRendererDX11::BindBuffers() {
 }
 
 bool Borongui::FontRendererDX11::BindFontTexture(const Borongui::FontLoaderDX11& p_fontLoader) {
-    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext.Get();
+    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().dx11.deviceContext;
 
     if (!context) {
         CreateError("Context is doesnt exist");
@@ -228,7 +225,7 @@ bool Borongui::FontRendererDX11::BindFontTexture(const Borongui::FontLoaderDX11&
 }
 
 bool Borongui::FontRendererDX11::BindSampler() {
-    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext.Get();
+    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().dx11.deviceContext;
 
     if (!context) {
         CreateError("Context is doesnt exist");
@@ -240,7 +237,7 @@ bool Borongui::FontRendererDX11::BindSampler() {
 }
 
 bool Borongui::FontRendererDX11::Draw() {
-    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext.Get();
+    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().dx11.deviceContext;
 
     if (!context) {
         CreateError("Context doesnt exist");
@@ -253,7 +250,7 @@ bool Borongui::FontRendererDX11::Draw() {
 }
 
 bool Borongui::FontRendererDX11::UpdateConstantBuffers() {
-    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext.Get();
+    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().dx11.deviceContext;
 
     if (!context) {
         CreateError("Context is doesnt exist");
@@ -363,7 +360,7 @@ void Borongui::FontRendererDX11::DrawBatch() {
 
 bool Borongui::FontRendererDX11::UploadBatch() {
     ID3D11Device* device = BoronGui::getBackend()->getBoronGuiNeeds().device.dx11Device.Get();
-    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().deviceContext.Get();
+    ID3D11DeviceContext* context = BoronGui::getBackend()->getBoronGuiNeeds().dx11.deviceContext;
 
     const UINT vertexSize = static_cast<UINT>(m_batchVertices.size() * sizeof(FontVertex));
     const UINT indexSize = static_cast<UINT>(m_batchIndices.size() * sizeof(uint32_t));
@@ -561,4 +558,3 @@ bool Borongui::FontRendererDX11::CreateSamplerState() {
 
     return true;
 }
-#endif

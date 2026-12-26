@@ -214,8 +214,7 @@ bool VulkanRender::Init(GLFWwindow* window) {
     return true;
 }
 
-VulkanRender::VulkanRender()
-{
+VulkanRender::VulkanRender() {
 }
 
 VulkanRender::~VulkanRender()

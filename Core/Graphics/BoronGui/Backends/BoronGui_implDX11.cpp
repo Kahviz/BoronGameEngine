@@ -5,39 +5,41 @@
 #include "IBackend.h"
 #include "GuiTexture/GuiTextureManager.h"
 
-#if DIRECTX11 == 1
 Borongui::BoronGuiNeedsStruct Borongui::BoronGui_implDX11::s_boronGuiNeeds{};
 
-ComPtr<ID3D11Buffer> Borongui::BoronGui_implDX11::s_vertexBuffer{};
-ComPtr<ID3D11Buffer> Borongui::BoronGui_implDX11::s_indexBuffer{};
+Microsoft::WRL::ComPtr<ID3D11Buffer> Borongui::BoronGui_implDX11::s_vertexBuffer{};
+Microsoft::WRL::ComPtr<ID3D11Buffer> Borongui::BoronGui_implDX11::s_indexBuffer{};
 
-ComPtr<ID3D11InputLayout> Borongui::BoronGui_implDX11::s_inputLayout{};
+Microsoft::WRL::ComPtr<ID3D11InputLayout> Borongui::BoronGui_implDX11::s_inputLayout{};
 
-ComPtr<ID3D11VertexShader> Borongui::BoronGui_implDX11::s_vertexShader{};
-ComPtr<ID3D11PixelShader> Borongui::BoronGui_implDX11::s_pixelShader{};
+Microsoft::WRL::ComPtr<ID3D11VertexShader> Borongui::BoronGui_implDX11::s_vertexShader{};
+Microsoft::WRL::ComPtr<ID3D11PixelShader> Borongui::BoronGui_implDX11::s_pixelShader{};
 
-ComPtr<ID3DBlob> Borongui::BoronGui_implDX11::s_vertexShaderBlob{};
-ComPtr<ID3DBlob> Borongui::BoronGui_implDX11::s_pixelShaderBlob{};
+Microsoft::WRL::ComPtr<ID3DBlob> Borongui::BoronGui_implDX11::s_vertexShaderBlob{};
+Microsoft::WRL::ComPtr<ID3DBlob> Borongui::BoronGui_implDX11::s_pixelShaderBlob{};
 
-ComPtr<ID3D11BlendState> Borongui::BoronGui_implDX11::s_blendState{};
+Microsoft::WRL::ComPtr<ID3D11BlendState> Borongui::BoronGui_implDX11::s_blendState{};
 
-ComPtr<ID3D11RasterizerState> Borongui::BoronGui_implDX11::s_rasterizerState{};
+Microsoft::WRL::ComPtr<ID3D11RasterizerState> Borongui::BoronGui_implDX11::s_rasterizerState{};
 
 UINT Borongui::BoronGui_implDX11::s_indexCount{};
 
-ComPtr<ID3D11Buffer> Borongui::BoronGui_implDX11::s_viewportConstantBuffer{};
+Microsoft::WRL::ComPtr<ID3D11Buffer> Borongui::BoronGui_implDX11::s_viewportConstantBuffer{};
 
 GPUVector2 Borongui::BoronGui_implDX11::s_viewportSize{};
 
-std::vector<ComPtr<ID3D11ShaderResourceView>> Borongui::BoronGui_implDX11::s_textures{};
-ComPtr<ID3D11SamplerState> Borongui::BoronGui_implDX11::s_samplerState{};
+std::vector<Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>> Borongui::BoronGui_implDX11::s_textures{};
+Microsoft::WRL::ComPtr<ID3D11SamplerState> Borongui::BoronGui_implDX11::s_samplerState{};
 
-ComPtr<ID3D11DepthStencilState> Borongui::BoronGui_implDX11::s_depthStencilState{};
+Microsoft::WRL::ComPtr<ID3D11DepthStencilState> Borongui::BoronGui_implDX11::s_depthStencilState{};
+
+#include <d3dcompiler.h>
+#pragma comment(lib, "d3dcompiler.lib")
 
 void Borongui::BoronGui_implDX11::Init() {
     CreateInfo("Initing BoronGui DX11 backend!");
 
-    if (!s_boronGuiNeeds.device.dx11Device || !s_boronGuiNeeds.deviceContext) {
+    if (!s_boronGuiNeeds.device.dx11Device || !s_boronGuiNeeds.dx11.deviceContext) {
         CreateError("DX11 Device or Context is nullptr");
         return;
     }
@@ -111,7 +113,7 @@ void Borongui::BoronGui_implDX11::UpdateViewportConstantBuffer(GPUVector2 p_size
 
     D3D11_MAPPED_SUBRESOURCE mapped{};
     
-    BGE_ASSERT_HRESULT(s_boronGuiNeeds.deviceContext->Map(
+    BGE_ASSERT_HRESULT(s_boronGuiNeeds.dx11.deviceContext->Map(
         s_viewportConstantBuffer.Get(),
         0,
         D3D11_MAP_WRITE_DISCARD,
@@ -121,11 +123,11 @@ void Borongui::BoronGui_implDX11::UpdateViewportConstantBuffer(GPUVector2 p_size
 
     memcpy(mapped.pData, &p_size, sizeof(GPUVector2));
 
-    s_boronGuiNeeds.deviceContext->Unmap(s_viewportConstantBuffer.Get(), 0);
+    s_boronGuiNeeds.dx11.deviceContext->Unmap(s_viewportConstantBuffer.Get(), 0);
 
     ID3D11Buffer* buffer = s_viewportConstantBuffer.Get();
 
-    s_boronGuiNeeds.deviceContext->VSSetConstantBuffers(0, 1, &buffer);
+    s_boronGuiNeeds.dx11.deviceContext->VSSetConstantBuffers(0, 1, &buffer);
 }
 
 void Borongui::BoronGui_implDX11::InitInputLayout() {
@@ -151,7 +153,7 @@ void Borongui::BoronGui_implDX11::InitInputLayout() {
 }
 
 void Borongui::BoronGui_implDX11::InitShaders() {
-    ComPtr<ID3DBlob> errorBlob{};
+    Microsoft::WRL::ComPtr<ID3DBlob> errorBlob{};
 
     std::filesystem::path vertexShaderPath = std::filesystem::path(BORONGUI_SHADER_DIR) / "DX11" / "VertexShader.hlsl";
     std::filesystem::path pixelShaderPath = std::filesystem::path(BORONGUI_SHADER_DIR) / "DX11" / "PixelShader.hlsl";
@@ -278,7 +280,7 @@ void Borongui::BoronGui_implDX11::SetScissorRect(const BML::Vec2& p_pos, const B
     rect.right = static_cast<LONG>(p_pos.x() + p_size.x());
     rect.bottom = static_cast<LONG>(p_pos.y() + p_size.y());
 
-    s_boronGuiNeeds.deviceContext->RSSetScissorRects(1, &rect);
+    s_boronGuiNeeds.dx11.deviceContext->RSSetScissorRects(1, &rect);
 }
 
 void Borongui::BoronGui_implDX11::ReSizeViewport(GPUVector2 p_newSize) {
@@ -291,7 +293,7 @@ void Borongui::BoronGui_implDX11::ReSizeViewport(GPUVector2 p_newSize) {
     viewport.MinDepth = 0.0f;
     viewport.MaxDepth = 1.0f;
 
-    s_boronGuiNeeds.deviceContext->RSSetViewports(1, &viewport);
+    s_boronGuiNeeds.dx11.deviceContext->RSSetViewports(1, &viewport);
 
     UpdateViewportConstantBuffer(p_newSize);
 }
@@ -319,7 +321,7 @@ void Borongui::BoronGui_implDX11::UploadBatch(const std::vector<Vertex2d>& p_ver
         return;
     }
 
-    BGE_ASSERT_HRESULT(s_boronGuiNeeds.deviceContext->Map(
+    BGE_ASSERT_HRESULT(s_boronGuiNeeds.dx11.deviceContext->Map(
         s_vertexBuffer.Get(),
         0,
         D3D11_MAP_WRITE_DISCARD,
@@ -329,9 +331,9 @@ void Borongui::BoronGui_implDX11::UploadBatch(const std::vector<Vertex2d>& p_ver
 
     memcpy(mappedVertex.pData, p_vertices.data(), p_vertices.size() * sizeof(Vertex2d));
 
-    s_boronGuiNeeds.deviceContext->Unmap(s_vertexBuffer.Get(), 0);
+    s_boronGuiNeeds.dx11.deviceContext->Unmap(s_vertexBuffer.Get(), 0);
 
-    BGE_ASSERT_HRESULT(s_boronGuiNeeds.deviceContext->Map(
+    BGE_ASSERT_HRESULT(s_boronGuiNeeds.dx11.deviceContext->Map(
         s_indexBuffer.Get(),
         0,
         D3D11_MAP_WRITE_DISCARD,
@@ -341,7 +343,7 @@ void Borongui::BoronGui_implDX11::UploadBatch(const std::vector<Vertex2d>& p_ver
 
     memcpy(mappedIndex.pData, p_indices.data(), p_indices.size() * sizeof(uint32_t));
 
-    s_boronGuiNeeds.deviceContext->Unmap(s_indexBuffer.Get(), 0);
+    s_boronGuiNeeds.dx11.deviceContext->Unmap(s_indexBuffer.Get(), 0);
 
     s_indexCount = static_cast<UINT>(p_indices.size());
 
@@ -380,39 +382,39 @@ void Borongui::BoronGui_implDX11::DrawBatch() {
 
     ID3D11Buffer* cb = s_viewportConstantBuffer.Get();
 
-    s_boronGuiNeeds.deviceContext->OMSetDepthStencilState(s_depthStencilState.Get(), 0);
+    s_boronGuiNeeds.dx11.deviceContext->OMSetDepthStencilState(s_depthStencilState.Get(), 0);
 
-    s_boronGuiNeeds.deviceContext->PSSetSamplers(0, 1, s_samplerState.GetAddressOf());
+    s_boronGuiNeeds.dx11.deviceContext->PSSetSamplers(0, 1, s_samplerState.GetAddressOf());
 
-    s_boronGuiNeeds.deviceContext->PSSetShaderResources(0, static_cast<UINT>(s_textures.size()), s_textures.data()->GetAddressOf());
+    s_boronGuiNeeds.dx11.deviceContext->PSSetShaderResources(0, static_cast<UINT>(s_textures.size()), s_textures.data()->GetAddressOf());
 
-    s_boronGuiNeeds.deviceContext->VSSetConstantBuffers(0, 1, &cb);
+    s_boronGuiNeeds.dx11.deviceContext->VSSetConstantBuffers(0, 1, &cb);
 
-    s_boronGuiNeeds.deviceContext->RSSetState(s_rasterizerState.Get());
+    s_boronGuiNeeds.dx11.deviceContext->RSSetState(s_rasterizerState.Get());
 
-    s_boronGuiNeeds.deviceContext->OMSetBlendState(s_blendState.Get(), nullptr, 0xFFFFFFFF);
+    s_boronGuiNeeds.dx11.deviceContext->OMSetBlendState(s_blendState.Get(), nullptr, 0xFFFFFFFF);
 
-    s_boronGuiNeeds.deviceContext->IASetInputLayout(s_inputLayout.Get());
-    s_boronGuiNeeds.deviceContext->IASetVertexBuffers(0, 1, &vertexBuffer, &stride, &offset);
-    s_boronGuiNeeds.deviceContext->IASetIndexBuffer(s_indexBuffer.Get(), DXGI_FORMAT_R32_UINT, 0);
+    s_boronGuiNeeds.dx11.deviceContext->IASetInputLayout(s_inputLayout.Get());
+    s_boronGuiNeeds.dx11.deviceContext->IASetVertexBuffers(0, 1, &vertexBuffer, &stride, &offset);
+    s_boronGuiNeeds.dx11.deviceContext->IASetIndexBuffer(s_indexBuffer.Get(), DXGI_FORMAT_R32_UINT, 0);
 
-    s_boronGuiNeeds.deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    s_boronGuiNeeds.dx11.deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-    s_boronGuiNeeds.deviceContext->VSSetShader(s_vertexShader.Get(), nullptr, 0);
-    s_boronGuiNeeds.deviceContext->PSSetShader(s_pixelShader.Get(), nullptr, 0);
+    s_boronGuiNeeds.dx11.deviceContext->VSSetShader(s_vertexShader.Get(), nullptr, 0);
+    s_boronGuiNeeds.dx11.deviceContext->PSSetShader(s_pixelShader.Get(), nullptr, 0);
 
-    s_boronGuiNeeds.deviceContext->DrawIndexed(s_indexCount, 0, 0);
+    s_boronGuiNeeds.dx11.deviceContext->DrawIndexed(s_indexCount, 0, 0);
 
     ID3D11ShaderResourceView* nullSRV = nullptr;
     std::vector<ID3D11ShaderResourceView*> nullTextures{ s_textures.size(), nullptr };
 
-    s_boronGuiNeeds.deviceContext->PSSetShaderResources(0, static_cast<UINT>(nullTextures.size()), nullTextures.data());
+    s_boronGuiNeeds.dx11.deviceContext->PSSetShaderResources(0, static_cast<UINT>(nullTextures.size()), nullTextures.data());
 
     ID3D11Buffer* nullCB = nullptr;
-    s_boronGuiNeeds.deviceContext->VSSetConstantBuffers(0, 1, &nullCB);
+    s_boronGuiNeeds.dx11.deviceContext->VSSetConstantBuffers(0, 1, &nullCB);
 
-    s_boronGuiNeeds.deviceContext->VSSetShader(nullptr, nullptr, 0);
-    s_boronGuiNeeds.deviceContext->PSSetShader(nullptr, nullptr, 0);
+    s_boronGuiNeeds.dx11.deviceContext->VSSetShader(nullptr, nullptr, 0);
+    s_boronGuiNeeds.dx11.deviceContext->PSSetShader(nullptr, nullptr, 0);
 }
 
 void Borongui::BoronGui_implDX11::Destroy() {
@@ -441,4 +443,3 @@ void Borongui::BoronGui_implDX11::Destroy() {
 
     CreateInfo("Destroy called succelsfully");
 }
-#endif
