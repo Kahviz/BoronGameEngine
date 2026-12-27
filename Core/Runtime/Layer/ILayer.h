@@ -9,7 +9,7 @@ public:
     virtual void onAttach() {}
     virtual void onDetach() {}
 
-    virtual void onUpdate(float p_deltatime) {}
+    virtual void onUpdate(const float& p_deltatime) {}
     virtual void onRender() {}
     virtual void onGuiRender() {}
 
