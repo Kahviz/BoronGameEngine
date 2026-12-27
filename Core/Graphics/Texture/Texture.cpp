@@ -357,6 +357,10 @@ void Texture::DestroyRenderTarget(VkDevice device) {
 }
 
 #ifdef BGE_WIN
+Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& Texture::getTextureComPtr() {
+    return pTexture;
+}
+
 void Texture::SetSRV(ID3D11ShaderResourceView* srv) {
     pTexture = srv;
     m_loaded = true;

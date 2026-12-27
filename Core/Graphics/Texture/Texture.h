@@ -42,9 +42,7 @@ public:
         return pTexture;
     }
 
-    Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& getTextureComPtr() {
-        return pTexture;
-    }
+    Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& getTextureComPtr();
 #endif
 
     VkImageView GetImageView() const { return m_imageView; }
