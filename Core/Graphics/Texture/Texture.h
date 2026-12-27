@@ -38,10 +38,7 @@ public:
         return pTexture.GetAddressOf();
     }
 
-    const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& getTextureComPtr() const {
-        return pTexture;
-    }
-
+    const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& getTextureComPtr() const;
     Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& getTextureComPtr();
 #endif
 
