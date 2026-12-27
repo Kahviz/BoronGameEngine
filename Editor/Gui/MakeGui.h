@@ -16,7 +16,8 @@
 #include "ECS.h"
 
 #include "Font/Font.h"
-class Engine;
+
+class EditorEngine;
 
 namespace fs = std::filesystem;
 
@@ -26,7 +27,7 @@ public:
     MakeGui();
 
     void MakeStyle();
-    void MakeIMGui(ECS& ecs, Window& wnd, bool Selec, Engine* engine, EntityECS world, IRenderer* renderer);
+    void MakeIMGui(ECS& ecs, Window& wnd, bool Selec, EditorEngine* engine, EntityECS world, IRenderer* renderer);
     void MakeIMViewPort(Window& wnd);
     void CreateErrorPopUp(IRenderer* renderer, Image2d& image2d, const std::string& errormsg, const float duration);
     bool MakeDashBoard(IRenderer* renderer);

@@ -182,7 +182,7 @@ add_executable(Editor
     Editor/Gui/Image2d.cpp
     Editor/Camera/ControllerControls.h
     Editor/Camera/ControllerControls.cpp
-)
+ "Editor/EditorEngine.h" "Editor/EditorEngine.cpp")
 
 target_include_directories(Editor PRIVATE Editor Editor/Camera)
 target_link_libraries(Editor PRIVATE BoronCore)

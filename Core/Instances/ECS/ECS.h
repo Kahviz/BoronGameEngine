@@ -49,8 +49,7 @@ public:
 		auto& storage = m_componentManager->GetStorage<FirstComponent>();
 
 		storage.ForEach(
-			[&](EntityECS entity, FirstComponent&)
-			{
+			[&](EntityECS entity, FirstComponent&) {
 				if ((HasComponent<Components>(entity) && ...)) {
 					function(
 						entity,

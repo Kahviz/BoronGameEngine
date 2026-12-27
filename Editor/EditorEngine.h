@@ -1,0 +1,21 @@
+#pragma once
+
+#include "Runtime/IEngine.h"
+#include "Gui/MakeGui.h"
+#include "Console/Console.h"
+
+class EditorEngine : public IEngine {
+public:
+    EditorEngine();
+    EntityECS AddAMesh(ECS& ecs, const fs::path& Path, const std::string& Name, BML::Vector3 pos, BML::Vector3 Size, bool Selec, bool LiteralPath, bool UsesTexture);
+    void ScreenResizerDetector(Window* wnd);
+    ~EditorEngine();
+
+    int EngineRun() override;
+    void EngineDoFrame(const float& p_deltatime) override;
+    Console& getConsole();
+private:
+    MakeGui m_makeGui{};
+    Console m_console{};
+    BML::Vec3 m_defaultColor = { 0.0f, 0.0f, 1.0f };
+};

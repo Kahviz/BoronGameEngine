@@ -126,7 +126,7 @@ add_library(BoronCore STATIC
     Graphics/GraphicsTypes.h
     Graphics/BoronGui/BoronGuiTypes.h
     Types/BoronTypes.h
-)
+ "Runtime/IEngine.h")
 
 if(WIN32)
     target_sources(BoronCore PRIVATE        

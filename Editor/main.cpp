@@ -10,9 +10,10 @@
 #include "GLOBALS.h"
 
 #include "GraphicsAPI.h"
+#include "EditorEngine.h"
 
 int main() {
-    CreateInfo("BoronEngine started!");
+    CreateInfo("BoronEngine started - Editor");
     GraphicsAPI::setGraphicsAPIType(GraphicsAPIType::Vulkan);
 
     #if DIRECTX11 == 1
@@ -51,8 +52,8 @@ int main() {
     #endif
 
     try {
-        Engine engine;
-        engine.EngineRun();
+        EditorEngine editorEngine{};
+        editorEngine.EngineRun();
     }
     catch (const std::exception& e) {
         CreateError(e.what());

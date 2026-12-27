@@ -8,7 +8,7 @@
 
 #include "GLOBALS.h"
 
-#include "Runtime/Engine.h"
+#include "EditorEngine.h"
 #include "Components.h"
 
 #include "Multiplatform/BoronPlatform.h"
@@ -16,6 +16,9 @@
 
 #include "Widgets/TextFrame.h"
 #include "Widgets/InputFrame.h"
+#include "BoronGui.h"
+#include "Mouse/Mouse.h"
+
 
 struct MeshButton {
     const char* label{};
@@ -162,14 +165,7 @@ void MakeFloat3Edit(EntityECS entity,std::string Name, BML::Vector3& vec) {
     ImGui::InputFloat(("##z" + Name + std::to_string(entity)).c_str(), &vec.z(), 0.0f, 0.0f, "%g", ImGuiInputTextFlags_CharsDecimal);
 }
 
-void MakeGui::MakeIMGui(
-    ECS& ecs,
-    Window& wnd,
-    bool Selec,
-    Engine* engine,
-    EntityECS world,
-    IRenderer* renderer
-){ 
+void MakeGui::MakeIMGui(ECS& ecs, Window& wnd, bool Selec, EditorEngine* engine, EntityECS world, IRenderer* renderer){ 
     MakeStyle();
     
     if (ImGui::IsAnyItemActive()) {
@@ -398,7 +394,7 @@ void MakeGui::MakeIMGui(
     }
 
     if (ImGui::Begin("Console", nullptr)) {
-        for (const ConsoleLine& line : engine->m_console.getConsoleLog()) {
+        for (const ConsoleLine& line : engine->getConsole().getConsoleLog()) {
             bool usedCustomColor = false;
 
             if (line.type == Boron::Enums::ConsoleLineType::Error) {
@@ -420,7 +416,7 @@ void MakeGui::MakeIMGui(
             }
         }
         
-        if (engine->m_console.isWrited()) {
+        if (engine->getConsole().isWrited()) {
             ImGui::SetScrollHereY(1.0f);
         }
     }
