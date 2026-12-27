@@ -23,6 +23,7 @@
 #include "Structs/PerFrameStruct.h"
 #include "Structs/BoronGuiNeedsStruct.h"
 #include "Widgets/TextFrame.h"
+#include "Widgets/InputFrame.h"
 
 class BoronGui {
 public:
@@ -36,6 +37,7 @@ public:
 
 	static void SubmitWidget(Borongui::Widget& p_widget);
 	static void SubmitWidget(Borongui::TextFrame& p_textFrame);
+	static void SubmitWidget(Borongui::InputFrame& p_inputFrame);
 
 	static std::unique_ptr<BoronGuiBackends::IBackend>& getBackend();
 	static const std::vector<Borongui::Widget*>& getWidgets();

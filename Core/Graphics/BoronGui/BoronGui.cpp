@@ -73,10 +73,17 @@ void BoronGui::SubmitWidget(Borongui::TextFrame& p_textFrame) {
         return;
     }
 
+    p_textFrame.updatePosition();
     p_textFrame.getText().setZIndex(p_textFrame.getZIndex() + 1);
 
     s_widgets.push_back(&p_textFrame);
     s_widgets.push_back(&p_textFrame.getText());
+}
+
+void BoronGui::SubmitWidget(Borongui::InputFrame& p_inputFrame) {
+    p_inputFrame.update();
+
+    SubmitWidget(static_cast<Borongui::TextFrame&>(p_inputFrame));
 }
 
 void BoronGui::EndFrame() {

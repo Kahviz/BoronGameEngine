@@ -669,7 +669,6 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     projectsButton.getText().setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
     projectsButton.getText().setFont(m_robotoFont);
     projectsButton.getText().setText("Projects");
-    projectsButton.updatePosition();
 
     BoronGui::SubmitWidget(projectsButton);
 
@@ -684,11 +683,10 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     newProjectButton.setClickColor({100, 150, 0, 1.0f});
     newProjectButton.setZIndex(3);
     newProjectButton.setCanDrag(false);
+
     newProjectButton.getText().setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
     newProjectButton.getText().setFont(m_robotoFont);
     newProjectButton.getText().setText("New Project");
-    newProjectButton.getText().setZIndex(4);
-    newProjectButton.updatePosition();
 
     BoronGui::SubmitWidget(newProjectButton);
     
@@ -723,13 +721,10 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
         nameInputFrame.getText().setFont(m_robotoFont);
         nameInputFrame.getText().setZIndex(7);
         nameInputFrame.setLabel("Name: ");
-        nameInputFrame.updatePosition();
-        nameInputFrame.update();
         newProjectButton.getText().setVisible(false);
+        nameInputFrame.update();
 
         BoronGui::SubmitWidget(nameInputFrame);
-        BoronGui::SubmitWidget(nameInputFrame.getText());
-
 
         static Borongui::TextFrame createButton{};
 
