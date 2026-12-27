@@ -11,7 +11,7 @@ public:
 
     virtual void onUpdate(float p_deltatime) {}
     virtual void onRender() {}
-    virtual void onImGuiRender() {}
+    virtual void onGuiRender() {}
 
     virtual void onEvent(Event& p_event) {}
 
