@@ -15,15 +15,15 @@ void Borongui::InputFrame::update() {
 
 	static bool s_backSpaceHeld = false;
 	
-	BoronCore::Keys key = Keyboard::getLastPressedKeyOnce();
+	BoronCore::Enums::Keys key = Keyboard::getLastPressedKeyOnce();
 
 	if (!isFocused()) {
 		s_backSpaceHeld = false;
 		return;
 	}
 
-	const bool lowerCase = !Keyboard::isHeld(BoronCore::Keys::LeftShift);
-	const bool backSpace = Keyboard::isHeld(BoronCore::Keys::Backspace);
+	const bool lowerCase = !Keyboard::isHeld(BoronCore::Enums::Keys::LeftShift);
+	const bool backSpace = Keyboard::isHeld(BoronCore::Enums::Keys::Backspace);
 
 	if (backSpace) {
 		bool shouldDelete = false;
@@ -49,14 +49,14 @@ void Borongui::InputFrame::update() {
 
 	s_backSpaceHeld = false;
 
-	if (key != BoronCore::Keys::None) {
-		if (key == BoronCore::Keys::LeftShift) {
+	if (key != BoronCore::Enums::Keys::None) {
+		if (key == BoronCore::Enums::Keys::LeftShift) {
 			return;
 		}
+
 		if (lowerCase) {
 			getText().setText(getText().getText() + toLower(Keyboard::KeyToString(key)));
-		}
-		else {
+		} else {
 			getText().setText(getText().getText() + Keyboard::KeyToString(key));
 		}
 	}

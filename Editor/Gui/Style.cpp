@@ -17,7 +17,7 @@ void Style::CreateImGuiStyle() {
     ImGuiStyle& style = ImGui::GetStyle();
     ImVec4* colors = style.Colors;
 
-    if (theme == BoronCore::Editor::ThemeType::Dark) {
+    if (theme == BoronCore::Enums::Editor::ThemeType::Dark) {
         colors[ImGuiCol_ButtonHovered] = ImVec4(0.065f, 0.065f, 0.065f, 1.0f);
         colors[ImGuiCol_Button] = ImVec4(0.055f, 0.055f, 0.055f, 1.0f);
         colors[ImGuiCol_ButtonActive] = ImVec4(0.06f, 0.06f, 0.05f, 1.0f);
@@ -37,7 +37,7 @@ void Style::CreateImGuiStyle() {
         colors[ImGuiCol_Header] = ImVec4(0.06f, 0.06f, 0.06f, 1.0f);
         colors[ImGuiCol_HeaderHovered] = ImVec4(0.08f, 0.08f, 0.08f, 1.0f);
         colors[ImGuiCol_HeaderActive] = ImVec4(0.10f, 0.10f, 0.10f, 1.0f);
-    }else if (theme == BoronCore::Editor::ThemeType::Light) { //Impostor Theme
+    }else if (theme == BoronCore::Enums::Editor::ThemeType::Light) { //Impostor Theme
         colors[ImGuiCol_ButtonHovered] = ImVec4(0.45f, 0.45f, 0.45f, 1.0f);
         colors[ImGuiCol_Button] = ImVec4(0.50f, 0.50f, 0.50f, 1.0f);
         colors[ImGuiCol_ButtonActive] = ImVec4(0.40f, 0.40f, 0.40f, 1.0f);
@@ -101,7 +101,7 @@ void Style::CreateImGuiCustomization()
     int current = static_cast<int>(theme);
 
     if (ImGui::Combo("Theme", &current, ThemeNames, IM_ARRAYSIZE(ThemeNames))) {
-        theme = static_cast<BoronCore::Editor::ThemeType>(current);
+        theme = static_cast<BoronCore::Enums::Editor::ThemeType>(current);
         CreateImGuiStyle();
     }
 

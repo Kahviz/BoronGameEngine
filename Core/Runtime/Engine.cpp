@@ -414,8 +414,8 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
         }
     #endif
 
-    bool ctrlPressed = Keyboard::isHeld(BoronCore::Keys::LeftCtrl);
-    bool RctrlPressed = Keyboard::isHeld(BoronCore::Keys::RightCtrl);
+    bool ctrlPressed = Keyboard::isHeld(BoronCore::Enums::Keys::LeftCtrl);
+    bool RctrlPressed = Keyboard::isHeld(BoronCore::Enums::Keys::RightCtrl);
 
     static int cubes = 0;
 
@@ -559,7 +559,7 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
 
     static int updateCounter = 0;
     if (++updateCounter % 2 == 0) {
-        m_console.Update();
+        m_console.update();
     }
 
     renderer.EndFrame();

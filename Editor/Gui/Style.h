@@ -23,5 +23,5 @@ private:
     float Default_GrabRounding = 3.0f;
 
     //Theme
-    BoronCore::Editor::ThemeType theme = BoronCore::Editor::ThemeType::Dark;
+    BoronCore::Enums::Editor::ThemeType theme = BoronCore::Enums::Editor::ThemeType::Dark;
 };

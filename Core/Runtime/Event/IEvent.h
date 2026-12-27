@@ -9,10 +9,12 @@ class IEvent {
 public:
 	virtual ~IEvent() = default;
 
+	void setEventType(const BoronCore::Enums::EventType& p_eventType);
+
 	const std::string& getName() const;
-	const BoronCore::EventType& getEventType() const;
+	const BoronCore::Enums::EventType& getEventType() const;
 protected:
 	std::string m_name{};
-	BoronCore::EventType m_eventType{};
+	BoronCore::Enums::EventType m_eventType = BoronCore::Enums::EventType::None;
 };
 }

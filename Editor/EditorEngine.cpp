@@ -383,8 +383,8 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
         ImGui_Impl_NewFrame();
     }
 
-    bool ctrlPressed = Keyboard::isHeld(BoronCore::Keys::LeftCtrl);
-    bool RctrlPressed = Keyboard::isHeld(BoronCore::Keys::RightCtrl);
+    bool ctrlPressed = Keyboard::isHeld(BoronCore::Enums::Keys::LeftCtrl);
+    bool RctrlPressed = Keyboard::isHeld(BoronCore::Enums::Keys::RightCtrl);
 
     static int cubes = 0;
 
@@ -511,6 +511,10 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
 
     m_makeGui.RenderPopUps(p_deltatime);
 
+    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
+        m_window.getGraphics()->DrawFrame(p_deltatime, m_ecs);
+    }
+
     if (m_imGuiInited) {
         renderer.setRenderTargetToBackBuffer();
 
@@ -523,11 +527,13 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
     #endif
     }
 
-    m_window.getGraphics()->DrawFrame(p_deltatime, m_ecs);
+    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
+        m_window.getGraphics()->DrawFrame(p_deltatime, m_ecs);
+    }
 
     static int updateCounter = 0;
     if (++updateCounter % 2 == 0) {
-        m_console.Update();
+        m_console.update();
     }
 
     renderer.EndFrame();

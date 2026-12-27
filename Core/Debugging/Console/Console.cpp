@@ -6,7 +6,7 @@
 #include <sstream>
 #include <iomanip>
 
-void Console::Write(std::string p_text, BoronCore::Enums::ConsoleLineType p_type) {
+void Console::write(std::string p_text, const BoronCore::Enums::Editor::ConsoleLineType& p_type) {
 	if (m_consoleLog.size() >= m_maxConsoleSize) {
 		m_consoleLog.erase(m_consoleLog.begin());
 	}
@@ -38,12 +38,13 @@ void Console::setMaxConsoleSize(const int& p_maxConsoleSize) {
 	m_maxConsoleSize = p_maxConsoleSize;
 }
 
-void Console::Update() {
+void Console::update() {
 	if (m_writed) {
 		m_writed = false;
 	}
 }
 
+[[nodiscard]]
 const std::vector<ConsoleLine>& Console::getConsoleLog() {
 	return m_consoleLog;
 }

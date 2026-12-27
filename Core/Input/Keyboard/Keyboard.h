@@ -6,16 +6,16 @@
 class Keyboard
 {
 public:
-    static void Init(GLFWwindow* window);
-    static bool isHeld(BoronCore::Keys key);
+    static void Init(GLFWwindow* p_window);
+    static const bool& isHeld(const BoronCore::Enums::Keys& p_key);
 
-    static BoronCore::Keys getLastPressedKey();
-    static BoronCore::Keys getLastPressedKeyOnce();
+    static const BoronCore::Enums::Keys& getLastPressedKey();
+    static const BoronCore::Enums::Keys& getLastPressedKeyOnce();
 
-    inline static BoronCore::Keys s_lastKey = static_cast<BoronCore::Keys>(0);
-    inline static BoronCore::Keys s_lastKeyOnce = static_cast<BoronCore::Keys>(0);
+    inline static BoronCore::Enums::Keys s_lastKey = static_cast<BoronCore::Enums::Keys>(0);
+    inline static BoronCore::Enums::Keys s_lastKeyOnce = static_cast<BoronCore::Enums::Keys>(0);
 
-    static const char* KeyToString(BoronCore::Keys key);
+    static const char* KeyToString(BoronCore::Enums::Keys key);
 private:
     inline static bool s_inited = false;
     inline static GLFWwindow* s_window{};
