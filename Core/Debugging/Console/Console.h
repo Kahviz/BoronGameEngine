@@ -8,12 +8,12 @@ struct ConsoleLine {
 	std::string text = "NULL";
 	std::string timestamp = "NULL";
 
-	Boron::Enums::ConsoleLineType type = Boron::Enums::ConsoleLineType::Info;
+	BoronCore::Enums::ConsoleLineType type = BoronCore::Enums::ConsoleLineType::Info;
 };
 
 class Console {
 public:
-	void Write(std::string text, Boron::Enums::ConsoleLineType p_type);
+	void Write(std::string text, BoronCore::Enums::ConsoleLineType p_type);
 	void Update();
 	void setMaxConsoleSize(const int& p_maxConsoleSize);
 

@@ -127,7 +127,7 @@ add_library(BoronCore STATIC
     Graphics/BoronGui/BoronGuiTypes.h
     Types/BoronTypes.h
     Runtime/IEngine.h
-  "Runtime/Layer/ILayer.h" "Runtime/Layer/ILayer.cpp" "Runtime/Layer/Layers.h" "Runtime/Layer/Layers.cpp")
+  "Runtime/Layer/ILayer.h" "Runtime/Layer/ILayer.cpp" "Runtime/Layer/Layers.h" "Runtime/Layer/Layers.cpp" "Runtime/Event/IEvent.h" "Runtime/Event/IEvent.cpp")
 
 if(WIN32)
     target_sources(BoronCore PRIVATE        

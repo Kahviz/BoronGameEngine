@@ -6,7 +6,7 @@
 #include <sstream>
 #include <iomanip>
 
-void Console::Write(std::string p_text, Boron::Enums::ConsoleLineType p_type) {
+void Console::Write(std::string p_text, BoronCore::Enums::ConsoleLineType p_type) {
 	if (m_consoleLog.size() >= m_maxConsoleSize) {
 		m_consoleLog.erase(m_consoleLog.begin());
 	}
@@ -22,7 +22,7 @@ void Console::Write(std::string p_text, Boron::Enums::ConsoleLineType p_type) {
 		<< std::setw(2) << localTime.tm_sec
 		<< "]: ";
 
-	ConsoleLine consoleLine;
+	ConsoleLine consoleLine{};
 	consoleLine.text = p_text;
 	consoleLine.timestamp = stream.str();
 	consoleLine.type = p_type;

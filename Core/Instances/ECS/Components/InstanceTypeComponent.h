@@ -1,7 +1,6 @@
 #pragma once
 #include "Enums.h"
 
-struct InstanceTypeComponent
-{
-    Boron::Enums::InstanceType InstanceType;
+struct InstanceTypeComponent {
+    BoronCore::Enums::InstanceType InstanceType;
 };

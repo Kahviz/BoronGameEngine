@@ -1,7 +1,7 @@
 #include "CubeVolume.h"
 
-const Boron::Enums::VolumeType& CubeVolume::getType() const {
-	return Boron::Enums::VolumeType::Cube;
+const BoronCore::Enums::VolumeType& CubeVolume::getType() const {
+	return BoronCore::Enums::VolumeType::Cube;
 }
 
 bool CubeVolume::contains(const BML::Vec3& p_point) const {
@@ -15,7 +15,7 @@ bool CubeVolume::contains(const BML::Vec3& p_point) const {
 }
 
 bool CubeVolume::intersects(const Volume& p_other) const {
-    if (p_other.getType() != Boron::Enums::VolumeType::Cube) {
+    if (p_other.getType() != BoronCore::Enums::VolumeType::Cube) {
         return false;
     }
 

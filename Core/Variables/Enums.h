@@ -1,11 +1,14 @@
 #pragma once
 
 #include <cstdint>
-#include "GLOBALS.h"
 
-namespace Boron {
+#include <GLFW/glfw3.h>
+
+#include "BoronTypes.h"
+
+namespace BoronCore {
 	namespace Enums {
-		enum class InstanceType : uint8_t {
+		enum class InstanceType : BU8 {
 			None = 0,
 			Object = 1,
 			Instance = 2,
@@ -13,14 +16,14 @@ namespace Boron {
 			Script = 4
 		};
 
-        enum class ConsoleLineType : uint8_t {
+        enum class ConsoleLineType : BU8 {
             None = 0,
             Info = 1,
             Warning = 2,
             Error = 3
         };
 
-        enum class VolumeType : uint8_t {
+        enum class VolumeType : BU8 {
             None = 0,
             Sphere = 1,
             Cube = 2
@@ -28,14 +31,14 @@ namespace Boron {
 	}
     
 	namespace Editor {
-		enum class ThemeType : uint8_t {
+		enum class ThemeType : BU8 {
 			None = 0,
 			Dark,
 			Light
 		};
 	}
 
-    enum class Keys : uint32_t {
+    enum class Keys : BU32 {
         None = 0,
 
         // Numbers

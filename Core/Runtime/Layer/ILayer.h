@@ -1,7 +1,7 @@
 #pragma once
 
 namespace BoronCore {
-struct Event;
+struct IEvent;
 class ILayer {
 public:
     virtual ~ILayer() = default;
@@ -13,7 +13,7 @@ public:
     virtual void onRender() {}
     virtual void onGuiRender() {}
 
-    virtual void onEvent(BoronCore::Event& p_event) {}
+    virtual void onEvent(BoronCore::IEvent& p_event) {}
 
     void setEnabled(const bool& p_enabled);
     bool isEnabled() const;

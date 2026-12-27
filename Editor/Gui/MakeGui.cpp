@@ -397,12 +397,12 @@ void MakeGui::MakeIMGui(ECS& ecs, Window& wnd, bool Selec, EditorEngine* engine,
         for (const ConsoleLine& line : engine->getConsole().getConsoleLog()) {
             bool usedCustomColor = false;
 
-            if (line.type == Boron::Enums::ConsoleLineType::Error) {
+            if (line.type == BoronCore::Enums::ConsoleLineType::Error) {
                 ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(255, 0, 0, 255));
                 usedCustomColor = true;
             }
 
-            if (line.type == Boron::Enums::ConsoleLineType::Warning) {
+            if (line.type == BoronCore::Enums::ConsoleLineType::Warning) {
                 ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(255, 255, 0, 255));
                 usedCustomColor = true;
             }

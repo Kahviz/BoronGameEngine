@@ -2,7 +2,7 @@
 
 void BoronCore::Layers::pushLayer(std::unique_ptr<BoronCore::ILayer>& p_layer) {
 	p_layer->onAttach();
-	m_layers.push_back(p_layer);
+	m_layers.emplace_back(std::move(p_layer));
 }
 
 void BoronCore::Layers::popLayer(const std::unique_ptr<BoronCore::ILayer>& p_layer) {

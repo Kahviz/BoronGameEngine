@@ -2,7 +2,7 @@
 
 #include <chrono>
 
-namespace Boron {
+namespace BoronCore {
 class Timer {
 public:
 	//p_time is in millisecunds

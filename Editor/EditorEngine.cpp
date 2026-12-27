@@ -160,7 +160,7 @@ EntityECS EditorEngine::AddAMesh(ECS& ecs, const fs::path& Path, const std::stri
     TextureComponent textureComp{};
     InstanceTypeComponent instTypeComp{};
 
-    instTypeComp.InstanceType = Boron::Enums::InstanceType::Instance;
+    instTypeComp.InstanceType = BoronCore::Enums::InstanceType::Instance;
 
     editorComp.isVisibleInExplorer = true;
     editorComp.selected = Selec;
@@ -383,8 +383,8 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
         ImGui_Impl_NewFrame();
     }
 
-    bool ctrlPressed = Keyboard::isHeld(Boron::Keys::LeftCtrl);
-    bool RctrlPressed = Keyboard::isHeld(Boron::Keys::RightCtrl);
+    bool ctrlPressed = Keyboard::isHeld(BoronCore::Keys::LeftCtrl);
+    bool RctrlPressed = Keyboard::isHeld(BoronCore::Keys::RightCtrl);
 
     static int cubes = 0;
 
@@ -446,7 +446,7 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
 
             InstanceTypeComponent instTypeComp{};
 
-            instTypeComp.InstanceType = Boron::Enums::InstanceType::World;
+            instTypeComp.InstanceType = BoronCore::Enums::InstanceType::World;
 
             EditorSettingsComponent editorComp{};
 

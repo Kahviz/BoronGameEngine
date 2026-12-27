@@ -131,8 +131,7 @@ EntityECS AddAMesh(
     TextureComponent textureComp;
     InstanceTypeComponent instTypeComp;
 
-    instTypeComp.InstanceType =
-        Boron::Enums::InstanceType::Object;
+    instTypeComp.InstanceType = BoronCore::Enums::InstanceType::Object;
 
     editorComp.isVisibleInExplorer = true;
 
@@ -246,7 +245,7 @@ void SaveProject::Load(ECS& p_ecs, Window& p_window, EntityECS p_world) {
     bool loadedAnchored = true;
     bool loadedCanDraw = true;
 
-    Boron::Enums::InstanceType loadedInstanceType = Boron::Enums::InstanceType::Object;
+    BoronCore::Enums::InstanceType loadedInstanceType = BoronCore::Enums::InstanceType::Object;
 
     while (std::getline(file, line)) {
         if (line == "-") {
@@ -255,8 +254,7 @@ void SaveProject::Load(ECS& p_ecs, Window& p_window, EntityECS p_world) {
 
         if (line.rfind("Name:", 0) == 0) {
             loadedName = line.substr(6);
-        }
-        else if (line.rfind("Position:", 0) == 0) {
+        } else if (line.rfind("Position:", 0) == 0) {
             std::string data = line.substr(10);
 
             std::replace(
@@ -271,8 +269,7 @@ void SaveProject::Load(ECS& p_ecs, Window& p_window, EntityECS p_world) {
             ss >> loadedPos.x()
                 >> loadedPos.y()
                 >> loadedPos.z();
-        }
-        else if (line.rfind("Size:", 0) == 0) {
+        } else if (line.rfind("Size:", 0) == 0) {
             std::string data = line.substr(6);
 
             std::replace(
@@ -287,9 +284,7 @@ void SaveProject::Load(ECS& p_ecs, Window& p_window, EntityECS p_world) {
             ss >> loadedSize.x()
                 >> loadedSize.y()
                 >> loadedSize.z();
-        }
-
-        else if (line.rfind("Orientation:", 0) == 0) {
+        } else if (line.rfind("Orientation:", 0) == 0) {
             std::string data = line.substr(13);
 
             std::replace(
@@ -304,17 +299,14 @@ void SaveProject::Load(ECS& p_ecs, Window& p_window, EntityECS p_world) {
             ss >> loadedOrientation.x()
                 >> loadedOrientation.y()
                 >> loadedOrientation.z();
-        }
-        else if (line.rfind("MeshFile:", 0) == 0) {
+        } else if (line.rfind("MeshFile:", 0) == 0) {
             loadedMeshFile = line.substr(10);
-        }
-        else if (line.rfind("UniqueID:", 0) == 0) {
+        } else if (line.rfind("UniqueID:", 0) == 0) {
             loadedUniqueID =
                 static_cast<EntityECS>(
                     std::stoul(line.substr(10))
                     );
-        }
-        else if (line.rfind("Color:", 0) == 0) {
+        } else if (line.rfind("Color:", 0) == 0) {
             std::string data = line.substr(6);
 
             std::replace(
@@ -350,11 +342,11 @@ void SaveProject::Load(ECS& p_ecs, Window& p_window, EntityECS p_world) {
             int value = std::stoi(line.substr(14));
 
             loadedInstanceType =
-                static_cast<Boron::Enums::InstanceType>(value);
+                static_cast<BoronCore::Enums::InstanceType>(value);
         }
         else if (line == "END") {
-            if (loadedInstanceType != Boron::Enums::InstanceType::Object &&
-                loadedInstanceType != Boron::Enums::InstanceType::Instance)
+            if (loadedInstanceType != BoronCore::Enums::InstanceType::Object &&
+                loadedInstanceType != BoronCore::Enums::InstanceType::Instance)
             {
                 std::cerr
                     << "Unsupported InstanceType!: "
@@ -438,7 +430,7 @@ void SaveProject::Load(ECS& p_ecs, Window& p_window, EntityECS p_world) {
             loadedAnchored = true;
             loadedCanDraw = true;
 
-            loadedInstanceType = Boron::Enums::InstanceType::Instance;
+            loadedInstanceType = BoronCore::Enums::InstanceType::Instance;
         }
     }
 

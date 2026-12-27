@@ -4,8 +4,8 @@
 
 constexpr float EPSILON = 0.0001f; //[ADD] this to mathlib
 
-const Boron::Enums::VolumeType& SphereVolume::getType() const {
-    return Boron::Enums::VolumeType::Sphere;
+const BoronCore::Enums::VolumeType& SphereVolume::getType() const {
+    return BoronCore::Enums::VolumeType::Sphere;
 }
 
 bool SphereVolume::contains(const BML::Vec3& p_point) const {
@@ -16,7 +16,7 @@ bool SphereVolume::contains(const BML::Vec3& p_point) const {
 }
 
 bool SphereVolume::intersects(const Volume& p_other) const {
-    if (p_other.getType() != Boron::Enums::VolumeType::Sphere) {
+    if (p_other.getType() != BoronCore::Enums::VolumeType::Sphere) {
         return false;
     }
 

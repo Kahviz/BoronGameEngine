@@ -22,31 +22,31 @@ void CameraControl::MakeCameraControls(Window& wnd, const float& p_deltaTime) {
 
     GLFWwindow* glfwWND = wnd.getWindow();
 
-    if (Keyboard::isHeld(Boron::Keys::LeftShift)) {
+    if (Keyboard::isHeld(BoronCore::Keys::LeftShift)) {
         speed = 100.0f * p_deltaTime;
     }
 
-    if (Keyboard::isHeld(Boron::Keys::A)) {
+    if (Keyboard::isHeld(BoronCore::Keys::A)) {
         cam.AdjustPosition(-right.x() * speed, -right.y() * speed, -right.z() * speed);
     }
     
-    if (Keyboard::isHeld(Boron::Keys::D)) {
+    if (Keyboard::isHeld(BoronCore::Keys::D)) {
         cam.AdjustPosition(right.x() * speed, right.y() * speed, right.z() * speed);
     }
         
-    if (Keyboard::isHeld(Boron::Keys::S)) {
+    if (Keyboard::isHeld(BoronCore::Keys::S)) {
         cam.AdjustPosition(-forward.x() * speed, -forward.y() * speed, -forward.z() * speed);
     }
 
-    if (Keyboard::isHeld(Boron::Keys::W)) {
+    if (Keyboard::isHeld(BoronCore::Keys::W)) {
         cam.AdjustPosition(forward.x() * speed, forward.y() * speed, forward.z() * speed);
     }
 
-    if (Keyboard::isHeld(Boron::Keys::Q)) {
+    if (Keyboard::isHeld(BoronCore::Keys::Q)) {
         cam.AdjustPosition(0.0f, -speed, 0.0f);
     }
     
-    if (Keyboard::isHeld(Boron::Keys::E)) {
+    if (Keyboard::isHeld(BoronCore::Keys::E)) {
         cam.AdjustPosition(0.0f, speed, 0.0f);
     }
         
