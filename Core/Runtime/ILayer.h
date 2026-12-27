@@ -1,0 +1,22 @@
+#pragma once
+
+struct Event;
+
+class ILayer {
+public:
+    virtual ~ILayer() = default;
+
+    virtual void onAttach() {}
+    virtual void onDetach() {}
+
+    virtual void onUpdate(float p_deltatime) {}
+    virtual void onRender() {}
+    virtual void onImGuiRender() {}
+
+    virtual void onEvent(Event& p_event) {}
+
+    void setEnabled(const bool& p_enabled);
+    bool isEnabled() const;
+protected:
+    bool m_enabled = true;
+};
