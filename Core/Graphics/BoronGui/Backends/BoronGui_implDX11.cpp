@@ -348,7 +348,7 @@ void Borongui::BoronGui_implDX11::UploadBatch(const std::vector<Vertex2d>& p_ver
     s_indexCount = static_cast<UINT>(p_indices.size());
 
     for (const Texture& texture : GuiTextureManager::getTextures()) {
-        s_textures.push_back(texture.GetSRV());
+        s_textures.push_back(texture.getSRV());
     }
 }
 

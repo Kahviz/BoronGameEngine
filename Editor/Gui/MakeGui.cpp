@@ -50,11 +50,8 @@ void CreatePlusButton(
     ));
 
     std::string id = "##plusbutton" + std::to_string(target);
-
-    if (ImGui::ImageButton(id.c_str(),
-        plusbutton.GetTexture(),
-        ImVec2(size, size)))
-    {
+    
+    if (ImGui::ImageButton(id.c_str(), plusbutton.getGraphicsTexture().getTexture(), ImVec2(size, size))) {
         plusGuiOpen = true;
         selectedInst = target;
     }
@@ -591,10 +588,10 @@ void MakeGui::MakeIMViewPort(Window& wnd) {
 
     if (viewport) {
         #if DIRECTX11 == 1
-                auto tex = viewport->GetTextureComPtr();
-                if (tex) {
-                    ImGui::Image((ImTextureID)tex.Get(), size);
-                }
+            auto tex = viewport->GetTextureComPtr();
+            if (tex) {
+                ImGui::Image((ImTextureID)tex.Get(), size);
+            }
         #endif
 
         #if VULKAN == 1

@@ -30,7 +30,7 @@ public:
 
     ID3D11ShaderResourceView* Load(fs::path path, IRenderer& renderer);
 
-    ID3D11ShaderResourceView* GetSRV() const {
+    ID3D11ShaderResourceView* getSRV() const {
         return pTexture.Get();
     }
 

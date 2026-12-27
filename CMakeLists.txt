@@ -315,7 +315,7 @@ add_executable(BoronEngine
     "Core/Graphics/BoronGui/Widgets/InputFrame.cpp"
     "Core/Misc/Timer/Timer.h" 
     "Core/Misc/Timer/Timer.cpp"
-    "Core/Graphics/GraphicsDevice.h" )
+      "Core/Graphics/GraphicsTypes.h" "Core/Graphics/BoronGui/BoronGuiTypes.h" "Core/Types/BoronTypes.h")
 
 if(WIN32)
     target_sources(BoronEngine PRIVATE        
@@ -355,6 +355,7 @@ target_include_directories(BoronEngine PRIVATE
     Core/Debugging/
     Core/Misc/
     Core/Multiplatform/
+    Core/Types/
     #Assimp
     ${assimp_SOURCE_DIR}/include
     ${assimp_BINARY_DIR}/include

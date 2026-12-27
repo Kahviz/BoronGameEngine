@@ -20,7 +20,7 @@
 #endif
 #include <vulkan/vulkan.h>
 
-#include "GraphicsDevice.h"
+#include "GraphicsTypes.h"
 
 struct MeshDrawStruct {
     union {

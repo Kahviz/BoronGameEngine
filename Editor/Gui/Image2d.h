@@ -1,9 +1,14 @@
 #pragma once
+
 #include <string>
 
+#include <imgui.h>
+
+#include "BoronPlatform.h"
 #include "GLOBALS.h"
-#include "imgui.h"
 #include "Texture.h"
+
+#include "GraphicsTypes.h"
 
 class IRenderer;
 class Image2d {
@@ -11,25 +16,13 @@ public:
 	void Draw(ImVec2 size);
 	bool LoadImGuiImage(IRenderer* renderer, const fs::path& path);
 
-	#if VULKAN == 1
-		VkDescriptorSet& GetTexture() { return m_descriptorSet; };
-	#endif
+	GraphicsTexture& getGraphicsTexture();
 
-	#if DIRECTX11 == 1
-		ID3D11ShaderResourceView* GetTexture() { return srv.Get(); };
-	#endif
-	bool IsLoaded() {
-		return m_isLoaded;
-	}
+	const bool& isLoaded();
 private:
 	Texture m_texture;
-	bool m_isLoaded = false;
 
-	#if VULKAN == 1
-		VkDescriptorSet m_descriptorSet = VK_NULL_HANDLE;
-	#endif
+	GraphicsTexture m_graphicsTexture{};
 
-	#if DIRECTX11 == 1
-		Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srv;
-	#endif
+	bool m_loaded = false;
 };

@@ -7,7 +7,7 @@
 #endif
 
 #include <vulkan/vulkan.h>
-#include "GraphicsDevice.h"
+#include "GraphicsTypes.h"
 
 namespace Borongui {
     struct BoronGuiNeedsStruct {
