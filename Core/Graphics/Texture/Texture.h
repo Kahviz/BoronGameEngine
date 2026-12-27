@@ -42,7 +42,7 @@ public:
         return pTexture;
     }
 
-    Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& GetTextureComPtr() {
+    Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& getTextureComPtr() {
         return pTexture;
     }
 #endif
