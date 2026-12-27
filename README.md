@@ -55,6 +55,7 @@ The docs are in https://kahviz.github.io/BoronDocs/
 **Watch** for updates!
 
 **Join BoronCommunity** https://discord.gg/6jkx4fgth6
+
 **Boost the BoronCommunity** - if we get the tag it would be awesome!
 
 Questions or ideas? Feel free to reach out in discord.
