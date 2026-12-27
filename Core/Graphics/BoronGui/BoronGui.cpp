@@ -165,10 +165,12 @@ void BoronGui::DrawWidgets() {
 
         widget->setHovered(false);
 
-        if (leftDown) {
-            if (checkAABB(mousePos, *widget) && !isUsing) {
-                widget->setHovered(true);
-                isUsing = true;
+        if (checkAABB(mousePos, *widget) && !isUsing) {
+            widget->setHovered(true);
+            isUsing = true;
+
+            if (leftDown) {
+                widget->setClicked(true);
 
                 constexpr std::chrono::milliseconds clickInterval(10);
                 const auto now = std::chrono::steady_clock::now();
@@ -184,10 +186,14 @@ void BoronGui::DrawWidgets() {
                     widget->setPreviousZIndex(widget->getZIndex());
                     widget->setZIndex(biggestZindex + 1);
                     widget->setDragging(true);
-                    widget->setClicked(true);
                 }
+            } else {
+                widget->setClicked(false);
             }
+        } else {
+            widget->setClicked(false);
         }
+
 
         if (widget->isDragging()) {
             bool stopDragging = !Mouse::isLeftClicked();
