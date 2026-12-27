@@ -13,3 +13,10 @@ const std::string& BoronCore::IEvent::getName() const {
 const BoronCore::Enums::EventType& BoronCore::IEvent::getEventType() const {
 	return m_eventType;
 }
+
+[[nodiscard]]
+bool BoronCore::IEvent::hasEventType() const {
+	bool hasEventType = m_eventType != BoronCore::Enums::EventType::None;
+
+	return hasEventType;
+}

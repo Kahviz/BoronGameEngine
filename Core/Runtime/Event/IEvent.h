@@ -13,6 +13,7 @@ public:
 
 	const std::string& getName() const;
 	const BoronCore::Enums::EventType& getEventType() const;
+	bool hasEventType() const;
 protected:
 	std::string m_name{};
 	BoronCore::Enums::EventType m_eventType = BoronCore::Enums::EventType::None;
