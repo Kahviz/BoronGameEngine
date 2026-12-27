@@ -37,7 +37,7 @@ namespace BoronCore {
             };
 	    }
 
-        enum class Keys : BU32 {
+        enum class Keys : BU8 {
             None = 0,
 
             // Numbers
