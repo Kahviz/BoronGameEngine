@@ -802,7 +802,7 @@ void Dx11Renderer::DrawFrame(float p_deltaTime, ECS& p_ecs) {
                 ID3D11ShaderResourceView* srv = tex->getSRV();
 
                 m_context->PSSetShader(m_PSTexture.Get(), nullptr, 0);
-                m_context->PSSetShaderResources(0, 1, tex->getSRV());
+                m_context->PSSetShaderResources(0, 1, &srv);
             }
             else {
                 m_context->PSSetShader(m_PSNoTexture.Get(), nullptr, 0);

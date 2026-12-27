@@ -632,6 +632,7 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
 
     backround.setPosition({ 0,0 });
     backround.setSize({ sw,sh });
+    backround.setColor({ 0,0,0,1.0f });
     backround.setHoverColor({ 0,0,0,1.0f });
     backround.setClickColor({ 0,0,0,1.0f });
     backround.setCanDrag(false);
@@ -645,9 +646,6 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
 
     sideBar.setPosition({ 0,0 });
     sideBar.setSize({ sw / 6, sh });
-    sideBar.setColor({ 50, 50, 50, 0.5f });
-    sideBar.setHoverColor({ 50, 50, 50, 0.5f });
-    sideBar.setClickColor({ 50, 50, 50, 0.5f });
     sideBar.setCanDrag(false);
     sideBar.setRounding(0.0f);
     sideBar.setZIndex(2);
