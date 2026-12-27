@@ -20,7 +20,7 @@
 #include "thread"
 #include "Keyboard/Keyboard.h"
 #include "Mouse/Mouse.h"
-#include "ControllerControls.h"
+#include "Camera/ControllerControls.h"
 #include "Camera/CameraControl.h"
 
 EditorEngine::EditorEngine() : IEngine(1280, 800, "BoronEngine v. " + std::format("{:.2f}", BGE_VERSION) + " - Editor") {

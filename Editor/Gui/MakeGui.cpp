@@ -8,7 +8,7 @@
 
 #include "GLOBALS.h"
 
-#include "EditorEngine.h"
+#include "Editor/EditorEngine.h"
 #include "Components.h"
 
 #include "Multiplatform/BoronPlatform.h"
