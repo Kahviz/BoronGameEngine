@@ -16,7 +16,6 @@
 
 #include "Logger/Logger.h"
 #include "Mesh/Vulkan/MeshVulkan.h"
-#include "CameraControl.h"
 #include "Components.h"
 #include "Texture.h"
 #include "backends/BoronGui_implVulkan.h"

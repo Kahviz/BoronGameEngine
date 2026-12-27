@@ -14,7 +14,6 @@
 #include <backends/imgui_impl_glfw.h>
 
 #include "GLOBALS.h"
-#include "Camera/CameraControl.h"
 #include "BGE_ASSERTS.h"
 
 #ifdef BGE_WIN
@@ -28,7 +27,7 @@
 
 #include "BoronPlatform.h"
 
-#include "Misc/Controller/ControllerControls.h"
+#include "../Editor/Camera/ControllerControls.h"
 #include "Misc/Controller/Controller.h"
 
 #ifdef BGE_WIN
@@ -520,34 +519,6 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
         }
     }
 
-    #if INEDITOR == 1
-        wnd->getGraphics()->setRenderTargetToScene();
-        wnd->getGraphics()->ClearSceneBuffer(0.1f, 0.1f, 0.1f);
-    #endif
-
-    #if INEDITOR == 1
-        if (InProject && ImGuiInited) {
-            makeGui.MakeIMGui(
-                m_ecs,
-                *wnd,
-                false,
-                this,
-                world,
-                &renderer
-            );
-
-            makeGui.MakeIMViewPort(*wnd);
-        }
-        else {
-            if (makeGui.MakeDashBoard(&renderer)) {
-                CreateInfo("Opened a project!");
-                InProject = true;
-            }
-        }
-
-        makeGui.RenderPopUps(deltatime);
-    #endif
-
     //Physics
     std::thread physicsThread([&]() {
         m_ecs.Each<PhysicsComponent>(
@@ -563,10 +534,6 @@ void Engine::EngineDoFrame(Window* wnd, float deltatime) {
 
     physicsThread.join();
     
-    if (!ctrlPressed && !g_Typing) {
-        camC.MakeCameraControls(*wnd, deltatime);
-    }
-
     if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
         wnd->getGraphics()->DrawFrame(deltatime, m_ecs);
     }

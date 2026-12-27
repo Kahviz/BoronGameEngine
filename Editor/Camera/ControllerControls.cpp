@@ -1,5 +1,5 @@
 #include "ControllerControls.h"
-#include "Controller.h"
+#include "Misc/Controller/Controller.h"
 
 void ControllerControls::update(Camera& p_camera, const float& p_deltatime) {
     BML::Vec3 gyro = ControllerEffects::getGyroVelocity();

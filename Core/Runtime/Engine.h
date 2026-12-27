@@ -13,13 +13,8 @@
 #include "Keyboard/Keyboard.h"
 #include "Mouse/Mouse.h"
 
-#if INEDITOR == 1
-    #include "Gui/MakeGui.h"
-#endif
-
 #include "Debugging/Profiler/Profiler.h"
 #include "BoronPhysics/Physics.h"
-#include "CameraControl.h"
 
 #include "ECS.h"
 
@@ -44,15 +39,12 @@ public:
 
     Physics physics;
     Profiler profiler;
-#if INEDITOR == 1
-    MakeGui makeGui;
-#endif
+    
     Console m_console{};
     DiscordPresence dcPresence{};
     Window window;
 
     bool InProject = false;
-    CameraControl camC{};
 
     BML::Vec3 Color3 = { 0.0f, 0.0f, 1.0f };
 
