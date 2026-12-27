@@ -121,4 +121,49 @@ namespace BoronCore {
         F11 = GLFW_KEY_F11,
         F12 = GLFW_KEY_F12
     };
+
+    enum class EventType : BU8 {
+        None = 0,
+
+        WindowClose,
+        WindowResize,
+        WindowFocus,
+        WindowLostFocus,
+        WindowMoved,
+        WindowMinimized,
+        WindowMaximized,
+        WindowRestored,
+        WindowDropFile,
+
+        AppTick,
+        AppUpdate,
+        AppRender,
+
+        KeyPressed,
+        KeyReleased,
+        KeyRepeated,
+        KeyTyped,
+
+        MouseButtonPressed,
+        MouseButtonReleased,
+        MouseMoved,
+        MouseScrolled,
+        MouseEnteredWindow,
+        MouseLeftWindow,
+
+        GamepadConnected,
+        GamepadDisconnected,
+        GamepadButtonPressed,
+        GamepadButtonReleased,
+        GamepadAxisMoved,
+
+        TouchPressed,
+        TouchReleased,
+        TouchMoved,
+
+        AudioDeviceAdded,
+        AudioDeviceRemoved,
+        MonitorConnected,
+        MonitorDisconnected
+    };
 }

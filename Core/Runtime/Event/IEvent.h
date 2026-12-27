@@ -2,6 +2,8 @@
 
 #include <string>
 
+#include "Enums.h"
+
 namespace BoronCore {
 class IEvent {
 public:
