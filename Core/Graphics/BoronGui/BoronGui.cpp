@@ -68,6 +68,17 @@ void BoronGui::SubmitWidget(Borongui::Widget& p_widget) {
     s_widgets.push_back(&p_widget);
 }
 
+void BoronGui::SubmitWidget(Borongui::TextFrame& p_textFrame) {
+    if (!BGE_ASSERT_PTR(&p_textFrame, "TextFrame cannot be nullptr!")) {
+        return;
+    }
+
+    p_textFrame.getText().setZIndex(p_textFrame.getZIndex() + 1);
+
+    s_widgets.push_back(&p_textFrame);
+    s_widgets.push_back(&p_textFrame.getText());
+}
+
 void BoronGui::EndFrame() {
     s_indicies.clear();
     s_vertices.clear();
@@ -106,7 +117,7 @@ static bool checkAABB(BML::Vec2 p_a, Borongui::Widget& p_widget) {
 void BoronGui::DrawWidgets() {
     static bool isDragging = false;
     static bool isUsing = false;
-    static bool s_wasLeftDown = false;   // NEW
+    static bool s_wasLeftDown = false;
 
     isUsing = false;
     isDragging = false;
@@ -127,7 +138,6 @@ void BoronGui::DrawWidgets() {
         }
     );
 
-    // NEW: mouse state computed once
     BML::Vec2 mousePos = Mouse::getMousePos();
     mousePos = BML::Vec2(mousePos.x(), screen_height - mousePos.y());
 
@@ -135,11 +145,10 @@ void BoronGui::DrawWidgets() {
     const bool justPressed = leftDown && !s_wasLeftDown;
     s_wasLeftDown = leftDown;
 
-    // NEW: focus handling (only changes on a fresh press)
     if (justPressed) {
         Borongui::Widget* newFocus = nullptr;
 
-        for (auto it = s_widgets.rbegin(); it != s_widgets.rend(); ++it) { // topmost first
+        for (auto it = s_widgets.rbegin(); it != s_widgets.rend(); ++it) {
             Borongui::Widget* w = *it;
             if (w->isEnabled() && checkAABB(mousePos, *w)) {
                 newFocus = w;
@@ -147,7 +156,6 @@ void BoronGui::DrawWidgets() {
             }
         }
 
-        // no dangling pointer risk: just set every widget's flag
         for (Borongui::Widget* w : s_widgets) {
             w->setFocused(w == newFocus);
         }

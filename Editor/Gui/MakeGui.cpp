@@ -669,11 +669,9 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     projectsButton.getText().setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
     projectsButton.getText().setFont(m_robotoFont);
     projectsButton.getText().setText("Projects");
-    projectsButton.getText().setZIndex(4);
     projectsButton.updatePosition();
 
     BoronGui::SubmitWidget(projectsButton);
-    BoronGui::SubmitWidget(projectsButton.getText());
 
     BML::Vec2 NewProjectSize = BML::Vec2(sw / 8, sh / 16);
 

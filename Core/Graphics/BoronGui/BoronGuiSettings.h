@@ -5,7 +5,7 @@
 namespace Borongui {
 	static float frameRounding = 10.0f;
 	static BML::Vec4 frameColor{ 70.0f, 70.0f, 70.0f, 1.0f };
-	static BML::Vec4 frameClickColor{ 100.0f, 100.0f, 100.0f, 1.0f };
+	static BML::Vec4 frameClickColor{ 60.0f, 60.0f, 60.0f, 1.0f };
 	static BML::Vec4 frameHoverColor{ 50.0f, 50.0f, 50.0f, 1.0f };
 	static float buttonRounding = 20.0f;
 };

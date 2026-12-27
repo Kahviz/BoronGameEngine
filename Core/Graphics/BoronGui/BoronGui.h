@@ -22,6 +22,7 @@
 
 #include "Structs/PerFrameStruct.h"
 #include "Structs/BoronGuiNeedsStruct.h"
+#include "Widgets/TextFrame.h"
 
 class BoronGui {
 public:
@@ -29,10 +30,12 @@ public:
 	static void Destroy();
 
 	static void UpdatePerFrameOBJ(Borongui::PerFrameStruct& p_perFrameStuct);
-	static void SubmitWidget(Borongui::Widget& p_widget);
 	static void EndFrame();
 	static void ReSizeViewport(GPUVector2 p_newSize);
 	static void DrawWidgets();
+
+	static void SubmitWidget(Borongui::Widget& p_widget);
+	static void SubmitWidget(Borongui::TextFrame& p_textFrame);
 
 	static std::unique_ptr<BoronGuiBackends::IBackend>& getBackend();
 	static const std::vector<Borongui::Widget*>& getWidgets();
