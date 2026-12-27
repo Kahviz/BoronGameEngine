@@ -13,12 +13,14 @@ void BoronCore::Layers::popLayer(const std::unique_ptr<ILayer>& p_layer) {
 		m_layers.erase(it);
 	}
 }
+
 void BoronCore::Layers::updateLayers(const float& p_deltatime) {
 	for (const std::unique_ptr<ILayer>& layer : m_layers) {
 		layer->onUpdate(p_deltatime);
 	}
 }
 
+[[nodiscard]]
 const std::vector<std::unique_ptr<ILayer>>& BoronCore::Layers::getLayers() const {
 	return m_layers;
 }
