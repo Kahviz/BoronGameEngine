@@ -21,6 +21,7 @@
 #include "Keyboard/Keyboard.h"
 #include "Mouse/Mouse.h"
 #include "ControllerControls.h"
+#include "Camera/CameraControl.h"
 
 EditorEngine::EditorEngine() : IEngine(1280, 800, "BoronEngine v. " + std::format("{:.2f}", BGE_VERSION) + " - Editor") {
     ControllerEffects::Init();
@@ -373,7 +374,7 @@ static void ImGui_Impl_NewFrame() {
 void EditorEngine::EngineDoFrame(const float& p_deltatime) {
     DiscordPresence::Update();
     ControllerEffects::Update();
-
+    CameraControl::MakeCameraControls(m_window, p_deltatime);
     Mouse::updateMouse(&m_window);
 
     ControllerControls::update(m_window.getGraphics()->getCamera(), p_deltatime);
@@ -432,7 +433,7 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
 
     ScreenResizerDetector(&m_window);
 
-    m_window.getGraphics()->setRenderTargetToBackBuffer();
+    m_window.getGraphics()->setRenderTargetToScene();
     renderer.ClearBuffer(0.0f, 0.0f, 1.0f);
 
     if (m_inProject) {
@@ -486,7 +487,7 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
         }
     }
 
-    m_window.getGraphics()->setRenderTargetToScene();
+    m_window.getGraphics()->setRenderTargetToBackBuffer();
     m_window.getGraphics()->ClearSceneBuffer(0.1f, 0.1f, 0.1f);
 
     if (m_inProject && m_imGuiInited) {
@@ -510,10 +511,6 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
 
     m_makeGui.RenderPopUps(p_deltatime);
 
-    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
-        m_window.getGraphics()->DrawFrame(p_deltatime, m_ecs);
-    }
-
     if (m_imGuiInited) {
         renderer.setRenderTargetToBackBuffer();
 
@@ -526,9 +523,7 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
     #endif
     }
 
-    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
-        m_window.getGraphics()->DrawFrame(p_deltatime, m_ecs);
-    }
+    m_window.getGraphics()->DrawFrame(p_deltatime, m_ecs);
 
     static int updateCounter = 0;
     if (++updateCounter % 2 == 0) {

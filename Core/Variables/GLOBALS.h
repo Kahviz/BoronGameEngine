@@ -7,7 +7,7 @@
 
 namespace fs = std::filesystem;
 
-#define INEDITOR 0
+#define INEDITOR 1
 
 #define DIRECTX11 0
 #define VULKAN 1
