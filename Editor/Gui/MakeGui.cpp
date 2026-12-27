@@ -654,7 +654,7 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     BoronGui::SubmitWidget(sideBar);
 
     //SidebarElements
-    BML::Vec2 sidebarElementSize = BML::Vec2(sw / 8, sh / 12);
+    const BML::Vec2& sidebarElementSize = BML::Vec2(sw / 8, sh / 12);
 
     static Borongui::TextFrame projectsButton{};
 
@@ -738,7 +738,6 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
         createButton.getText().setTextColor({ 255.0f, 255.0f, 255.0f, 1.0f });
         createButton.getText().setFont(m_robotoFont);
         createButton.getText().setText("Create");
-        createButton.getText().setZIndex(7);
         createButton.updatePosition();
 
         if (createButton.isClicked() && !nameInputFrame.getInput().empty()) {
@@ -752,9 +751,7 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
         }
 
         BoronGui::SubmitWidget(createButton);
-        BoronGui::SubmitWidget(createButton.getText());
-    }
-    else {
+    } else {
         newProjectButton.getText().setVisible(true);
     }
     

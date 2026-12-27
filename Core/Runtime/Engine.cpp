@@ -29,7 +29,7 @@
 #include "BoronPlatform.h"
 
 #include "Misc/Controller/ControllerControls.h"
-#include "Controller.h"
+#include "Misc/Controller/Controller.h"
 
 #ifdef BGE_WIN
 #include <imgui_impl_dx11.h>
@@ -229,7 +229,6 @@ int Engine::EngineRun() {
         boronGuiNeeds.vulkan.swapchainExtent = vulkan->getSwapchainExtent();
         boronGuiNeeds.device.vkDevice = vulkan->getDevice();
         boronGuiNeeds.vulkan.renderPass = vulkan->getRenderPass();
-        std::cout << vulkan->getDevice() << std::endl;
     }
 
     #ifdef BGE_WIN
