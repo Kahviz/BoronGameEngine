@@ -588,9 +588,10 @@ void MakeGui::MakeIMViewPort(Window& wnd) {
 
     if (viewport) {
         #if DIRECTX11 == 1
-            auto tex = viewport->GetTextureComPtr();
+            ID3D11ShaderResourceView* tex = viewport->getSRV();
+
             if (tex) {
-                ImGui::Image((ImTextureID)tex.Get(), size);
+                ImGui::Image((ImTextureID)tex, size);
             }
         #endif
 

@@ -796,12 +796,13 @@ void Dx11Renderer::DrawFrame(float p_deltaTime, ECS& p_ecs) {
 
             Texture* tex = textureComponent.texture;
 
-            bool hasTexture = tex->IsLoaded();
+            const bool& hasTexture = tex->IsLoaded();
 
-            if(hasTexture) {
+            if (hasTexture) {
+                ID3D11ShaderResourceView* srv = tex->getSRV();
+
                 m_context->PSSetShader(m_PSTexture.Get(), nullptr, 0);
-                ID3D11ShaderResourceView* srv = tex->GetTextureComPtr().Get();
-                m_context->PSSetShaderResources(0, 1, &srv);
+                m_context->PSSetShaderResources(0, 1, tex->getSRV());
             }
             else {
                 m_context->PSSetShader(m_PSNoTexture.Get(), nullptr, 0);
