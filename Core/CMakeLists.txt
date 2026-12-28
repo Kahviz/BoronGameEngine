@@ -3,7 +3,7 @@ add_library(BoronCore STATIC
 
     SetupPaths/MakeFiles.cpp
     Variables/GLOBALS.cpp
-    Runtime/Engine.cpp
+    
     Window/Window.cpp
 
     Debugging/Profiler/Profiler.cpp
