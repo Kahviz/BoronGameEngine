@@ -179,8 +179,6 @@ EditorEngine::~EditorEngine() {
     DiscordPresence::Destroy();
     ControllerEffects::Shutdown();
 
-    m_layerStack.popLayer(m_guiLayer);
-
     m_ecs.Each<TextureComponent>(
         [&](EntityECS entity, TextureComponent& textureComponent) {
             if (textureComponent.texture == nullptr) {
@@ -200,7 +198,11 @@ EditorEngine::~EditorEngine() {
         }
     );
 
+    BoronGui::Destroy();
+
     m_window.getGraphics()->CleanUp();
+
+    m_layerStack.popLayer(m_guiLayer);
 }
 
 int EditorEngine::EngineRun() {
@@ -269,44 +271,10 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
 
     m_guiLayer->begin();
 
-    const bool& ctrlPressed = Keyboard::isHeld(BoronCore::Enums::Keys::LeftCtrl);
-    const bool& RctrlPressed = Keyboard::isHeld(BoronCore::Enums::Keys::RightCtrl);
+    bool ctrlPressed = Keyboard::isHeld(BoronCore::Enums::Keys::LeftCtrl);
+    bool RctrlPressed = Keyboard::isHeld(BoronCore::Enums::Keys::RightCtrl);
 
     static int cubes = 0;
-
-    if (ctrlPressed && RctrlPressed) {
-        static float lowest = FLOAT_HUGE;
-        static float highest = 0.0f;
-
-        static double fpsSum = 0.0;
-        static long long timesFPScalculated = 0;
-
-        if (p_deltatime > 0.0f) {
-            fpsSum += 1.0 / p_deltatime;
-            timesFPScalculated++;
-        }
-
-        float averageFPS = (timesFPScalculated > 0) ? static_cast<float>(fpsSum / timesFPScalculated) : 0.0f;
-
-        if (p_deltatime < lowest) {
-            lowest = p_deltatime;
-        }
-
-        if (p_deltatime > highest) {
-            highest = p_deltatime;
-        }
-
-        ImGui::Text("Current deltaTime: %f", p_deltatime);
-        ImGui::Text("Current FPS: %.1f", 1.0f / p_deltatime);
-
-        ImGui::Text("Lowest deltaTime: %f", lowest);
-        ImGui::Text("Highest deltaTime: %f", highest);
-
-        ImGui::Text("Lowest FPS: %.1f", 1.0f / highest);
-        ImGui::Text("Highest FPS: %.1f", 1.0f / lowest);
-
-        ImGui::Text("Average FPS: %.1f", averageFPS);
-    }
 
     if (ImGui::GetCurrentContext() == nullptr) {
         CreateError("No ImGui context set!");
@@ -375,6 +343,40 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
 
     m_window.getGraphics()->setRenderTargetToBackBuffer();
     m_window.getGraphics()->ClearSceneBuffer(0.1f, 0.1f, 0.1f);
+
+    if (ctrlPressed && RctrlPressed) {
+        static float lowest = FLOAT_HUGE;
+        static float highest = 0.0f;
+
+        static double fpsSum = 0.0;
+        static long long timesFPScalculated = 0;
+
+        if (p_deltatime > 0.0f) {
+            fpsSum += 1.0 / p_deltatime;
+            timesFPScalculated++;
+        }
+
+        float averageFPS = (timesFPScalculated > 0) ? static_cast<float>(fpsSum / timesFPScalculated) : 0.0f;
+
+        if (p_deltatime < lowest) {
+            lowest = p_deltatime;
+        }
+
+        if (p_deltatime > highest) {
+            highest = p_deltatime;
+        }
+
+        ImGui::Text("Current deltaTime: %f", p_deltatime);
+        ImGui::Text("Current FPS: %.1f", 1.0f / p_deltatime);
+
+        ImGui::Text("Lowest deltaTime: %f", lowest);
+        ImGui::Text("Highest deltaTime: %f", highest);
+
+        ImGui::Text("Lowest FPS: %.1f", 1.0f / highest);
+        ImGui::Text("Highest FPS: %.1f", 1.0f / lowest);
+
+        ImGui::Text("Average FPS: %.1f", averageFPS);
+    }
 
     if (m_inProject) {
         m_makeGui.MakeIMGui(

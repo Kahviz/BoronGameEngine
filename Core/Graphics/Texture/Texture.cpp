@@ -226,10 +226,6 @@ void Texture::CopyBufferToImage(VkCommandBuffer p_commandBuffer, VkBuffer p_buff
 }
 
 void Texture::Cleanup(VkDevice device) {
-    if (!m_loaded) {
-        return;
-    }
-
     if (m_sampler != VK_NULL_HANDLE) {
         vkDestroySampler(device, m_sampler, nullptr);
         m_sampler = VK_NULL_HANDLE;

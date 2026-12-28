@@ -110,8 +110,6 @@ void BoronCore::GuiLayer::onAttach() {
 }
 
 void BoronCore::GuiLayer::onDetach() {
-    BoronGui::Destroy();
-
 #ifdef BGE_WIN
     if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
         ImGui_ImplDX11_Shutdown();

@@ -12,7 +12,7 @@ extern float viewport_height = 400;
 
 #include <cstdlib>
 
-bool g_vSync = true; //Limit it to the monitors refresh rate, if true
+bool g_vSync = false; //Limit it to the monitors refresh rate, if true
 bool g_Running = true;
 bool g_Typing = false;
 
