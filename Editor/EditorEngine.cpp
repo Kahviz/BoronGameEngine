@@ -209,7 +209,7 @@ int EditorEngine::EngineRun() {
     using clock = std::chrono::high_resolution_clock;
     ImGuiIO& IO = ImGui::GetIO();
     
-    auto lastFrameTime = clock::now();
+    std::chrono::steady_clock::time_point lastFrameTime = clock::now();
 
     Borongui::BoronGuiNeedsStruct boronGuiNeeds{};
 
@@ -255,22 +255,6 @@ int EditorEngine::EngineRun() {
     return 1;
 }
 
-static void ImGui_Impl_NewFrame() {
-#ifdef BGE_WIN
-    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
-        ImGui_ImplDX11_NewFrame();
-    }
-#endif
-    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
-        ImGui_ImplVulkan_NewFrame();
-    }
-
-
-    ImGui_ImplGlfw_NewFrame();
-    ImGui::NewFrame();
-}
-
-
 void EditorEngine::EngineDoFrame(const float& p_deltatime) {
     DiscordPresence::Update();
     ControllerEffects::Update();
@@ -283,8 +267,7 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
         layer->onRender();
     }
 
-    ImGui_Impl_NewFrame();
-    
+    m_guiLayer->begin();
 
     const bool& ctrlPressed = Keyboard::isHeld(BoronCore::Enums::Keys::LeftCtrl);
     const bool& RctrlPressed = Keyboard::isHeld(BoronCore::Enums::Keys::RightCtrl);

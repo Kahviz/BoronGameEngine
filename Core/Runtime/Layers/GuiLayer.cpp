@@ -123,7 +123,17 @@ void BoronCore::GuiLayer::onDetach() {
 }
 
 void BoronCore::GuiLayer::begin() {
+#ifdef BGE_WIN
+    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
+        ImGui_ImplDX11_NewFrame();
+    }
+#endif
+    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
+        ImGui_ImplVulkan_NewFrame();
+    }
 
+    ImGui_ImplGlfw_NewFrame();
+    ImGui::NewFrame();
 }
 
 void BoronCore::GuiLayer::end() {
