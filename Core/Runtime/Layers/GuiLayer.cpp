@@ -11,6 +11,7 @@
 
 #include "VulkanRender.h"
 #include "BGE_ASSERTS.h"
+#include "BoronGui.h"
 
 void BoronCore::GuiLayer::onAttach() {
     std::filesystem::path fontPath = fonts / "RobotoFont.ttf";
@@ -109,6 +110,16 @@ void BoronCore::GuiLayer::onAttach() {
 }
 
 void BoronCore::GuiLayer::onDetach() {
+    BoronGui::Destroy();
+
+#ifdef BGE_WIN
+    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
+        ImGui_ImplDX11_Shutdown();
+    }
+#endif
+
+    ImGui_ImplGlfw_Shutdown();
+    ImGui::DestroyContext();
 }
 
 void BoronCore::GuiLayer::begin() {

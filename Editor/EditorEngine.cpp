@@ -173,19 +173,13 @@ void EditorEngine::ScreenResizerDetector(Window* wnd) {
     io.DisplayFramebufferScale = ImVec2(window_width > 0 ? (float)screen_width / (float)window_width : 1.0f, window_height > 0 ? (float)screen_height / (float)window_height : 1.0f);
 }
 
-
 EditorEngine::~EditorEngine() {
     SaveProject::Save(m_ecs);
 
     DiscordPresence::Destroy();
-    BoronGui::Destroy();
     ControllerEffects::Shutdown();
 
-#ifdef BGE_WIN
-    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
-        ImGui_ImplDX11_Shutdown();
-    }
-#endif
+    m_layerStack.popLayer(m_guiLayer);
 
     m_ecs.Each<TextureComponent>(
         [&](EntityECS entity, TextureComponent& textureComponent) {
@@ -207,9 +201,6 @@ EditorEngine::~EditorEngine() {
     );
 
     m_window.getGraphics()->CleanUp();
-
-    ImGui_ImplGlfw_Shutdown();
-    ImGui::DestroyContext();
 }
 
 int EditorEngine::EngineRun() {
