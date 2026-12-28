@@ -1,5 +1,9 @@
 #include "IEvent.h"
 
+void BoronCore::IEvent::fire(const bool& p_fired) {
+	m_fired = p_fired;
+}
+
 void BoronCore::IEvent::setEventType(const BoronCore::Enums::EventType& p_eventType) {
 	m_eventType = p_eventType;
 }

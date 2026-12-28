@@ -134,9 +134,8 @@ namespace BoronCore {
             WindowRestored,
             WindowDropFile,
 
-            AppTick,
-            AppUpdate,
-            AppRender,
+            EngineUpdate,
+            EngineRender,
 
             KeyPressed,
             KeyReleased,
