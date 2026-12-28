@@ -11,7 +11,5 @@ public:
 	void begin() override;
 	void end() override;
 	void onGuiRender() override;
-private:
-
 };
 }

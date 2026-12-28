@@ -28,6 +28,8 @@ EditorEngine::EditorEngine() : IEngine(1280, 800, "BoronEngine v. " + std::forma
     Keyboard::Init(m_window.getWindow());
     ControllerEffects::RumbleEffect(5, 1);
 
+    m_layerStack.pushLayer(std::move(m_guiLayer));
+
 #ifdef BGE_WIN
     CreateInfo("Win11 detected!");
 #endif
