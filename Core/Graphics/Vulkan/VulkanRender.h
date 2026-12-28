@@ -169,6 +169,8 @@ private:
     uint32_t imageIndex = 0;
     uint32_t dynamicAlignment = 0;
 
+    uint32_t m_allocateDescriptorPoolTimes = 10;
+
     VkViewport viewport{};
     VkRect2D scissor = {};
 

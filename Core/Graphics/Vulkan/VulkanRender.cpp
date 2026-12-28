@@ -453,54 +453,54 @@ uint32_t VulkanRender::GetImageIndex() {
 }
 
 void VulkanRender::DrawMeshesForRecordCommandBuffer(VkCommandBuffer& cmd) {
-    for (const auto& drawCmd : drawCommands) {
-        bool hasTexture = drawCmd.usesTexture;
-
-        if (hasTexture)
-        {
-            VkPipeline pipeline = vkPipeline.GetTextureGraphicsPipeline();
-
-            if (pipeline == VK_NULL_HANDLE)
-            {
-                CreateError("Texture graphics pipeline is VK_NULL_HANDLE!");
-                return;
+    std::sort(drawCommands.begin(), drawCommands.end(), [this](const auto& a, const auto& b) {
+            if (a.usesTexture != b.usesTexture) {
+                return a.usesTexture < b.usesTexture;
             }
 
-            vkCmdBindPipeline(
-                cmd,
-                VK_PIPELINE_BIND_POINT_GRAPHICS,
-                pipeline
-            );
+            auto* meshA = a.mesh ? a.mesh->get() : nullptr;
+            auto* meshB = b.mesh ? b.mesh->get() : nullptr;
+
+            if (meshA != meshB) {
+                return meshA < meshB;
+            }
+
+            return a.objectIndex < b.objectIndex;
         }
-        else
-        {
-            vkCmdBindPipeline(
-                cmd,
-                VK_PIPELINE_BIND_POINT_GRAPHICS,
-                vkPipeline.GetGraphicsPipeline()
-            );
+    );
+
+    for (const std::vector<DrawCommand>::iterator::value_type& drawCmd : drawCommands) {
+        const bool& hasTexture = drawCmd.usesTexture;
+        static bool lastHasTexture = hasTexture;
+
+        if (hasTexture != lastHasTexture) {
+            if (hasTexture) {
+                VkPipeline pipeline = vkPipeline.GetTextureGraphicsPipeline();
+
+                if (pipeline == VK_NULL_HANDLE) {
+                    CreateError("Texture graphics pipeline is VK_NULL_HANDLE!");
+                    return;
+                }
+
+                vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
+            }
+            else {
+                vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, vkPipeline.GetGraphicsPipeline());
+            }
         }
 
-        uint32_t dynamicOffset =
-            drawCmd.objectIndex * dynamicAlignment;
+        lastHasTexture = hasTexture;
 
-        VkDescriptorSet descriptorSet =
-            descriptorSets[drawCmd.objectIndex];
+        uint32_t dynamicOffset = drawCmd.objectIndex * dynamicAlignment;
 
-        vkCmdBindDescriptorSets(
-            cmd,
-            VK_PIPELINE_BIND_POINT_GRAPHICS,
-            vkPipeline.GetPipelineLayout(),
-            0,
-            1,
-            &descriptorSet,
-            1,
-            &dynamicOffset
-        );
+        VkDescriptorSet descriptorSet = descriptorSets[drawCmd.objectIndex];
+
+        vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, vkPipeline.GetPipelineLayout(), 0, 1, &descriptorSet, 1, &dynamicOffset);
 
         if (drawCmd.mesh) {
             MeshDrawStruct meshDrawStruct{};
             meshDrawStruct.vulkan.commandBuffer = cmd;
+
             drawCmd.mesh->get()->Draw(meshDrawStruct);
         }
     }
@@ -794,8 +794,7 @@ void VulkanRender::createDescriptorPool(uint32_t maxObjects)
 void VulkanRender::UpdateDescriptorSets(ECS& ecs) {
     vkDeviceWaitIdle(vkDevice.GetDevice());
 
-    if (descriptorPool != VK_NULL_HANDLE)
-    {
+    if (descriptorPool != VK_NULL_HANDLE) {
         vkDestroyDescriptorPool(vkDevice.GetDevice(), descriptorPool, nullptr);
         descriptorPool = VK_NULL_HANDLE;
     }
@@ -813,7 +812,7 @@ void VulkanRender::UpdateDescriptorSets(ECS& ecs) {
         return;
     }
 
-    uint32_t count = maxEntityId + 1;
+    uint32_t count = maxEntityId * m_allocateDescriptorPoolTimes;
 
     createDescriptorPool(count);
     createDescriptorSets(ecs, count);
@@ -1944,11 +1943,10 @@ void VulkanRender::RecordViewportCommandBuffer() {
         static_cast<uint32_t>(viewport_width),
         static_cast<uint32_t>(viewport_height)
     };
+
     vkCmdSetScissor(cmd, 0, 1, &scissor);
 
-    vkCmdBindPipeline(cmd,
-        VK_PIPELINE_BIND_POINT_GRAPHICS,
-        vkPipeline.GetGraphicsPipeline());
+    vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, vkPipeline.GetGraphicsPipeline());
 
     DrawMeshesForRecordCommandBuffer(cmd);
 
