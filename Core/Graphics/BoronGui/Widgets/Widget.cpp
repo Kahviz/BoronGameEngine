@@ -79,10 +79,7 @@ void Borongui::Widget::loadTexture(const fs::path& p_path, IRenderer& p_renderer
 }
 
 void Borongui::Widget::destroyTexture() {
-	if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
-		m_texture.Cleanup(BoronGui::getBackend()->getBoronGuiNeeds().device.vkDevice);
-	}
-
+	m_texture.setLoaded(false);
 	m_textureLoaded = false;
 	m_textureID = 0;
 }

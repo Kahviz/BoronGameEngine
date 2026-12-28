@@ -28,6 +28,7 @@ public:
     void lockInitialization(const bool& p_value);
     void setZIndex(const int& p_value);
     void loadTexture(const fs::path& p_path, IRenderer& p_renderer, const bool& p_lock = true);
+    //Hides it permanently
     void destroyTexture();
     void setSize(const BML::Vec2& p_size, const bool& p_force = false);
     void setPosition(const BML::Vec2& p_position, const bool& p_force = false);

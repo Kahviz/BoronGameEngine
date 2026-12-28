@@ -226,6 +226,10 @@ void Texture::CopyBufferToImage(VkCommandBuffer p_commandBuffer, VkBuffer p_buff
 }
 
 void Texture::Cleanup(VkDevice device) {
+    if (!m_loaded) {
+        return;
+    }
+
     if (m_sampler != VK_NULL_HANDLE) {
         vkDestroySampler(device, m_sampler, nullptr);
         m_sampler = VK_NULL_HANDLE;
@@ -250,6 +254,8 @@ void Texture::Cleanup(VkDevice device) {
         vkDestroyFramebuffer(device, m_framebuffer, nullptr);
         m_framebuffer = VK_NULL_HANDLE;
     }
+
+    m_loaded = false;
 }
 
 void Texture::CreateRenderTarget(
@@ -326,34 +332,40 @@ void Texture::CreateRenderTarget(
 }
 
 void Texture::DestroyRenderTarget(VkDevice device) {
-    if (device == VK_NULL_HANDLE)
+    if (!m_loaded) {
+        CreateWarning("Cannot destroy renderTarget because m_loaded = false");
         return;
+    }
 
-    if (m_sampler != VK_NULL_HANDLE)
-    {
+    if (device == VK_NULL_HANDLE) {
+        return;
+    }
+
+    if (m_sampler != VK_NULL_HANDLE) {
         vkDestroySampler(device, m_sampler, nullptr);
         m_sampler = VK_NULL_HANDLE;
     }
 
-    if (m_imageView != VK_NULL_HANDLE)
-    {
+    if (m_imageView != VK_NULL_HANDLE) {
         vkDestroyImageView(device, m_imageView, nullptr);
         m_imageView = VK_NULL_HANDLE;
     }
 
-    if (m_image != VK_NULL_HANDLE)
-    {
+    if (m_image != VK_NULL_HANDLE) {
         vkDestroyImage(device, m_image, nullptr);
         m_image = VK_NULL_HANDLE;
     }
 
-    if (m_imageMemory != VK_NULL_HANDLE)
-    {
+    if (m_imageMemory != VK_NULL_HANDLE) {
         vkFreeMemory(device, m_imageMemory, nullptr);
         m_imageMemory = VK_NULL_HANDLE;
     }
 
     m_imGuiTexture = {};
+}
+
+void Texture::setLoaded(const bool& p_loaded) {
+    m_loaded = p_loaded;
 }
 
 #ifdef BGE_WIN

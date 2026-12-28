@@ -74,6 +74,8 @@ public:
 
         return m_loaded;
     }
+
+    void setLoaded(const bool& p_loaded);
 private:
     bool m_loaded = false;
 #ifdef BGE_WIN
