@@ -22,19 +22,13 @@ layout(binding = 0) uniform UBO {
 
 layout(binding = 2) uniform sampler2DShadow shadowMap;
 
-
 #define AMBIENT 0.2
 
-
-float ShadowCalculation(vec4 shadowCoord)
-{
+float ShadowCalculation(vec4 shadowCoord) {
     vec3 projCoords = shadowCoord.xyz / shadowCoord.w;
     projCoords.xy = projCoords.xy * 0.5 + 0.5;
 
-    if (projCoords.z > 1.0 ||
-        projCoords.x < 0.0 || projCoords.x > 1.0 ||
-        projCoords.y < 0.0 || projCoords.y > 1.0)
-    {
+    if (projCoords.z > 1.0 || projCoords.x < 0.0 || projCoords.x > 1.0 || projCoords.y < 0.0 || projCoords.y > 1.0) {
         return 1.0;
     }
 
@@ -43,17 +37,9 @@ float ShadowCalculation(vec4 shadowCoord)
     float shadow = 0.0;
     vec2 texelSize = 1.0 / textureSize(shadowMap, 0);
 
-    for(int x = -1; x <= 1; x++)
-    {
-        for(int y = -1; y <= 1; y++)
-        {
-            shadow += texture(
-                shadowMap,
-                vec3(
-                    projCoords.xy + vec2(x,y) * texelSize,
-                    projCoords.z - bias
-                )
-            );
+    for(int x = -1; x <= 1; x++) {
+        for(int y = -1; y <= 1; y++) {
+            shadow += texture(shadowMap, vec3(projCoords.xy + vec2(x,y) * texelSize, projCoords.z - bias));
         }
     }
 
@@ -61,8 +47,7 @@ float ShadowCalculation(vec4 shadowCoord)
 }
 
 
-void main()
-{
+void main() {
     vec3 normal = normalize(fragNormal);
     vec3 light = normalize(-lightDir);
 
@@ -70,16 +55,9 @@ void main()
 
     float shadow = ShadowCalculation(fragPosLightSpace);
 
-    float lighting =
-        AMBIENT +
-        (1.0 - AMBIENT) * diff * shadow;
-
+    float lighting = AMBIENT + (1.0 - AMBIENT) * diff * shadow;
 
     vec3 baseColor = ubo.color;
 
-
-    outColor = vec4(
-        baseColor * lighting,
-        1.0
-    );
+    outColor = vec4(baseColor * lighting, 1.0);
 }
