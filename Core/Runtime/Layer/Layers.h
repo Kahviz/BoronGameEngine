@@ -13,6 +13,7 @@ public:
 	void updateLayers(const float& p_deltatime);
 
 	const std::vector<BoronCore::ILayer>& getLayers() const;
+	std::vector<BoronCore::ILayer>& getLayers();
 private:
 	std::vector<BoronCore::ILayer> m_layers{};
 };

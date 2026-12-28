@@ -24,3 +24,8 @@ void BoronCore::Layers::updateLayers(const float& p_deltatime) {
 const std::vector<BoronCore::ILayer>& BoronCore::Layers::getLayers() const {
 	return m_layers;
 }
+
+[[nodiscard]]
+std::vector<BoronCore::ILayer>& BoronCore::Layers::getLayers() {
+	return m_layers;
+}
