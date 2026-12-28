@@ -8,6 +8,12 @@ void BoronCore::IEvent::setEventType(const BoronCore::Enums::EventType& p_eventT
 	m_eventType = p_eventType;
 }
 
+void BoronCore::IEvent::use() {
+	if (m_fired) [[unlikely]] {
+		m_fired = false;
+	}
+}
+
 [[nodiscard]]
 const std::string& BoronCore::IEvent::getName() const {
 	return m_name;
@@ -16,6 +22,10 @@ const std::string& BoronCore::IEvent::getName() const {
 [[nodiscard]]
 const BoronCore::Enums::EventType& BoronCore::IEvent::getEventType() const {
 	return m_eventType;
+}
+
+const bool& BoronCore::IEvent::isFired() const {
+	return m_fired;
 }
 
 [[nodiscard]]
