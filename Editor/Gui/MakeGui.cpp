@@ -627,6 +627,7 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
 
     static Borongui::CheckBox checkBox{};
 
+    checkBox.setSize({ 50,50 }, true);
     checkBox.setPosition(100, 100);
     checkBox.setZIndex(100);
 
@@ -636,7 +637,6 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
         Mouse::resetMouseButtons();
 
         checkBox.check(*renderer);
-        std::cout << "Check: " << checkBox.isChecked() << std::endl;
     }
 
     static Borongui::Frame backround{};
