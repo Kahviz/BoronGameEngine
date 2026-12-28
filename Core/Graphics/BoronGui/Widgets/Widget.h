@@ -9,6 +9,8 @@
 
 #include "Texture.h"
 
+#include "BoronTypes.h"
+
 namespace fs = std::filesystem;
 
 namespace Borongui {
@@ -103,6 +105,9 @@ public:
 
     Texture& getTexture();
     const Texture& getTexture() const;
+
+    void setClickInterval(const BU16& p_interval);
+    const BU16& getClickInterval() const;
 private:
     bool m_clickEvent = false;
     std::chrono::steady_clock::time_point m_lastClickTime{};
@@ -155,5 +160,7 @@ private:
     };
 
     Texture m_texture{};
+
+    BU16 m_clickInterval = 50;
 };
 }

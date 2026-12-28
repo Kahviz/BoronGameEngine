@@ -1,10 +1,10 @@
 #pragma once
 
 #include "BoronGuiSettings.h"
-#include "TextFrame.h"
+#include "Frame.h"
 
 namespace Borongui {
-class CheckBox : public Borongui::TextFrame {
+class CheckBox : public Borongui::Frame {
 public:
 	CheckBox();
 

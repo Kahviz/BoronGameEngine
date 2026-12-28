@@ -4,6 +4,7 @@
 
 Borongui::CheckBox::CheckBox() {
 	setRounding(Borongui::checkBoxRounding);
+	setClickInterval(500);
 }
 
 void Borongui::CheckBox::check(IRenderer& p_renderer) {

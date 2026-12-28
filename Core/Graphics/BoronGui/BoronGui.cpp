@@ -187,12 +187,14 @@ void BoronGui::DrawWidgets() {
             if (leftDown) {
                 widget->setClicked(true);
 
-                constexpr std::chrono::milliseconds clickInterval(10);
-                const auto now = std::chrono::steady_clock::now();
+                std::chrono::milliseconds clickInterval(widget->getClickInterval());
+                const std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
 
                 if (now - widget->getLastClickTime() >= clickInterval) {
                     widget->setLastClickTime(now);
                     widget->setClickEvent(true);
+                } else {
+                    widget->setClickEvent(false);
                 }
 
                 if (!isDragging && widget->canBeFocused()) {

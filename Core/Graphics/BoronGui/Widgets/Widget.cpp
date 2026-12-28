@@ -82,7 +82,11 @@ void Borongui::Widget::destroyTexture() {
 	if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
 		m_texture.Cleanup(BoronGui::getBackend()->getBoronGuiNeeds().device.vkDevice);
 	}
+
+	m_textureLoaded = false;
+	m_textureID = 0;
 }
+
 void Borongui::Widget::setSize(const BML::Vec2& p_size, const bool& p_force) {
 	if (!m_initLocked || p_force) {
 		m_size = p_size;
@@ -297,6 +301,14 @@ Texture& Borongui::Widget::getTexture() {
 
 const Texture& Borongui::Widget::getTexture() const {
 	return m_texture;
+}
+
+void Borongui::Widget::setClickInterval(const BU16& p_interval) {
+	m_clickInterval = p_interval;
+}
+
+const BU16& Borongui::Widget::getClickInterval() const {
+	return m_clickInterval;
 }
 
 void Borongui::Widget::setParent(Borongui::Widget* p_parent, const bool& p_force) {

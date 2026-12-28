@@ -16,6 +16,7 @@
 
 #include "Widgets/TextFrame.h"
 #include "Widgets/InputFrame.h"
+#include "Widgets/Checkbox.h"
 #include "BoronGui.h"
 #include "Mouse/Mouse.h"
 
@@ -623,6 +624,20 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
     float sh = static_cast<float>(screen_height);
 
     ImGui::SetNextWindowPos(ImVec2(0, 0), ImGuiCond_Always);
+
+    static Borongui::CheckBox checkBox{};
+
+    checkBox.setPosition(100, 100);
+    checkBox.setZIndex(100);
+
+    BoronGui::SubmitWidget(checkBox);
+
+    if (checkBox.wasClicked()) {
+        Mouse::resetMouseButtons();
+
+        checkBox.check(*renderer);
+        std::cout << "Check: " << checkBox.isChecked() << std::endl;
+    }
 
     static Borongui::Frame backround{};
 
