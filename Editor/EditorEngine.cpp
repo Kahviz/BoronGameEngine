@@ -379,6 +379,10 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
 
     ControllerControls::update(m_window.getGraphics()->getCamera(), p_deltatime);
 
+    for (BoronCore::ILayer& layer : m_layerStack) {
+        layer.onUpdate(p_deltatime);
+    }
+
     if (m_imGuiInited) {
         ImGui_Impl_NewFrame();
     }

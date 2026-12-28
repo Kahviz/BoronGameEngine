@@ -3,6 +3,7 @@
 #include "Runtime/IEngine.h"
 #include "Gui/MakeGui.h"
 #include "Console/Console.h"
+#include "Runtime/Layer/ILayer.h"
 
 class EditorEngine : public IEngine {
 public:
@@ -15,6 +16,7 @@ public:
     void EngineDoFrame(const float& p_deltatime) override;
     Console& getConsole();
 private:
+    std::vector<BoronCore::ILayer> m_layerStack{};
     MakeGui m_makeGui{};
     Console m_console{};
     BML::Vec3 m_defaultColor = { 0.0f, 0.0f, 1.0f };
