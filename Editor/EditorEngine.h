@@ -23,5 +23,5 @@ private:
     Console m_console{};
     BML::Vec3 m_defaultColor = { 0.0f, 0.0f, 1.0f };
 
-    BoronCore::GuiLayer m_guiLayer{};
+    BoronCore::GuiLayer* m_guiLayer = nullptr;
 };

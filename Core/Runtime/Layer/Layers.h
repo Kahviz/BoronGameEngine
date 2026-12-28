@@ -8,13 +8,14 @@
 namespace BoronCore {
 class Layers {
 public:
-	void pushLayer(BoronCore::ILayer& p_layer);
-	void popLayer(const BoronCore::ILayer& p_layer);
+	void pushLayer(std::unique_ptr<BoronCore::ILayer> p_layer);
+	void popLayer(BoronCore::ILayer* p_layer);
+
 	void updateLayers(const float& p_deltatime);
 
-	const std::vector<BoronCore::ILayer>& getLayers() const;
-	std::vector<BoronCore::ILayer>& getLayers();
+	const std::vector<std::unique_ptr<BoronCore::ILayer>>& getLayers() const;
+	std::vector<std::unique_ptr<BoronCore::ILayer>>& getLayers();
 private:
-	std::vector<BoronCore::ILayer> m_layers{};
+	std::vector<std::unique_ptr<BoronCore::ILayer>> m_layers{};
 };
 }

@@ -29,8 +29,12 @@ EditorEngine::EditorEngine() : IEngine(1280, 800, "BoronEngine v. " + std::forma
     ControllerEffects::RumbleEffect(5, 1);
     DiscordPresence::Init();
 
-    m_guiLayer.setWindow(m_window);
-    m_layerStack.pushLayer(m_guiLayer);
+    std::unique_ptr<BoronCore::GuiLayer> guiLayer = std::make_unique<BoronCore::GuiLayer>();
+
+    m_guiLayer = guiLayer.get();
+    m_guiLayer->setWindow(m_window);
+
+    m_layerStack.pushLayer(std::move(guiLayer));
 
 #ifdef BGE_WIN
     CreateInfo("Win11 detected!");
@@ -177,38 +181,35 @@ EditorEngine::~EditorEngine() {
     BoronGui::Destroy();
     ControllerEffects::Shutdown();
 
-    if (m_imGuiInited) {
-    #ifdef BGE_WIN
-        if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
-            ImGui_ImplDX11_Shutdown();
-        }
-    #endif
-
-        m_ecs.Each<TextureComponent>(
-            [&](EntityECS entity, TextureComponent& textureComponent) {
-                if (textureComponent.texture == nullptr) {
-                    return;
-                }
-
-            #if VULKAN == 1
-                VulkanRender* vulkan = dynamic_cast<VulkanRender*>(m_window.getGraphics().get());
-
-                if (textureComponent.texture->IsLoaded()) {
-                    textureComponent.texture->Cleanup(vulkan->getDevice());
-                }
-            #endif
-
-                delete textureComponent.texture;
-                textureComponent.texture = nullptr;
-            }
-        );
-
-        m_window.getGraphics()->CleanUp();
-
-        ImGui_ImplGlfw_Shutdown();
-        ImGui::DestroyContext();
-        m_imGuiInited = false;
+#ifdef BGE_WIN
+    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
+        ImGui_ImplDX11_Shutdown();
     }
+#endif
+
+    m_ecs.Each<TextureComponent>(
+        [&](EntityECS entity, TextureComponent& textureComponent) {
+            if (textureComponent.texture == nullptr) {
+                return;
+            }
+
+        #if VULKAN == 1
+            VulkanRender* vulkan = dynamic_cast<VulkanRender*>(m_window.getGraphics().get());
+
+            if (textureComponent.texture->IsLoaded()) {
+                textureComponent.texture->Cleanup(vulkan->getDevice());
+            }
+        #endif
+
+            delete textureComponent.texture;
+            textureComponent.texture = nullptr;
+        }
+    );
+
+    m_window.getGraphics()->CleanUp();
+
+    ImGui_ImplGlfw_Shutdown();
+    ImGui::DestroyContext();
 }
 
 int EditorEngine::EngineRun() {
@@ -287,16 +288,15 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
 
     ControllerControls::update(m_window.getGraphics()->getCamera(), p_deltatime);
 
-    for (BoronCore::ILayer& layer : m_layerStack.getLayers()) {
-        layer.onUpdate(p_deltatime);
+    for (const std::unique_ptr<BoronCore::ILayer>& layer : m_layerStack.getLayers()) {
+        layer->onRender();
     }
 
-    if (m_imGuiInited) {
-        ImGui_Impl_NewFrame();
-    }
+    ImGui_Impl_NewFrame();
+    
 
-    bool ctrlPressed = Keyboard::isHeld(BoronCore::Enums::Keys::LeftCtrl);
-    bool RctrlPressed = Keyboard::isHeld(BoronCore::Enums::Keys::RightCtrl);
+    const bool& ctrlPressed = Keyboard::isHeld(BoronCore::Enums::Keys::LeftCtrl);
+    const bool& RctrlPressed = Keyboard::isHeld(BoronCore::Enums::Keys::RightCtrl);
 
     static int cubes = 0;
 
@@ -402,7 +402,7 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
     m_window.getGraphics()->setRenderTargetToBackBuffer();
     m_window.getGraphics()->ClearSceneBuffer(0.1f, 0.1f, 0.1f);
 
-    if (m_inProject && m_imGuiInited) {
+    if (m_inProject) {
         m_makeGui.MakeIMGui(
             m_ecs,
             m_window,
@@ -427,17 +427,16 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
         m_window.getGraphics()->DrawFrame(p_deltatime, m_ecs);
     }
 
-    if (m_imGuiInited) {
-        renderer.setRenderTargetToBackBuffer();
+    renderer.setRenderTargetToBackBuffer();
 
-        ImGui::Render();
+    ImGui::Render();
 
-    #ifdef BGE_WIN
-        if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
-            ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
-        }
-    #endif
+#ifdef BGE_WIN
+    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
+        ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
     }
+#endif
+    
 
     if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
         m_window.getGraphics()->DrawFrame(p_deltatime, m_ecs);

@@ -101,6 +101,7 @@ void BoronCore::GuiLayer::onAttach() {
         CreateSuccess("ImGui initialized successfully!");
 
         m_window->SetWindowIcon(m_window->getWindow());
+
         ImGuiIO& IO = ImGui::GetIO();
         IO.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
         IO.ConfigFlags |= ImGuiConfigFlags_DpiEnableScaleFonts;
