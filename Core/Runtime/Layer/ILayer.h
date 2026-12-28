@@ -6,6 +6,9 @@ class ILayer {
 public:
     virtual ~ILayer() = default;
 
+    virtual void begin() {}
+    virtual void end() {}
+
     virtual void onAttach() {}
     virtual void onDetach() {}
 
