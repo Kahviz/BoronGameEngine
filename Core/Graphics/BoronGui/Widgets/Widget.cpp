@@ -3,6 +3,7 @@
 #include "GuiTexture/GuiTextureManager.h"
 #include "BoronPlatform.h"
 #include "GraphicsAPI.h"
+#include "BoronGui.h"
 
 int Borongui::Widget::s_currentzIndex = 0;
 
@@ -77,6 +78,11 @@ void Borongui::Widget::loadTexture(const fs::path& p_path, IRenderer& p_renderer
 	m_textureLoaded = true;
 }
 
+void Borongui::Widget::destroyTexture() {
+	if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
+		m_texture.Cleanup(BoronGui::getBackend()->getBoronGuiNeeds().device.vkDevice);
+	}
+}
 void Borongui::Widget::setSize(const BML::Vec2& p_size, const bool& p_force) {
 	if (!m_initLocked || p_force) {
 		m_size = p_size;

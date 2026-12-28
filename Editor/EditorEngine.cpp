@@ -410,7 +410,6 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
         ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
     }
 #endif
-    
 
     if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
         m_window.getGraphics()->DrawFrame(p_deltatime, m_ecs);
@@ -422,7 +421,6 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
     }
 
     renderer.EndFrame();
-
     BoronGui::EndFrame();
 }
 
