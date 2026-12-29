@@ -19,7 +19,6 @@ layout(binding = 0) uniform UBO {
     mat4 lightSpaceMatrix;
 } ubo;
 
-
 layout(binding = 2) uniform sampler2DShadow shadowMap;
 
 #define AMBIENT 0.2
@@ -37,8 +36,8 @@ float ShadowCalculation(vec4 shadowCoord) {
     float shadow = 0.0;
     vec2 texelSize = 1.0 / textureSize(shadowMap, 0);
 
-    for(int x = -1; x <= 1; x++) {
-        for(int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+        for (int y = -1; y <= 1; y++) {
             shadow += texture(shadowMap, vec3(projCoords.xy + vec2(x,y) * texelSize, projCoords.z - bias));
         }
     }

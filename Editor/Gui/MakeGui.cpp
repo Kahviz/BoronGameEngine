@@ -625,20 +625,6 @@ bool MakeGui::MakeDashBoard(IRenderer* renderer) {
 
     ImGui::SetNextWindowPos(ImVec2(0, 0), ImGuiCond_Always);
 
-    static Borongui::CheckBox checkBox{};
-
-    checkBox.setSize({ 50,50 }, true);
-    checkBox.setPosition(100, 100);
-    checkBox.setZIndex(100);
-
-    BoronGui::SubmitWidget(checkBox);
-
-    if (checkBox.wasClicked()) {
-        Mouse::resetMouseButtons();
-
-        checkBox.check(*renderer);
-    }
-
     static Borongui::Frame backround{};
 
     backround.setPosition({ 0,0 });

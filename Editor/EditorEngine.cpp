@@ -22,6 +22,7 @@
 #include "Mouse/Mouse.h"
 #include "Camera/ControllerControls.h"
 #include "Camera/CameraControl.h"
+#include "Demo/BoronGui_demo.h"
 
 EditorEngine::EditorEngine() : IEngine(1280, 800, "BoronEngine v. " + std::format("{:.2f}", BGE_VERSION) + " - Editor") {
     ControllerEffects::Init();
@@ -377,6 +378,8 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
 
         ImGui::Text("Average FPS: %.1f", averageFPS);
     }
+
+    BoronGui_demo::makeDemo(*m_window.getGraphics());
 
     if (m_inProject) {
         m_makeGui.MakeIMGui(
