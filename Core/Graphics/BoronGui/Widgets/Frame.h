@@ -8,12 +8,7 @@
 namespace Borongui {
 class Frame : public Widget {
 public:
-	Frame() {
-		setRounding(Borongui::frameRounding);
-		setColor(Borongui::frameColor);
-		setClickColor(Borongui::frameClickColor);
-		setHoverColor(Borongui::frameHoverColor);
-	}
+	Frame();
 
 	void updateSettings() override;
 private:
