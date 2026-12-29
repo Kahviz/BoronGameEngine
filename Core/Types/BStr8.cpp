@@ -1,22 +1,160 @@
 #include "BStr8.h"
 
-constexpr const BU8* BStr8::getData() const {
+#include "Logger/Logger.h"
+
+BoronCore::BStr8::BStr8(const BU8* data, BUSize len) : m_length(0), m_capacity(0), m_data(nullptr) {
+    if (data && len > 0) {
+        reserve(len);
+        std::memcpy(m_data, data, len);
+        m_length = len;
+        m_data[m_length] = '\0';
+    }
+}
+
+BoronCore::BStr8::BStr8(const BStr8& p_other) : m_length(0), m_capacity(0), m_data(nullptr) {
+    if (p_other.m_length > 0) {
+        reserve(p_other.m_length);
+        std::memcpy(m_data, p_other.m_data, p_other.m_length);
+        m_length = p_other.m_length;
+        m_data[m_length] = '\0';
+    }
+}
+
+BoronCore::BStr8::BStr8(BStr8&& p_other) noexcept
+: m_length(p_other.m_length), m_capacity(p_other.m_capacity), m_data(p_other.m_data) {
+    p_other.m_data = nullptr;
+    p_other.m_length = 0;
+    p_other.m_capacity = 0;
+}
+
+BoronCore::BStr8::~BStr8() {
+    delete[] m_data;
+}
+
+BoronCore::BStr8& BoronCore::BStr8::operator=(const BStr8& p_other) {
+    if (this != &p_other) [[likely]] {
+        clear();
+
+        if (p_other.m_length > 0) {
+            reserve(p_other.m_length);
+            std::memcpy(m_data, p_other.m_data, p_other.m_length);
+            m_length = p_other.m_length;
+            m_data[m_length] = '\0';
+        }
+    }
+
+    return *this;
+}
+
+const BU8* BoronCore::BStr8::getData() const {
     return m_data;
 }
 
-constexpr BUSize BStr8::getLength() const {
+BUSize BoronCore::BStr8::getLength() const {
     return m_length;
 }
 
-constexpr bool BStr8::isEmpty() const {
+BUSize BoronCore::BStr8::getCapacity() const {
+    return m_capacity;
+}
+
+bool BoronCore::BStr8::isEmpty() const { 
     return m_length == 0;
 }
 
-constexpr BU8 BStr8::operator[](BUSize p_index) const {
-    return m_data[p_index];
+void BoronCore::BStr8::reserve(BUSize p_newCapacity) {
+    if (p_newCapacity <= m_capacity) {
+        return;
+    }
+
+    BU8* newData = new BU8[p_newCapacity + 1];
+
+    if (m_data) {
+        std::memcpy(newData, m_data, m_length);
+        delete[] m_data;
+    }
+
+    m_data = newData;
+    m_capacity = p_newCapacity;
+    m_data[m_length] = '\0';
 }
 
-inline bool BStr8::Equals(BStr8 p_other) const {
+void BoronCore::BStr8::append(BU8 p_char, BUSize p_times) {
+    if (p_times == 0) [[unlikely]] {
+        CreateWarning("Dont call append with p_times = 0");
+        return;
+    }
+
+    const BUSize newLength = m_length + p_times;
+    if (newLength > m_capacity) {
+        BUSize newCap = (m_capacity == 0) ? 16 : m_capacity * 2;
+
+        if (newCap < newLength) {
+            newCap = newLength;
+        }
+
+        reserve(newCap);
+    }
+
+    std::memset(m_data + m_length, p_char, p_times);
+    m_length = newLength;
+    m_data[m_length] = '\0';
+}
+
+const char* BoronCore::BStr8::c_str() const {
+    return m_data ? reinterpret_cast<const char*>(m_data) : "";
+}
+
+bool BoronCore::BStr8::starts_with(const BStr8& p_prefix) const {
+    if (p_prefix.m_length > m_length) {
+        return false;
+    }
+
+    return p_prefix.m_length == 0 || std::memcmp(m_data, p_prefix.m_data, p_prefix.m_length) == 0;
+}
+
+bool BoronCore::BStr8::ends_with(const BStr8& p_suffix) const {
+    if (p_suffix.m_length > m_length) {
+        return false;
+    }
+
+    return p_suffix.m_length == 0 || std::memcmp(m_data + (m_length - p_suffix.m_length), p_suffix.m_data, p_suffix.m_length) == 0;
+}
+
+bool BoronCore::BStr8::starts_with(BU8 p_char) const {
+    return m_length > 0 && m_data[0] == p_char;
+}
+
+bool BoronCore::BStr8::ends_with(BU8 p_char) const {
+    return m_length > 0 && m_data[m_length] == p_char;
+}
+
+std::vector<BoronCore::BStr8> BoronCore::BStr8::split(BU8 p_delimiter) const {
+    std::vector<BStr8> result{};
+
+    if (m_length == 0) {
+        return result;
+    }
+
+    BUSize start = 0;
+    for (BUSize i = 0; i <= m_length; ++i) {
+        if (i == m_length || m_data[i] == p_delimiter) {
+            result.emplace_back(m_data + start, i - start);
+            start = i + 1;
+        }
+    }
+
+    return result;
+}
+
+void BoronCore::BStr8::clear() {
+    m_length = 0;
+    if (m_data) {
+        m_data[0] = '\0';
+    }
+}
+
+bool BoronCore::BStr8::equals(const BStr8& p_other) const {
     if (m_length != p_other.m_length) {
         return false;
     }
@@ -28,16 +166,17 @@ inline bool BStr8::Equals(BStr8 p_other) const {
     return std::memcmp(m_data, p_other.m_data, m_length) == 0;
 }
 
-inline bool BStr8::operator==(BStr8 p_other) const {
-    return Equals(p_other);
+bool BoronCore::BStr8::operator==(const BStr8& p_other) const {
+    return equals(p_other);
 }
 
-inline bool BStr8::operator!=(BStr8 p_other) const {
-    return !Equals(p_other);
+bool BoronCore::BStr8::operator!=(const BStr8& p_other) const {
+    return !equals(p_other);
 }
 
-constexpr BStr8 BStr8::Slice(BUSize p_start, BUSize p_count) const {
-    if (p_start > m_length) {
+BoronCore::BStr8 BoronCore::BStr8::Slice(BUSize p_start, BUSize p_count) const {
+    if (p_start > m_length) [[unlikely]] {
+        CreateWarning("Dont call Slice if the start is bigger then m_length");
         return BStr8();
     }
 
@@ -45,17 +184,17 @@ constexpr BStr8 BStr8::Slice(BUSize p_start, BUSize p_count) const {
     return BStr8(m_data + p_start, (p_count < maxCount) ? p_count : maxCount);
 }
 
-constexpr const BU8* BStr8::getChar(BUSize p_index) const {
-    if (p_index < getLength()) {
+BU8 BoronCore::BStr8::operator[](BUSize p_index) const {
+    return m_data[p_index];
+}
+
+const BU8* BoronCore::BStr8::getChar(BUSize p_index) const {
+    if (p_index < m_length) [[likely]] {
         return &m_data[p_index];
     }
 
-    std::cout << "Out of bounds\n";
+    CreateError("Out of bounds");
     std::exit(134);
-    return nullptr;
-}
 
-constexpr void BStr8::clear() {
-    m_data = {};
-    m_length = 0;
+    return nullptr;
 }

@@ -1,39 +1,56 @@
 #pragma once
 
-#include <iostream>
-#include <string>
-#include <chrono>
 #include <cstring>
+#include <cstdlib>
+
+#include <vector>
 
 #include "BoronTypes.h"
 
+namespace BoronCore {
 class BStr8 {
 public:
-    constexpr BStr8() : m_data(nullptr), m_length(0) {}
-    constexpr BStr8(const BU8* data, BUSize len) : m_data(data), m_length(len) {}
+    BStr8() : m_length(0), m_capacity(0), m_data(nullptr) {}
+    BStr8(const BU8* data, BUSize len);
 
     template <BUSize N>
-    constexpr BStr8(const char(&lit)[N]) : m_data((const BU8*)lit), m_length(N - 1) {}
+    BStr8(const char(&lit)[N]) : BStr8(reinterpret_cast<const BU8*>(lit), N - 1) {}
 
-    constexpr const BU8* getData() const;
+    ~BStr8();
+    BStr8(const BStr8& p_other);
+    BStr8(BStr8&& p_other) noexcept;
+    BStr8& operator=(const BStr8& p_other);
 
-    constexpr BUSize getLength() const;
-    constexpr bool isEmpty() const;
+    [[nodiscard]] const BU8* getData() const;
+    [[nodiscard]] BUSize getLength() const;
+    [[nodiscard]] BUSize getCapacity() const;
+    [[nodiscard]] bool isEmpty() const;
 
-    constexpr BU8 operator[](BUSize p_index) const;
+    BU8 operator[](BUSize p_index) const;
+    [[nodiscard]] const BU8* getChar(BUSize p_index) const;
 
-    inline bool Equals(BStr8 p_other) const;
+    [[nodiscard]] bool equals(const BStr8& p_other) const;
+    bool operator==(const BStr8& p_other) const;
+    bool operator!=(const BStr8& p_other) const;
 
-    inline bool operator==(BStr8 p_other) const;
-    inline bool operator!=(BStr8 p_other) const;
+    BStr8 Slice(BUSize p_start, BUSize p_count) const;
 
-    constexpr BStr8 Slice(BUSize p_start, BUSize p_count) const;
+    void reserve(BUSize p_newCapacity);
+    void clear();
+    void append(BU8 p_char, BUSize p_times = 1);
 
-    //safer option of operator[]
-    constexpr const BU8* getChar(BUSize p_index) const;
+    const char* c_str() const;
 
-    constexpr void clear();
+    [[nodiscard]] bool starts_with(const BStr8& p_prefix) const;
+    [[nodiscard]] bool ends_with(const BStr8& p_prefix) const;
+
+    [[nodiscard]] bool starts_with(BU8 p_char) const;
+    [[nodiscard]] bool ends_with(BU8 p_char) const;
+
+    [[nodiscard]] std::vector<BStr8> split(BU8 p_delimiter = ' ') const;
 private:
-    BUSize m_length;
-    const BU8* m_data;
+    BUSize m_length{};
+    BUSize m_capacity{};
+    BU8* m_data{};
 };
+}
