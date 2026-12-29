@@ -26,6 +26,13 @@ void Borongui::VerticalLayout::update() {
     m_childs.clear();
 }
 
+const float& Borongui::VerticalLayout::getPadding() const {
+	return m_padding;
+}
+
+const float& Borongui::VerticalLayout::getSpacing() const {
+	return m_spacing;
+}
 
 void Borongui::VerticalLayout::add(Borongui::Widget& p_widget) {
 	BGE_ASSERT(m_inited, "You should setOwner(), before calling add()");

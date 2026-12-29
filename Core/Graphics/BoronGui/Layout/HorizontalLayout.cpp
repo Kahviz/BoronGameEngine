@@ -24,6 +24,14 @@ void Borongui::HorizontalLayout::update() {
 	m_childs.clear();
 }
 
+const float& Borongui::HorizontalLayout::getPadding() const {
+	return m_padding;
+}
+
+const float& Borongui::HorizontalLayout::getSpacing() const {
+	return m_spacing;
+}
+
 void Borongui::HorizontalLayout::add(Borongui::Widget& p_widget) {
 	BGE_ASSERT(m_inited, "You should setOwner(), before calling add()");
 	BGE_ASSERT(&p_widget != nullptr, "p_widget cannot be nullptr!");

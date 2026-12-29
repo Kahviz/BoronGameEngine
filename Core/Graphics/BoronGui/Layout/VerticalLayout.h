@@ -10,6 +10,9 @@ public:
 	void setPadding(const float& p_padding);
 	void setSpacing(const float& p_spacing);
 	void update();
+
+	const float& getPadding() const;
+	const float& getSpacing() const;
 private:
 	bool m_inited = false;
 	bool m_startFromBottom = false;
