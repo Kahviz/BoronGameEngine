@@ -3,7 +3,10 @@
 #include "GLOBALS.h"
 
 Borongui::CheckBox::CheckBox() {
-	setRounding(Borongui::checkBoxRounding);
+	setRounding(Borongui::checkboxRounding);
+	setColor(Borongui::checkboxColor);
+	setClickColor(Borongui::checkboxClickColor);
+	setHoverColor(Borongui::checkboxHoverColor);
 	setClickInterval(500);
 }
 
