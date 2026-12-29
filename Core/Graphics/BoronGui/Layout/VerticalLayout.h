@@ -17,7 +17,7 @@ private:
 	Borongui::Widget* m_owner{};
 	std::vector<Borongui::Widget*> m_childs{};
 
-	float m_padding = 10.0f;
-	float m_spacing = 20.0f;
+	float m_padding = 0.0f;
+	float m_spacing = 0.0f;
 };
 };

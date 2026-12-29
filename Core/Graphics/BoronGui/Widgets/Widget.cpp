@@ -112,6 +112,18 @@ void Borongui::Widget::addPosition(const BML::Vec2& p_position, const bool& p_fo
 	}
 }
 
+void Borongui::Widget::addPositionY(const float& p_y, const bool& p_force) {
+	if (!m_initLocked || p_force) {
+		m_position.setY(m_position.y() + p_y);
+	}
+}
+
+void Borongui::Widget::addPositionX(const float& p_x, const bool& p_force) {
+	if (!m_initLocked || p_force) {
+		m_position.setX(m_position.x() + p_x);
+	}
+}
+
 bool Borongui::Widget::setLocalPosition(const BML::Vec2& p_position, const bool& p_force) {
 	if (m_parent == nullptr) {
 		return false;
@@ -130,7 +142,7 @@ bool Borongui::Widget::setLocalPositionX(const float& p_x, const bool& p_force) 
 	}
 
 	if (!m_initLocked || p_force) {
-		m_position.x() = p_x + m_parent->getPosition().x();
+		m_position.x() = m_parent->getPosition().x() + p_x;
 	}
 
 	return true;
@@ -142,7 +154,7 @@ bool Borongui::Widget::setLocalPositionY(const float& p_y, const bool& p_force) 
 	}
 
 	if (!m_initLocked || p_force) {
-		m_position.y() = p_y + m_parent->getPosition().y();
+		m_position.y() = m_parent->getPosition().y() + p_y;
 	}
 
 	return true;

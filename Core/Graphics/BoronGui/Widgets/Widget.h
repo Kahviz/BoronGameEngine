@@ -34,6 +34,8 @@ public:
     void setPosition(const BML::Vec2& p_position, const bool& p_force = false);
     void setPositionPersentage(const float& p_persentageX, const float& p_persentageY, const bool& p_force = false);
     void addPosition(const BML::Vec2& p_position, const bool& p_force = false);
+    void addPositionY(const float& p_y, const bool& p_force = false);
+    void addPositionX(const float& p_x, const bool& p_force = false);
     bool setLocalPosition(const BML::Vec2& p_position, const bool& p_force = false);
     bool setLocalPositionX(const float& p_x, const bool& p_force = false);
     bool setLocalPositionY(const float& p_y, const bool& p_force = false);

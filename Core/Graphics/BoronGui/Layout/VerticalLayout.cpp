@@ -11,26 +11,29 @@ void Borongui::VerticalLayout::setOwner(Borongui::Widget& p_owner) {
 }
 
 void Borongui::VerticalLayout::update() {
-	float padding = m_padding;
+    float currentY = m_owner->getSize().y() - m_padding;
 
-	for (auto& child : m_childs) {
-		child->setCanDrag(false, true);
+    for (std::vector<Borongui::Widget*>::iterator::value_type& child : m_childs) {
+        child->setCanDrag(false, true);
 
-		padding += m_spacing;
+        currentY -= child->getSize().y();
 
-		float y = (m_owner->getSize().y() - child->getSize().y()) / 2.0f;
+        child->setLocalPositionY(currentY, true);
 
-		child->setLocalPositionY(y, true);
-	}
+        currentY -= m_spacing;
+    }
 
-	m_childs.clear();
+    m_childs.clear();
 }
+
 
 void Borongui::VerticalLayout::add(Borongui::Widget& p_widget) {
 	BGE_ASSERT(m_inited, "You should setOwner(), before calling add()");
 	BGE_ASSERT(&p_widget != nullptr, "p_widget cannot be nullptr!");
 
+	p_widget.setPosition({ 0,0 }, true);
 	m_childs.push_back(&p_widget);
+	p_widget.setParent(m_owner, true);
 }
 
 void Borongui::VerticalLayout::setPadding(const float& p_padding) {

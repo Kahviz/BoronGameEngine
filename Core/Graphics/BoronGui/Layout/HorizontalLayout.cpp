@@ -11,16 +11,14 @@ void Borongui::HorizontalLayout::setOwner(Borongui::Widget& p_owner) {
 }
 
 void Borongui::HorizontalLayout::update() {
-	float padding = m_padding;
+	float currentX = m_padding;
 
-	for (auto& child : m_childs) {
-		child->setCanDrag(false,true);
+	for (std::vector<Borongui::Widget*>::iterator::value_type& child : m_childs) {
+		child->setCanDrag(false, true);
 
-		padding += m_spacing;
+		child->setLocalPositionX(currentX, true);
 
-		float x = (m_owner->getSize().x() - child->getSize().x()) / 2.0f + m_spacing;
-
-		child->setLocalPositionX(x, true);
+		currentX += child->getSize().x() + m_spacing;
 	}
 
 	m_childs.clear();
@@ -29,6 +27,8 @@ void Borongui::HorizontalLayout::update() {
 void Borongui::HorizontalLayout::add(Borongui::Widget& p_widget) {
 	BGE_ASSERT(m_inited, "You should setOwner(), before calling add()");
 	BGE_ASSERT(&p_widget != nullptr, "p_widget cannot be nullptr!");
+
+	p_widget.setPosition({ 0,0 }, true);
 
 	m_childs.push_back(&p_widget);
 	p_widget.setParent(m_owner, true);
