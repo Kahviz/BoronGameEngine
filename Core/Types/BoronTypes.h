@@ -43,3 +43,30 @@ typedef BS32 BSSize;   // 32-bit -4,294,967,295 to 4,294,967,295
 #endif
 
 static_assert(sizeof(BUSize) == sizeof(void*), "BUSize must match pointer size");
+
+//Filesizes
+#define BKilobytes(value)  ((value) * 1024ULL)
+#define BMegabytes(value)  (BKilobytes(value) * 1024ULL)
+#define BGigabytes(value)  (BMegabytes(value) * 1024ULL)
+#define BTerabytes(value)  (BGigabytes(value) * 1024ULL)
+#define BPetabytes(value)  (BTerabytes(value) * 1024ULL)
+#define BExabytes(value)   (BPetabytes(value) * 1024ULL)
+
+#define BZettabytes(value) ((BF64)(BExabytes(value)) * 1024.0)
+#define BYottabytes(value) (BZettabytes(value) * 1024.0)
+#define BRonnabytes(value) (BYottabytes(value) * 1024.0)
+#define BQuettabytes(value) (BRonnabytes(value) * 1024.0) //note: i need these
+
+//array
+#define BArrayCount(array) (sizeof(array) / sizeof((array)[0]))
+
+//compilers
+#if defined(_MSC_VER)
+#define BCOMPILER_MSVC 1
+#elif defined(__clang__)
+#define BCOMPILER_CLANG 1
+#elif defined(__GNUC__)
+#define BCOMPILER_GCC 1
+#else
+#error "Unsupported compiler"
+#endif
