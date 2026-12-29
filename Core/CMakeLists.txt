@@ -127,7 +127,7 @@ add_library(BoronCore STATIC
     Graphics/BoronGui/BoronGuiTypes.h
     Types/BoronTypes.h
     Runtime/IEngine.h
-  "Runtime/Layer/ILayer.h" "Runtime/Layer/ILayer.cpp" "Runtime/Layer/Layers.h" "Runtime/Layer/Layers.cpp" "Runtime/Event/IEvent.h" "Runtime/Event/IEvent.cpp" "Runtime/Layers/GuiLayer.h" "Runtime/Layers/GuiLayer.cpp" "Graphics/BoronGui/Widgets/CheckBox.h" "Graphics/BoronGui/Widgets/CheckBox.cpp" "Graphics/BoronGui/Demo/BoronGui_demo.h" "Graphics/BoronGui/Demo/BoronGui_demo.cpp" "Graphics/BoronGui/Layout/Layout.h" "Graphics/BoronGui/Layout/Layout.cpp")
+  "Runtime/Layer/ILayer.h" "Runtime/Layer/ILayer.cpp" "Runtime/Layer/Layers.h" "Runtime/Layer/Layers.cpp" "Runtime/Event/IEvent.h" "Runtime/Event/IEvent.cpp" "Runtime/Layers/GuiLayer.h" "Runtime/Layers/GuiLayer.cpp" "Graphics/BoronGui/Widgets/CheckBox.h" "Graphics/BoronGui/Widgets/CheckBox.cpp" "Graphics/BoronGui/Demo/BoronGui_demo.h" "Graphics/BoronGui/Demo/BoronGui_demo.cpp" "Graphics/BoronGui/Layout/Layout.h" "Graphics/BoronGui/Layout/Layout.cpp" "Types/BStr8.h" "Types/BStr8.cpp")
 
 if(WIN32)
     target_sources(BoronCore PRIVATE        
