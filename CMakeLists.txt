@@ -14,8 +14,14 @@ if(MSVC)
     add_link_options($<$<OR:$<CONFIG:Debug>,$<CONFIG:RelWithDebInfo>>:/DEBUG:FULL>)
 endif()
 
-find_package(Vulkan REQUIRED)
-message(STATUS "Using Vulkan SDK at: ${Vulkan_INCLUDE_DIRS}")
+find_package(Vulkan)
+
+if(Vulkan_FOUND)
+    message(STATUS "Using Vulkan SDK at: ${Vulkan_INCLUDE_DIRS}")
+    add_compile_definitions(BGE_VULKAN)
+else()
+    message(STATUS "Vulkan SDK not found, building without Vulkan support")
+endif()
 
 include(FetchContent)
 
@@ -86,8 +92,11 @@ set(IMGUI_SOURCES
     ${imgui_SOURCE_DIR}/imgui_tables.cpp
     ${imgui_SOURCE_DIR}/imgui_widgets.cpp
     ${imgui_SOURCE_DIR}/backends/imgui_impl_glfw.cpp
-    ${imgui_SOURCE_DIR}/backends/imgui_impl_vulkan.cpp
 )
+
+if(Vulkan_FOUND)
+    list(APPEND IMGUI_SOURCES ${imgui_SOURCE_DIR}/backends/imgui_impl_vulkan.cpp)
+endif()
 
 if(WIN32)
     list(APPEND IMGUI_SOURCES
@@ -102,7 +111,11 @@ target_include_directories(imgui PUBLIC
     ${imgui_SOURCE_DIR}/backends
     ${CMAKE_SOURCE_DIR}/lib/stb_truetype
 )
-target_link_libraries(imgui PUBLIC glfw Vulkan::Vulkan)
+
+target_link_libraries(imgui PUBLIC glfw)
+if(Vulkan_FOUND)
+    target_link_libraries(imgui PUBLIC Vulkan::Vulkan)
+endif()
 
 add_subdirectory(Core)
 add_subdirectory(Editor)

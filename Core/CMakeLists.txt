@@ -17,7 +17,6 @@ add_library(BoronCore STATIC
     Graphics/GraphicsAPI.h
     Graphics/Texture/Texture.h
     Graphics/Texture/Texture.cpp
-    Graphics/Vulkan/VulkanRender.cpp
 
     Misc/Saving/SaveProject.h
     Misc/Saving/SaveProject.cpp
@@ -74,35 +73,7 @@ add_library(BoronCore STATIC
     Graphics/BoronGui/Structs/PerFrameStruct.h
     Graphics/BoronGui/Structs/BoronGuiNeedsStruct.h
 
-    # Backends
-    Graphics/BoronGui/Backends/BoronGui_implVulkan.h
-    Graphics/BoronGui/Backends/BoronGui_implVulkan.cpp
-    Graphics/BoronGui/Backends/FontRendererVulkan.h
-    Graphics/BoronGui/Backends/FontRendererVulkan.cpp
-    Graphics/BoronGui/Backends/FontLoaderVulkan.h
-    Graphics/BoronGui/Backends/FontLoaderVulkan.cpp
-    Graphics/Dx11/DX11.h
-
-    # Vulkan
-    Vulkan/VulkanBuffer/VulkanBuffer.h
-    Vulkan/VulkanBuffer/VulkanBuffer.cpp
-    Instances/Instances/Mesh/Vulkan/MeshVulkan.cpp
-    Graphics/Vulkan/VulkanDevice/VulkanDevice.h
-    Graphics/Vulkan/VulkanDevice/VulkanDevice.cpp
-    Graphics/Vulkan/VulkanInstance/VulkanInstance.h
-    Graphics/Vulkan/VulkanInstance/VulkanInstance.cpp
-    Graphics/Vulkan/VulkanSwapchain/VulkanSwapchain.h
-    Graphics/Vulkan/VulkanSwapchain/VulkanSwapchain.cpp
-    Graphics/Vulkan/VulkanCommandBuffer/VulkanCommandBuffer.h
-    Graphics/Vulkan/VulkanCommandBuffer/VulkanCommandBuffer.cpp
-    Graphics/Vulkan/VulkanPipeline/VulkanPipeline.h
-    Graphics/Vulkan/VulkanPipeline/VulkanPipeline.cpp
-    Graphics/Vulkan/ScoreCounter.h
-    Graphics/Vulkan/ScoreCounter.cpp    
-    
     # Helpers & Graphics
-    Vulkan/VulkanHelpers.h
-    Vulkan/Helpers/Multisampling.h
     Graphics/RenderFactory.h
     Graphics/RenderFactory.cpp
     Frustrum/Frustrum.h
@@ -145,8 +116,38 @@ add_library(BoronCore STATIC
     Types/BStr8.cpp
 )
 
+if(Vulkan_FOUND)
+    target_sources(BoronCore PRIVATE
+        Graphics/Vulkan/VulkanRender.cpp
+        Graphics/BoronGui/Backends/BoronGui_implVulkan.h
+        Graphics/BoronGui/Backends/BoronGui_implVulkan.cpp
+        Graphics/BoronGui/Backends/FontRendererVulkan.h
+        Graphics/BoronGui/Backends/FontRendererVulkan.cpp
+        Graphics/BoronGui/Backends/FontLoaderVulkan.h
+        Graphics/BoronGui/Backends/FontLoaderVulkan.cpp
+        Vulkan/VulkanBuffer/VulkanBuffer.h
+        Vulkan/VulkanBuffer/VulkanBuffer.cpp
+        Instances/Instances/Mesh/Vulkan/MeshVulkan.cpp
+        Graphics/Vulkan/VulkanDevice/VulkanDevice.h
+        Graphics/Vulkan/VulkanDevice/VulkanDevice.cpp
+        Graphics/Vulkan/VulkanInstance/VulkanInstance.h
+        Graphics/Vulkan/VulkanInstance/VulkanInstance.cpp
+        Graphics/Vulkan/VulkanSwapchain/VulkanSwapchain.h
+        Graphics/Vulkan/VulkanSwapchain/VulkanSwapchain.cpp
+        Graphics/Vulkan/VulkanCommandBuffer/VulkanCommandBuffer.h
+        Graphics/Vulkan/VulkanCommandBuffer/VulkanCommandBuffer.cpp
+        Graphics/Vulkan/VulkanPipeline/VulkanPipeline.h
+        Graphics/Vulkan/VulkanPipeline/VulkanPipeline.cpp
+        Graphics/Vulkan/ScoreCounter.h
+        Graphics/Vulkan/ScoreCounter.cpp
+        Vulkan/VulkanHelpers.h
+        Vulkan/Helpers/Multisampling.h
+    )
+endif()
+
 if(WIN32)
     target_sources(BoronCore PRIVATE        
+        Graphics/Dx11/DX11.h
         Graphics/Dx11/Dx11Renderer.h
         Graphics/Dx11/Dx11Renderer.cpp
         Instances/Instances/Mesh/DX11/MeshDX11.h
@@ -189,9 +190,12 @@ target_include_directories(BoronCore PUBLIC
     ${assimp_BINARY_DIR}/include
     ${DISCORD_SDK_INCLUDE_DIR}
     ${enet_SOURCE_DIR}/include
-    ${Vulkan_INCLUDE_DIRS}
     ${boronmathlibrary_SOURCE_DIR}
 )
+
+if(Vulkan_FOUND)
+    target_include_directories(BoronCore PUBLIC ${Vulkan_INCLUDE_DIRS})
+endif()
 
 target_compile_definitions(BoronCore PUBLIC
     PROJECT_DIR="${CMAKE_SOURCE_DIR}/"
@@ -200,11 +204,14 @@ target_compile_definitions(BoronCore PUBLIC
 
 target_link_libraries(BoronCore PUBLIC
     assimp
-    Vulkan::Vulkan
     glfw
     SDL3::SDL3
     imgui
 )
+
+if(Vulkan_FOUND)
+    target_link_libraries(BoronCore PUBLIC Vulkan::Vulkan)
+endif()
 
 if(WIN32)
     target_link_libraries(BoronCore PUBLIC ws2_32 winmm)
