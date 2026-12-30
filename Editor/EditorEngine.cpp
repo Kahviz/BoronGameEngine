@@ -186,13 +186,13 @@ EditorEngine::~EditorEngine() {
                 return;
             }
 
-        #if VULKAN == 1
-            VulkanRender* vulkan = dynamic_cast<VulkanRender*>(m_window.getGraphics().get());
+            if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
+                VulkanRender* vulkan = dynamic_cast<VulkanRender*>(m_window.getGraphics().get());
 
-            if (textureComponent.texture->IsLoaded()) {
-                textureComponent.texture->Cleanup(vulkan->getDevice());
+                if (textureComponent.texture->IsLoaded()) {
+                    textureComponent.texture->Cleanup(vulkan->getDevice());
+                }
             }
-        #endif
 
             delete textureComponent.texture;
             textureComponent.texture = nullptr;
@@ -317,11 +317,11 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
 
             CreateSuccess("Ended loading the project!");
 
-        #if VULKAN == 1
-            VulkanRender* vulkan = dynamic_cast<VulkanRender*>(m_window.getGraphics().get());
+            if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
+                VulkanRender* vulkan = dynamic_cast<VulkanRender*>(m_window.getGraphics().get());
 
-            vulkan->UpdateDescriptorSets(m_ecs);
-        #endif
+                vulkan->UpdateDescriptorSets(m_ecs);
+            }
 
             m_ecs.Each<HierarchyComponent>(
                 [&](EntityECS entity, HierarchyComponent& hierarchy) {

@@ -584,17 +584,20 @@ void MakeGui::MakeIMViewPort(Window& wnd) {
     auto* viewport = wnd.getGraphics()->getViewport();
 
     if (viewport) {
-        #if DIRECTX11 == 1
-            ID3D11ShaderResourceView* tex = viewport->getSRV();
+        #ifdef BGE_WIN
+            if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
+                ID3D11ShaderResourceView* tex = viewport->getSRV();
 
-            if (tex) {
-                ImGui::Image((ImTextureID)tex, size);
+                if (tex) {
+                    ImGui::Image((ImTextureID)tex, size);
+                }
             }
         #endif
 
-        #if VULKAN == 1
+        if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
             ImGui::Image(viewport->getImGuiTexture(), size);
-        #endif
+        }
+        
     }
 
     ImGui::End();

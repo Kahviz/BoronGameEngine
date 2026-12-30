@@ -155,14 +155,14 @@ EntityECS AddAMesh(
         }
     #endif
     
-    #if VULKAN == 1        
+    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
         VulkanRender* vulkan = dynamic_cast<VulkanRender*>(window.getGraphics().get());
 
         meshStruct.device.vkDevice = vulkan->getDevice();
         meshStruct.physicalDevice = vulkan->getPhysicalDevice();
         meshStruct.commandPool = vulkan->getCommandPool();
         meshStruct.graphicsQueue = vulkan->getGraphicsQueue();
-    #endif
+    }
 
     if (!LiteralPath) {
         objectComp.OBJmesh = Mesh::Load(assets / Path, meshStruct);
@@ -171,7 +171,7 @@ EntityECS AddAMesh(
         objectComp.OBJmesh = Mesh::Load(Path, meshStruct);
     }
 
-    #if VULKAN == 1
+    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
         if (UsesTexture) {
             fs::path fullPath = textures / "TestTexture.png";
 
@@ -182,7 +182,7 @@ EntityECS AddAMesh(
                 *window.getGraphics()
             );
         }
-    #endif
+    }
 
     ecs.AddComponent(entity, basicComp);
     ecs.AddComponent(entity, colorComp);
@@ -194,11 +194,13 @@ EntityECS AddAMesh(
     ecs.AddComponent(entity, textureComp);
     ecs.AddComponent(entity, instTypeComp);
 
-    #if VULKAN == 1
+    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
         if (UsesTexture) {
+            VulkanRender* vulkan = dynamic_cast<VulkanRender*>(window.getGraphics().get());
+
             vulkan->UpdateDescriptorSets(ecs);
         }
-    #endif
+    }
 
     return entity;
 }
