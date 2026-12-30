@@ -3,7 +3,9 @@
 #include <array>
 #include "BoronMathLibrary.h"
 
+#ifdef BGE_VULKAN
 #include <vulkan/vulkan.h>
+#endif
 
 struct Vertex {
     GPUVector3 pos = { 0,0,0 };
@@ -22,6 +24,7 @@ struct Vertex {
         : brightness(b), pos(p), color(c), normal(n), uv(uv_coords) {
     }
 
+#ifdef BGE_VULKAN
     static VkVertexInputBindingDescription getBindingDescription() {
         VkVertexInputBindingDescription bindingDescription{};
         bindingDescription.binding = 0;
@@ -55,4 +58,5 @@ struct Vertex {
 
         return attributeDescriptions;
     }
+#endif
 };

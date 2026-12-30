@@ -15,7 +15,10 @@
 #ifdef BGE_WIN 
 #include "Dx11Renderer.h"
 #endif
+
+#ifdef BGE_VULKAN
 #include "VulkanRender.h"
+#endif
 
 #include "GraphicsAPI.h"
 
@@ -155,14 +158,16 @@ EntityECS AddAMesh(
         }
     #endif
     
-    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
-        VulkanRender* vulkan = dynamic_cast<VulkanRender*>(window.getGraphics().get());
+    #ifdef BGE_VULKAN
+        if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
+            VulkanRender* vulkan = dynamic_cast<VulkanRender*>(window.getGraphics().get());
 
-        meshStruct.device.vkDevice = vulkan->getDevice();
-        meshStruct.physicalDevice = vulkan->getPhysicalDevice();
-        meshStruct.commandPool = vulkan->getCommandPool();
-        meshStruct.graphicsQueue = vulkan->getGraphicsQueue();
-    }
+            meshStruct.device.vkDevice = vulkan->getDevice();
+            meshStruct.physicalDevice = vulkan->getPhysicalDevice();
+            meshStruct.commandPool = vulkan->getCommandPool();
+            meshStruct.graphicsQueue = vulkan->getGraphicsQueue();
+        }
+    #endif
 
     if (!LiteralPath) {
         objectComp.OBJmesh = Mesh::Load(assets / Path, meshStruct);
@@ -171,18 +176,20 @@ EntityECS AddAMesh(
         objectComp.OBJmesh = Mesh::Load(Path, meshStruct);
     }
 
-    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
-        if (UsesTexture) {
-            fs::path fullPath = textures / "TestTexture.png";
+    #ifdef BGE_VULKAN
+        if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
+            if (UsesTexture) {
+                fs::path fullPath = textures / "TestTexture.png";
 
-            textureComp.texture = new Texture();
+                textureComp.texture = new Texture();
 
-            textureComp.texture->LoadVK(
-                fullPath,
-                *window.getGraphics()
-            );
+                textureComp.texture->LoadVK(
+                    fullPath,
+                    *window.getGraphics()
+                );
+            }
         }
-    }
+    #endif
 
     ecs.AddComponent(entity, basicComp);
     ecs.AddComponent(entity, colorComp);
@@ -194,6 +201,7 @@ EntityECS AddAMesh(
     ecs.AddComponent(entity, textureComp);
     ecs.AddComponent(entity, instTypeComp);
 
+#ifdef BGE_VULKAN
     if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
         if (UsesTexture) {
             VulkanRender* vulkan = dynamic_cast<VulkanRender*>(window.getGraphics().get());
@@ -201,6 +209,7 @@ EntityECS AddAMesh(
             vulkan->UpdateDescriptorSets(ecs);
         }
     }
+#endif
 
     return entity;
 }

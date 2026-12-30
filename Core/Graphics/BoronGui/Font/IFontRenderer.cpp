@@ -9,7 +9,9 @@
 #include "Backends/FontRendererDX11.h"
 #endif
 
+#ifdef BGE_VULKAN
 #include "Backends/FontRendererVulkan.h"
+#endif
 
 #include "Logger/Logger.h"
 
@@ -36,8 +38,10 @@ std::unique_ptr<Borongui::IFontRenderer> Borongui::Creators::CreateFontRenderer(
 		}
 	#endif
 
-	if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
-		CreateInfo("Using Vulkan in IFontRenderer");
-		return std::make_unique<Borongui::FontRendererVulkan>();
-	}
+	#ifdef BGE_VULKAN
+		if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
+			CreateInfo("Using Vulkan in IFontRenderer");
+			return std::make_unique<Borongui::FontRendererVulkan>();
+		}
+	#endif
 }

@@ -1,7 +1,6 @@
 #pragma once
 
 #include "IFontRenderer.h"
-#include "GLOBALS.h"
 
 #include "VulkanBuffer.h"
 

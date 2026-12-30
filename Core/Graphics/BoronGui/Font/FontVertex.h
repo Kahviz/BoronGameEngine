@@ -4,7 +4,9 @@
 
 #include "BoronMathLibrary.h"
 
+#ifdef BGE_VULKAN
 #include <vulkan/vulkan.h>
+#endif
 
 struct FontVertex {
 	GPUVector4 color = { 0,0,0,1 };
@@ -42,43 +44,45 @@ struct FontVertex {
 		return uv.y;
 	}
 
-    static VkVertexInputBindingDescription getBindingDescription() {
-        VkVertexInputBindingDescription bindingDescription{};
+	#ifdef BGE_VULKAN
+		static VkVertexInputBindingDescription getBindingDescription() {
+			VkVertexInputBindingDescription bindingDescription{};
 
-        bindingDescription.binding = 0;
-        bindingDescription.stride = sizeof(FontVertex);
-        bindingDescription.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
+			bindingDescription.binding = 0;
+			bindingDescription.stride = sizeof(FontVertex);
+			bindingDescription.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
 
-        return bindingDescription;
-    }
+			return bindingDescription;
+		}
 
-    static std::array<VkVertexInputAttributeDescription, 4> getAttributeDescriptions() {
-        std::array<VkVertexInputAttributeDescription, 4> attributes{};
+		static std::array<VkVertexInputAttributeDescription, 4> getAttributeDescriptions() {
+			std::array<VkVertexInputAttributeDescription, 4> attributes{};
 
-        //color
-        attributes[0].binding = 0;
-        attributes[0].location = 0;
-        attributes[0].format = VK_FORMAT_R32G32B32A32_SFLOAT;
-        attributes[0].offset = offsetof(FontVertex, color);
+			//color
+			attributes[0].binding = 0;
+			attributes[0].location = 0;
+			attributes[0].format = VK_FORMAT_R32G32B32A32_SFLOAT;
+			attributes[0].offset = offsetof(FontVertex, color);
 
-		//position
-        attributes[1].binding = 0;
-        attributes[1].location = 1;
-        attributes[1].format = VK_FORMAT_R32G32_SFLOAT;
-        attributes[1].offset = offsetof(FontVertex, position);
+			//position
+			attributes[1].binding = 0;
+			attributes[1].location = 1;
+			attributes[1].format = VK_FORMAT_R32G32_SFLOAT;
+			attributes[1].offset = offsetof(FontVertex, position);
 
-		//guiPos
-		attributes[2].binding = 0;
-		attributes[2].location = 2;
-		attributes[2].format = VK_FORMAT_R32G32_SFLOAT;
-		attributes[2].offset = offsetof(FontVertex, guiPos);
+			//guiPos
+			attributes[2].binding = 0;
+			attributes[2].location = 2;
+			attributes[2].format = VK_FORMAT_R32G32_SFLOAT;
+			attributes[2].offset = offsetof(FontVertex, guiPos);
 
-		//uv
-		attributes[3].binding = 0;
-		attributes[3].location = 3;
-		attributes[3].format = VK_FORMAT_R32G32_SFLOAT;
-		attributes[3].offset = offsetof(FontVertex, uv);
+			//uv
+			attributes[3].binding = 0;
+			attributes[3].location = 3;
+			attributes[3].format = VK_FORMAT_R32G32_SFLOAT;
+			attributes[3].offset = offsetof(FontVertex, uv);
 
-        return attributes;
-    }
+			return attributes;
+		}
+	#endif
 };

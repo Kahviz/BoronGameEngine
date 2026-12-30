@@ -4,9 +4,12 @@
 #include "GraphicsAPI.h"
 #include "Logger/Logger.h"
 
-#include "Backends/FontLoaderVulkan.h"
 #ifdef BGE_WIN
 #include "Backends/FontLoaderDX11.h"
+#endif
+
+#ifdef BGE_VULKAN
+#include "Backends/FontLoaderVulkan.h"
 #endif
 
 bool Borongui::IFontLoader::load(Borongui::FontLoadingStruct& p_fontLoadingStruct) {
@@ -48,12 +51,15 @@ bool Borongui::IFontLoader::isLoaded() const {
 }
 
 std::unique_ptr<Borongui::IFontLoader> Borongui::Creators::CreateFontLoader() {
-#ifdef BGE_WIN
-	if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
-		return std::make_unique<Borongui::FontLoaderDX11>();
-	}
-#endif
-	if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
-		return std::make_unique<Borongui::FontLoaderVulkan>();
-	}
+	#ifdef BGE_WIN
+		if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
+			return std::make_unique<Borongui::FontLoaderDX11>();
+		}
+	#endif
+
+	#ifdef BGE_VULKAN
+		if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
+			return std::make_unique<Borongui::FontLoaderVulkan>();
+		}
+	#endif
 }

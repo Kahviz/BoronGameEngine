@@ -4,7 +4,9 @@
 #include <string>
 #include <source_location>
 
+#ifdef BGE_VULKAN
 #include <vulkan/vulkan.h>
+#endif
 
 #include "Logger/Logger.h"
 #include "BoronPlatform.h"
@@ -58,7 +60,7 @@ public:
 		return true;
 	}
 
-
+#ifdef BGE_VULKAN
 	template<typename Result>
 	static bool BGE_ASSERT_VKRESULT_IMPL(Result result, const std::string& message,
 		const std::string& conditionStr = "",
@@ -95,7 +97,7 @@ public:
 
 		return true;
 	}
-
+#endif
 
 #ifdef BGE_WIN
 	static bool BGE_ASSERT_HRESULT_IMPL(
@@ -131,6 +133,7 @@ public:
 	}
 #endif
 
+#ifdef BGE_VULKAN
 	template<typename T>
 	static bool BGE_ASSERT_VK_HANDLE_IMPL(T handle, const std::string& message,
 		const std::source_location& location = std::source_location::current()) {
@@ -146,9 +149,14 @@ public:
 		}
 		return true;
 	}
+#endif
 
+	#ifdef BGE_VULKAN
 	#define BGE_VK_ASSERT(handle, message) \
 			BGE_ASSERTS::BGE_ASSERT_VK_HANDLE_IMPL(handle, message)
+	#else
+	#define BGE_VK_ASSERT(handle, message) ((void)(handle), true )
+	#endif
 
 	#define BGE_ASSERT(condition, message) \
 			BGE_ASSERTS::BGE_ASSERT_CONDITION_IMPL(condition, message, #condition)
@@ -156,8 +164,12 @@ public:
 	#define BGE_ASSERT_PTR(ptr, message) \
 			BGE_ASSERTS::BGE_ASSERT_PTR_IMPL(ptr, message)
 
+	#ifdef BGE_VULKAN
 	#define BGE_ASSERT_VKRESULT(VkResult, message) \
 			BGE_ASSERTS::BGE_ASSERT_VKRESULT_IMPL(VkResult, message, #VkResult)
+	#else
+	#define BGE_ASSERT_VKRESULT(expr, message) ((void)(expr), true )
+	#endif
 
 	#ifdef BGE_WIN
 	#define BGE_ASSERT_HRESULT(HResult, message) \

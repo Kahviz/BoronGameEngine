@@ -2,7 +2,9 @@
 
 #include <array>
 
-#include <Vulkan/vulkan.h>
+#ifdef BGE_VULKAN
+#include <vulkan/vulkan.h>
+#endif
 
 #include "BoronMathLibrary.h"
 
@@ -57,6 +59,7 @@ struct Vertex2d {
     {
     }
 
+#ifdef BGE_VULKAN
     static VkVertexInputBindingDescription getBindingDescription() {
         VkVertexInputBindingDescription bindingDescription{};
 
@@ -120,4 +123,5 @@ struct Vertex2d {
 
         return attributes;
     }
+#endif
 };

@@ -6,8 +6,6 @@
 #include <imgui.h>
 #include <imgui_internal.h>
 
-#include "GLOBALS.h"
-
 #include "Editor/EditorEngine.h"
 #include "Components.h"
 
@@ -19,7 +17,6 @@
 #include "Widgets/Checkbox.h"
 #include "BoronGui.h"
 #include "Mouse/Mouse.h"
-
 
 struct MeshButton {
     const char* label{};
@@ -594,10 +591,11 @@ void MakeGui::MakeIMViewPort(Window& wnd) {
             }
         #endif
 
-        if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
-            ImGui::Image(viewport->getImGuiTexture(), size);
-        }
-        
+        #ifdef BGE_VULKAN
+            if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
+                ImGui::Image(viewport->getImGuiTexture(), size);
+            }
+        #endif
     }
 
     ImGui::End();

@@ -1,6 +1,5 @@
 #include "GuiLayer.h"
 
-#include <imgui_impl_vulkan.h>
 #include <imgui_impl_glfw.h>
 
 #include "BoronPlatform.h"
@@ -8,8 +7,11 @@
 #ifdef BGE_WIN
 #include "Dx11Renderer.h"
 #endif
-
+#ifdef BGE_VULKAN
+#include <imgui_impl_vulkan.h>
 #include "VulkanRender.h"
+#endif
+
 #include "BGE_ASSERTS.h"
 #include "BoronGui.h"
 
@@ -46,6 +48,7 @@ void BoronCore::GuiLayer::onAttach() {
         }
     #endif
 
+    #ifdef BGE_VULKAN
         if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
             VulkanRender* vulkan = dynamic_cast<VulkanRender*>(m_window->getGraphics().get());
 
@@ -80,7 +83,7 @@ void BoronCore::GuiLayer::onAttach() {
             init_info.Allocator = nullptr;
             init_info.CheckVkResultFn = [](VkResult err) {
                 BGE_ASSERT_VKRESULT(err, "Init info error");
-                };
+            };
 
             if (!ImGui_ImplVulkan_Init(&init_info)) {
                 CreateError("Failed to initialize ImGui Vulkan backend");
@@ -90,6 +93,7 @@ void BoronCore::GuiLayer::onAttach() {
 
             m_window->getGraphics()->InitViewport();
         }
+    #endif
 
         ImGuiIO& io = ImGui::GetIO();
         ImFont* font = io.Fonts->AddFontFromFileTTF(fontPath.string().c_str(), 16.0f);
@@ -126,9 +130,11 @@ void BoronCore::GuiLayer::begin() {
         ImGui_ImplDX11_NewFrame();
     }
 #endif
+#ifdef BGE_VULKAN
     if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
         ImGui_ImplVulkan_NewFrame();
     }
+#endif
 
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
@@ -147,12 +153,10 @@ void BoronCore::GuiLayer::setWindow(Window& p_window) {
 }
 
 
-[[nodiscard]]
 const Window& BoronCore::GuiLayer::getWindow() const {
     return *m_window;
 }
 
-[[nodiscard]]
 Window* BoronCore::GuiLayer::getWindow() {
     return m_window;
 }

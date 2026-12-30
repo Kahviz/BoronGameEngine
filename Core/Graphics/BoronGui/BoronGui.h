@@ -8,10 +8,13 @@
 #include "Widgets/Widget.h"
 
 #include "Backends/IBackend.h"
-#include "Backends/BoronGui_implVulkan.h"
 
 #ifdef BGE_WIN
 #include "Backends/BoronGui_implDX11.h"
+#endif
+
+#ifdef BGE_VULKAN
+#include "Backends/BoronGui_implVulkan.h"
 #endif
 
 #include "Layout/VerticalLayout.h"

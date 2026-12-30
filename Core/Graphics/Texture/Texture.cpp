@@ -17,9 +17,10 @@
 #include <combaseapi.h>
 #endif
 
+#if BGE_VULKAN
 #include "Vulkan/VulkanHelpers.h"
-
 #include "VulkanRender.h"
+#endif
 
 namespace fs = std::filesystem;
 
@@ -31,6 +32,7 @@ const int& Texture::getHeight() const {
     return m_height;
 }
 
+#if BGE_VULKAN
 bool Texture::LoadVK(const fs::path& path, IRenderer& renderer) {
     VulkanRender* vulkan = dynamic_cast<VulkanRender*>(&renderer);
 
@@ -359,6 +361,7 @@ void Texture::DestroyRenderTarget(VkDevice device) {
 
     m_imGuiTexture = {};
 }
+#endif
 
 void Texture::setLoaded(const bool& p_loaded) {
     m_loaded = p_loaded;

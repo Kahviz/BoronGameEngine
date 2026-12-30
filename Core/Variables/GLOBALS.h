@@ -9,9 +9,6 @@ namespace fs = std::filesystem;
 
 #define INEDITOR 1
 
-#define DIRECTX11 0
-#define VULKAN 1
-
 #define BGE_VERSION 1.4
 #define DEBUGFILEMAKING 0
 #define PRINTDEBUGINFO 1
@@ -24,7 +21,7 @@ namespace fs = std::filesystem;
 	#endif
 #endif
 
-#if VULKAN == 1
+#ifdef BGE_VULKAN
 	#ifndef GLFW_INCLUDE_VULKAN
 		#define GLFW_INCLUDE_VULKAN
 	#endif

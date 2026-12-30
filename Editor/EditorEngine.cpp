@@ -1,12 +1,15 @@
 #include "EditorEngine.h"
 
-#include <imgui_impl_vulkan.h>
 #include <imgui_impl_glfw.h>
 #include <imgui.h>
 
 #include "BoronGuiNeedsStruct.h"
-#include "VulkanRender.h"
 #include "BoronPlatform.h"
+
+#ifdef BGE_VULKAN
+#include <imgui_impl_vulkan.h>
+#include "VulkanRender.h"
+#endif
 
 #ifdef BGE_WIN 
 #include "Dx11Renderer.h"
@@ -93,6 +96,7 @@ EntityECS EditorEngine::AddAMesh(ECS& ecs, const fs::path& Path, const std::stri
 
     MeshStruct meshStruct{};
 
+#ifdef BGE_VULKAN
     if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
         VulkanRender* vulkan = dynamic_cast<VulkanRender*>(m_window.getGraphics().get());
 
@@ -101,7 +105,8 @@ EntityECS EditorEngine::AddAMesh(ECS& ecs, const fs::path& Path, const std::stri
         meshStruct.commandPool = vulkan->getCommandPool();
         meshStruct.graphicsQueue = vulkan->getGraphicsQueue();
     }
-
+#endif
+    
 #ifdef BGE_WIN
     if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
         Dx11Renderer* dx11 = dynamic_cast<Dx11Renderer*>(m_window.getGraphics().get());
@@ -124,14 +129,17 @@ EntityECS EditorEngine::AddAMesh(ECS& ecs, const fs::path& Path, const std::stri
     if (UsesTexture) {
         textureComp.texture = new Texture();
 
+    #ifdef BGE_VULKAN
         if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
             textureComp.texture->LoadVK(fullPath, *m_window.getGraphics().get());
         }
-#ifdef BGE_WIN
+    #endif
+
+    #ifdef BGE_WIN
         if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
             textureComp.texture->Load(fullPath, *m_window.getGraphics().get());
         }
-#endif
+    #endif
 
         if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
             m_window.getGraphics()->UpdateDescriptorSets(ecs);
@@ -186,6 +194,7 @@ EditorEngine::~EditorEngine() {
                 return;
             }
 
+        #ifdef BGE_VULKAN
             if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
                 VulkanRender* vulkan = dynamic_cast<VulkanRender*>(m_window.getGraphics().get());
 
@@ -193,6 +202,7 @@ EditorEngine::~EditorEngine() {
                     textureComponent.texture->Cleanup(vulkan->getDevice());
                 }
             }
+        #endif
 
             delete textureComponent.texture;
             textureComponent.texture = nullptr;
@@ -216,6 +226,7 @@ int EditorEngine::EngineRun() {
 
     Borongui::BoronGuiNeedsStruct boronGuiNeeds{};
 
+#ifdef BGE_VULKAN
     if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
         VulkanRender* vulkan = dynamic_cast<VulkanRender*>(m_window.getGraphics().get());
 
@@ -226,16 +237,17 @@ int EditorEngine::EngineRun() {
         boronGuiNeeds.device.vkDevice = vulkan->getDevice();
         boronGuiNeeds.vulkan.renderPass = vulkan->getRenderPass();
     }
+#endif
 
-    #ifdef BGE_WIN
-        if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
-            Dx11Renderer* dx11 = dynamic_cast<Dx11Renderer*>(m_window.getGraphics().get());
+#ifdef BGE_WIN
+    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
+        Dx11Renderer* dx11 = dynamic_cast<Dx11Renderer*>(m_window.getGraphics().get());
 
-            boronGuiNeeds.device.dx11Device = dx11->getDevice();
-            boronGuiNeeds.dx11.deviceContext = dx11->getContext();
-            boronGuiNeeds.dx11.swapChain = dx11->getSwapchain();
-        }
-    #endif
+        boronGuiNeeds.device.dx11Device = dx11->getDevice();
+        boronGuiNeeds.dx11.deviceContext = dx11->getContext();
+        boronGuiNeeds.dx11.swapChain = dx11->getSwapchain();
+    }
+#endif
 
     BoronGui::InitBoronGui(boronGuiNeeds);
 
@@ -317,11 +329,13 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
 
             CreateSuccess("Ended loading the project!");
 
+        #ifdef BGE_VULKAN
             if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
                 VulkanRender* vulkan = dynamic_cast<VulkanRender*>(m_window.getGraphics().get());
 
                 vulkan->UpdateDescriptorSets(m_ecs);
             }
+        #endif
 
             m_ecs.Each<HierarchyComponent>(
                 [&](EntityECS entity, HierarchyComponent& hierarchy) {
@@ -416,9 +430,11 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
     }
 #endif
 
+#ifdef BGE_VULKAN
     if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
         m_window.getGraphics()->DrawFrame(p_deltatime, m_ecs);
     }
+#endif
 
     static int updateCounter = 0;
     if (++updateCounter % 2 == 0) {

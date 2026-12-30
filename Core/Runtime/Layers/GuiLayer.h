@@ -17,8 +17,8 @@ public:
 
 	void setWindow(Window& p_window);
 
-	const Window& getWindow() const;
-	Window* getWindow();
+	[[nodiscard]] const Window& getWindow() const;
+	[[nodiscard]] Window* getWindow();
 private:
 	Window* m_window{};
 	bool m_guiInited = false;

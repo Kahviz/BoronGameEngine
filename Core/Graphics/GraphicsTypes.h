@@ -1,7 +1,10 @@
 #pragma once
 
 #include "BoronPlatform.h"
+
+#ifdef BGE_VULKAN
 #include <vulkan/vulkan.h>
+#endif
 
 #ifdef BGE_WIN
 #include <d3d11.h>
@@ -11,7 +14,9 @@
 #include "GraphicsAPI.h"
 
 struct GraphicsDevice {
-    VkDevice vkDevice = VK_NULL_HANDLE;
+    #ifdef BGE_VULKAN
+        VkDevice vkDevice = VK_NULL_HANDLE;
+    #endif
 
     #ifdef BGE_WIN
         Microsoft::WRL::ComPtr<ID3D11Device> dx11Device;
@@ -19,7 +24,9 @@ struct GraphicsDevice {
 };
 
 struct GraphicsTexture {
-    VkDescriptorSet descriptorSet = VK_NULL_HANDLE;
+    #ifdef BGE_VULKAN
+        VkDescriptorSet descriptorSet = VK_NULL_HANDLE;
+    #endif
 
     #ifdef BGE_WIN
         Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> shaderResourceView;
@@ -32,6 +39,8 @@ struct GraphicsTexture {
             }
         #endif
 
-        return reinterpret_cast<void*>(descriptorSet);
+        #ifdef BGE_VULKAN
+            return reinterpret_cast<void*>(descriptorSet);
+        #endif
     }
 };

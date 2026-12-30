@@ -6,8 +6,6 @@
 #include <memory>
 #include <stdexcept>
 
-#include "GLOBALS.h"
-
 #include "BoronMathLibrary.h"
 #include "Instances/Vertex.h"
 
@@ -18,30 +16,37 @@
 #ifdef BGE_WIN 
 #include <d3d11.h>
 #endif
+
+#ifdef BGE_VULKAN
 #include <vulkan/vulkan.h>
+#endif
 
 #include "GraphicsTypes.h"
 
 struct MeshDrawStruct {
     union {
+        #ifdef BGE_VULKAN
         struct {
             VkCommandBuffer commandBuffer{};
         } vulkan;
+        #endif
 
+        #ifdef BGE_WIN
         struct {
-            #ifdef BGE_WIN
-                ID3D11DeviceContext* ctx{};
-            #endif
+            ID3D11DeviceContext* ctx{};
         } dx11;
+        #endif
     };
 };
 
 struct MeshStruct {
+#ifdef BGE_VULKAN
     VkPhysicalDevice physicalDevice{};
     VkCommandPool commandPool{};
     VkQueue graphicsQueue{};
 
     GraphicsDevice device{};
+#endif
 };
 
 class Mesh

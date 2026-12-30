@@ -31,12 +31,14 @@ void BoronGui::InitBoronGui(Borongui::BoronGuiNeedsStruct& p_boronGuiNeeds) {
 
 	bool inited = false;
 
-    if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
-        s_backend = std::make_unique<Borongui::BoronGui_implVulkan>();
-        inited = true;
-        CreateInfo("Using BoronGui_implVulkan");
-    }
-    
+    #ifdef BGE_VULKAN
+        if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
+            s_backend = std::make_unique<Borongui::BoronGui_implVulkan>();
+            inited = true;
+            CreateInfo("Using BoronGui_implVulkan");
+        }
+    #endif
+
     #ifdef BGE_WIN
         if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
             s_backend = std::make_unique<Borongui::BoronGui_implDX11>();

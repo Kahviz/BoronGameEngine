@@ -54,9 +54,11 @@ std::shared_ptr<Mesh> Mesh::Load(const fs::path& p_file, MeshStruct& p_meshStruc
         }
     #endif
 
-    if (apiType == GraphicsAPIType::Vulkan) {
-        mesh = std::make_shared<MeshVulkan>();
-    }
+    #ifdef BGE_VULKAN
+        if (apiType == GraphicsAPIType::Vulkan) {
+            mesh = std::make_shared<MeshVulkan>();
+        }
+    #endif
 
     if (!mesh) {
         CreateError("Unsupported graphics API while loading a mesh: " + path.string());

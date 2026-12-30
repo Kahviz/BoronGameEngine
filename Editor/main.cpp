@@ -14,10 +14,6 @@
 #include "BStr8.h"
 
 int main() {
-    BoronCore::BStr8 stringTest = BoronCore::BStr8(textures) / "Test.png";
-    
-    std::cout << stringTest.c_str() << '\n';
-
     CreateInfo("BoronEngine started - Editor");
     GraphicsAPI::setGraphicsAPIType(GraphicsAPIType::Vulkan);
 

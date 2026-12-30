@@ -61,10 +61,12 @@ void Borongui::Widget::loadTexture(const fs::path& p_path, IRenderer& p_renderer
 		return;
 	}
 
-	if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
-		m_texture.LoadVK(p_path, p_renderer);
-	}
-	
+	#ifdef BGE_VULKAN
+		if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
+			m_texture.LoadVK(p_path, p_renderer);
+		}
+	#endif
+
 	#ifdef BGE_WIN
 		if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
 			m_texture.Load(p_path, p_renderer);

@@ -6,7 +6,9 @@
 #include <d3d11.h>
 #endif
 
+#ifdef BGE_VULKAN
 #include <vulkan/vulkan.h>
+#endif
 
 namespace Borongui {
 struct PerFrameStruct {
@@ -14,6 +16,8 @@ struct PerFrameStruct {
 		ID3D11RenderTargetView* renderTargetView = nullptr;
 	#endif
 
-	VkCommandBuffer commandBuffer = VK_NULL_HANDLE;
+	#ifdef BGE_VULKAN
+		VkCommandBuffer commandBuffer = VK_NULL_HANDLE;
+	#endif
 };
 }
