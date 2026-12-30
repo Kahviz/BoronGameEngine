@@ -7,6 +7,8 @@
 
 #include "BoronTypes.h"
 
+static constexpr BUSize npos = static_cast<BUSize>(-1);
+
 namespace BoronCore {
 class BStr8 {
 public:
@@ -48,6 +50,12 @@ public:
     [[nodiscard]] bool ends_with(BU8 p_char) const;
 
     [[nodiscard]] std::vector<BStr8> split(BU8 p_delimiter = ' ') const;
+
+    [[nodiscard]] BStr8 getFileExtansion() const;
+    [[nodiscard]] bool isFileExtansion(const BStr8& p_string) const;
+
+    [[nodiscard]] BUSize find(BU8 p_char, BUSize p_start = 0) const;
+    [[nodiscard]] BUSize rfind(BU8 p_char) const;
 private:
     BUSize m_length{};
     BUSize m_capacity{};

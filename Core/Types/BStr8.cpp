@@ -1,6 +1,17 @@
 #include "BStr8.h"
 
+#include <unordered_set>
+
 #include "Logger/Logger.h"
+
+static const std::unordered_set<std::string_view> knownExtensions = {
+    "txt", "json", "xml", "csv", "yaml", "yml", "ini", "cfg", "md",
+    "png", "jpg", "jpeg", "bmp", "tga", "gif", "webp", "dds", "hdr",
+    "wav", "mp3", "ogg", "flac",
+    "obj", "fbx", "gltf", "glb", "glsl", "hlsl", "spv",
+    "cpp", "h", "c", "hpp", "zip", "tar", "gz", "7z",
+    "bge"
+};
 
 BoronCore::BStr8::BStr8(const BU8* data, BUSize len) : m_length(0), m_capacity(0), m_data(nullptr) {
     if (data && len > 0) {
@@ -147,6 +158,48 @@ std::vector<BoronCore::BStr8> BoronCore::BStr8::split(BU8 p_delimiter) const {
     return result;
 }
 
+bool BoronCore::BStr8::isFileExtansion(const BStr8& p_string) const {
+    return knownExtensions.find(p_string.c_str()) != knownExtensions.end();
+}
+
+BUSize BoronCore::BStr8::find(BU8 p_char, BUSize p_start) const {
+    if (p_start >= m_length || !m_data) {
+        return npos;
+    }
+    for (BUSize i = p_start; i < m_length; ++i) {
+        if (m_data[i] == p_char) {
+            return i;
+        }
+    }
+    return npos;
+}
+
+BUSize BoronCore::BStr8::rfind(BU8 p_char) const {
+    if (m_length == 0 || !m_data) {
+        return npos;
+    }
+    for (BUSize i = m_length; i > 0; --i) {
+        if (m_data[i - 1] == p_char) {
+            return i - 1;
+        }
+    }
+    return npos;
+}
+
+
+BoronCore::BStr8 BoronCore::BStr8::getFileExtansion() const {
+    BStr8 result = "";
+
+    for (const std::vector<BoronCore::BStr8>::iterator::value_type& dotWord : split('.')) {
+        if (isFileExtansion(dotWord)) {
+            result = dotWord;
+            break;
+        }
+    }
+
+    return result;
+}
+
 void BoronCore::BStr8::clear() {
     m_length = 0;
     if (m_data) {
@@ -180,9 +233,14 @@ BoronCore::BStr8 BoronCore::BStr8::Slice(BUSize p_start, BUSize p_count) const {
         return BStr8();
     }
 
+    if (p_start == m_length || p_count == 0) {
+        return BStr8();
+    }
+
     const BUSize maxCount = m_length - p_start;
     return BStr8(m_data + p_start, (p_count < maxCount) ? p_count : maxCount);
 }
+
 
 BU8 BoronCore::BStr8::operator[](BUSize p_index) const {
     return m_data[p_index];

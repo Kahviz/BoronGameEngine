@@ -14,11 +14,9 @@
 #include "BStr8.h"
 
 int main() {
-    BoronCore::BStr8 stringTest = "Hello you weird world";
+    BoronCore::BStr8 stringTest = "Ohio/IDK/Test.png";
     
-    for (const auto& word : stringTest.split()) {
-        std::cout << word.c_str() << '\n';
-    }
+    std::cout << stringTest.getFileExtansion().c_str() << '\n';
 
     CreateInfo("BoronEngine started - Editor");
     GraphicsAPI::setGraphicsAPIType(GraphicsAPIType::Vulkan);

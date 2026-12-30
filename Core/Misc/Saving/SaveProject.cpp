@@ -27,7 +27,7 @@ void SaveProject::Save(ECS& p_ecs) {
 
     fs::create_directories(meshFilesPath);
 
-    std::ofstream file(path / "save.BGEproject");
+    std::ofstream file(path / "save.bge");
 
     std::unordered_map<fs::path, fs::path> savedMeshes{};
 
@@ -204,14 +204,14 @@ EntityECS AddAMesh(
 }
 
 void SaveProject::Load(ECS& p_ecs, Window& p_window, EntityECS p_world) {
-    CreateInfo("Loading project path: ", savings / g_projectName / "save.BGEproject");
+    CreateInfo("Loading project path: ", savings / g_projectName / "save.bge");
     
     #if INEDITOR == 1
-        std::ifstream file(savings / g_projectName / "save.BGEproject"); //Ineditor
+        std::ifstream file(savings / g_projectName / "save.bge"); //Ineditor
     #else
         std::filesystem::path exePath = std::filesystem::current_path(); //In the game
 
-        std::ifstream file( exePath / "Game" / "save.BGEproject" );
+        std::ifstream file( exePath / "Game" / "save.bge" );
     #endif
 
     if (!file.is_open()) {
