@@ -3,6 +3,7 @@
 #include "BoronPlatform.h"
 
 enum class GraphicsAPIType {
+    None,
     Vulkan,
     DirectX11
 };
@@ -18,5 +19,5 @@ public:
         return s_graphicsAPI;
     }
 private:
-    inline static GraphicsAPIType s_graphicsAPI = GraphicsAPIType::Vulkan;
+    inline static GraphicsAPIType s_graphicsAPI = GraphicsAPIType::None;
 };

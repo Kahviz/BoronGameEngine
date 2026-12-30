@@ -13,17 +13,59 @@
 
 #include "BStr8.h"
 
-int main() {
+#include <filesystem>
+#include <fstream>
+
+int main(int argc, char* argv[]) {
     CreateInfo("BoronEngine started - Editor");
-    GraphicsAPI::setGraphicsAPIType(GraphicsAPIType::Vulkan);
 
-    #if DIRECTX11 == 1
-        GraphicsAPI::setGraphicsAPIType(GraphicsAPIType::DirectX11);
-    #endif
+    std::ifstream file("renderer.bge");
 
-    #if VULKAN == 1
-        GraphicsAPI::setGraphicsAPIType(GraphicsAPIType::Vulkan);
-    #endif
+    if (!file.is_open()) {
+        file.open(appData / "BoronEngine" / "renderer.bge");
+        if (!file.is_open()) {
+            CreateError("No renderer.bge");
+            return -3;
+        }
+    }
+
+    std::string line{};
+    bool foundRenderer = false;
+
+    while (std::getline(file, line)) {
+        if (line.find("renderer:") != std::string::npos) {
+            foundRenderer = true;
+            if (line.find("dx11") != std::string::npos) {
+                #ifdef BGE_WIN
+                    GraphicsAPI::setGraphicsAPIType(GraphicsAPIType::DirectX11);
+                #else
+                    #ifdef BGE_VULKAN
+                        GraphicsAPI::setGraphicsAPIType(GraphicsAPIType::Vulkan);
+                    #endif
+                #endif
+            }
+            else if (line.find("vulkan") != std::string::npos) {
+                #ifdef BGE_VULKAN
+                    GraphicsAPI::setGraphicsAPIType(GraphicsAPIType::Vulkan);
+                #else
+                    #ifdef BGE_WIN
+                        GraphicsAPI::setGraphicsAPIType(GraphicsAPIType::DirectX11);
+                    #endif
+                #endif
+            } else {
+                std::cout << "Unknown: " << line << std::endl;
+                return -2;
+            }
+            break;
+        }
+    }
+
+    if (!foundRenderer) {
+        CreateError("Missing renderer entry in renderer.bge");
+        return -2;
+    }
+
+    file.close();
 
     if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::DirectX11) {
         if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
