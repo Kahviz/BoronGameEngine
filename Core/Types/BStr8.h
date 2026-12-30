@@ -5,6 +5,8 @@
 
 #include <vector>
 
+#include <filesystem>
+
 #include "BoronTypes.h"
 
 static constexpr BUSize npos = static_cast<BUSize>(-1);
@@ -14,6 +16,7 @@ class BStr8 {
 public:
     BStr8() : m_length(0), m_capacity(0), m_data(nullptr) {}
     BStr8(const BU8* data, BUSize len);
+    BStr8(const std::filesystem::path& p_path);
 
     template <BUSize N>
     BStr8(const char(&lit)[N]) : BStr8(reinterpret_cast<const BU8*>(lit), N - 1) {}
@@ -22,6 +25,8 @@ public:
     BStr8(const BStr8& p_other);
     BStr8(BStr8&& p_other) noexcept;
     BStr8& operator=(const BStr8& p_other);
+    BStr8& operator=(const char* p_other);
+    BStr8 operator/(const BStr8& p_other) const;
 
     [[nodiscard]] const BU8* getData() const;
     [[nodiscard]] BUSize getLength() const;

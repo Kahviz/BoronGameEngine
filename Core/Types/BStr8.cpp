@@ -4,6 +4,8 @@
 
 #include "Logger/Logger.h"
 
+#include "BoronPlatform.h"
+
 static const std::unordered_set<std::string_view> knownExtensions = {
     "txt", "json", "xml", "csv", "yaml", "yml", "ini", "cfg", "md",
     "png", "jpg", "jpeg", "bmp", "tga", "gif", "webp", "dds", "hdr",
@@ -21,6 +23,22 @@ BoronCore::BStr8::BStr8(const BU8* data, BUSize len) : m_length(0), m_capacity(0
         m_data[m_length] = '\0';
     }
 }
+
+BoronCore::BStr8::BStr8(const std::filesystem::path& p_path) : m_length(0), m_capacity(0), m_data(nullptr) {
+    std::basic_string<char8_t, std::char_traits<char8_t>, std::allocator<char8_t>> u8_str = p_path.u8string();
+
+    if (u8_str.empty()) {
+        return;
+    }
+
+    m_length = static_cast<BUSize>(u8_str.size());
+    m_capacity = m_length;
+    m_data = new BU8[m_capacity + 1];
+
+    std::memcpy(m_data, u8_str.data(), m_length);
+    m_data[m_length] = '\0';
+}
+
 
 BoronCore::BStr8::BStr8(const BStr8& p_other) : m_length(0), m_capacity(0), m_data(nullptr) {
     if (p_other.m_length > 0) {
@@ -55,6 +73,57 @@ BoronCore::BStr8& BoronCore::BStr8::operator=(const BStr8& p_other) {
     }
 
     return *this;
+}
+
+BoronCore::BStr8& BoronCore::BStr8::operator=(const char* p_other) {
+    if (p_other == nullptr) {
+        delete[] m_data;
+        m_data = nullptr;
+        m_capacity = 0;
+        return *this;
+    }
+
+    if (reinterpret_cast<const char*>(m_data) == p_other) {
+        return *this;
+    }
+
+    delete[] m_data;
+
+    BUSize length = std::strlen(p_other);
+    m_data = new BU8[length + 1];
+    std::memcpy(m_data, p_other, length + 1);
+    m_capacity = length;
+
+    return *this;
+}
+
+BoronCore::BStr8 BoronCore::BStr8::operator/(const BStr8& p_other) const {
+    if (m_length == 0) {
+        return p_other;
+    }
+
+    if (p_other.m_length == 0) {
+        return *this;
+    }
+
+    bool has_slash = (m_data[m_length - 1] == platform_slash || p_other.m_data[0] == platform_slash);
+    BUSize new_len = m_length + p_other.m_length + (has_slash ? 0 : 1);
+
+    BStr8 result{};
+    delete[] result.m_data;
+    result.m_length = new_len;
+    result.m_data = new BU8[new_len + 1];
+
+    std::memcpy(result.m_data, m_data, m_length);
+    BUSize offset = m_length;
+
+    if (!has_slash) {
+        result.m_data[offset++] = platform_slash;
+    }
+
+    std::memcpy(result.m_data + offset, p_other.m_data, p_other.m_length + 1);
+
+    return result;
 }
 
 const BU8* BoronCore::BStr8::getData() const {
@@ -178,6 +247,7 @@ BUSize BoronCore::BStr8::rfind(BU8 p_char) const {
     if (m_length == 0 || !m_data) {
         return npos;
     }
+
     for (BUSize i = m_length; i > 0; --i) {
         if (m_data[i - 1] == p_char) {
             return i - 1;
