@@ -393,7 +393,7 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
         ImGui::Text("Average FPS: %.1f", averageFPS);
     }
 
-    BoronGui_demo::makeDemo(*m_window.getGraphics());
+    //BoronGui_demo::makeDemo(*m_window.getGraphics());
 
     if (m_inProject) {
         m_makeGui.MakeIMGui(

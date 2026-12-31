@@ -3,6 +3,9 @@
 #include "Keyboard/Keyboard.h"
 
 #include <algorithm>
+#include <unordered_set>
+
+static std::unordered_set<std::string> ints = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
 
 std::string toLower(const char* p_input) {
 	std::string string(p_input);
@@ -32,18 +35,19 @@ void Borongui::InputFrame::update() {
 			s_backSpaceHeld = true;
 			m_timer.reset();
 			shouldDelete = true;
-		}
-		else if (m_timer.useFired()) {
+		} else if (m_timer.useFired()) {
 			shouldDelete = true;
 		}
 
 		if (shouldDelete) {
 			std::string text = getText().getText();
+
 			if (text.size() > m_label.size()) {
 				text.pop_back();
 				getText().setText(text);
 			}
 		}
+
 		return;
 	}
 
@@ -51,6 +55,10 @@ void Borongui::InputFrame::update() {
 
 	if (key != BoronCore::Enums::Keys::None) {
 		if (key == BoronCore::Enums::Keys::LeftShift) {
+			return;
+		}
+
+		if (m_intOnly && ints.find(Keyboard::KeyToString(key)) == ints.end()) {
 			return;
 		}
 
@@ -84,4 +92,12 @@ std::string Borongui::InputFrame::getInput() const {
 	}
 
 	return text;
+}
+
+void Borongui::InputFrame::setIntOnly(bool p_value) {
+	m_intOnly = p_value;
+}
+
+bool Borongui::InputFrame::isIntOnly() const {
+	return m_intOnly;
 }

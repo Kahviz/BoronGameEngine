@@ -12,8 +12,11 @@ public:
 	void setLabel(const std::string& p_label);
 	const std::string& getLabel() const;
 	std::string getInput() const;
+	void setIntOnly(bool p_value = true);
+	bool isIntOnly() const;
 private:
 	std::string m_label{};
 	BoronCore::Timer m_timer{std::chrono::milliseconds{100}};
+	bool m_intOnly = false;
 };
 }
