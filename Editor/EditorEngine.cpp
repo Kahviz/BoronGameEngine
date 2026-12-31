@@ -132,6 +132,7 @@ EntityECS EditorEngine::AddAMesh(ECS& ecs, const fs::path& Path, const std::stri
     #ifdef BGE_VULKAN
         if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
             textureComp.texture->LoadVK(fullPath, *m_window.getGraphics().get());
+            m_window.getGraphics()->UpdateDescriptorSets(ecs);
         }
     #endif
 
@@ -140,10 +141,6 @@ EntityECS EditorEngine::AddAMesh(ECS& ecs, const fs::path& Path, const std::stri
             textureComp.texture->Load(fullPath, *m_window.getGraphics().get());
         }
     #endif
-
-        if (GraphicsAPI::getGraphicsAPIType() == GraphicsAPIType::Vulkan) {
-            m_window.getGraphics()->UpdateDescriptorSets(ecs);
-        }
     }
 
     hierarcyComp.parent = world;

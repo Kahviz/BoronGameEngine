@@ -86,6 +86,10 @@ const char* Keyboard::KeyToString(BoronCore::Enums::Keys key) {
         case BoronCore::Enums::Keys::Eight: return "8";
         case BoronCore::Enums::Keys::Nine: return "9";
         case BoronCore::Enums::Keys::Space: return " ";
+
+        case BoronCore::Enums::Keys::Dot: return ".";
+        case BoronCore::Enums::Keys::Comma: return ",";
+        case BoronCore::Enums::Keys::KeyPadDecimal: return ",";
         
         default: return "";
     }

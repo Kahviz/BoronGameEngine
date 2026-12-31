@@ -58,7 +58,13 @@ void Borongui::InputFrame::update() {
 			return;
 		}
 
-		if (m_intOnly && ints.find(Keyboard::KeyToString(key)) == ints.end()) {
+		std::string character = Keyboard::KeyToString(key);
+
+		if (m_intOnly && ints.find(character) == ints.end()) {
+			return;
+		}
+
+		if (m_numberOnly && ints.find(character) == ints.end() && character != "." && character != ",") {
 			return;
 		}
 
@@ -100,4 +106,12 @@ void Borongui::InputFrame::setIntOnly(bool p_value) {
 
 bool Borongui::InputFrame::isIntOnly() const {
 	return m_intOnly;
+}
+
+void Borongui::InputFrame::setNumberOnly(bool p_value) {
+	m_numberOnly = p_value;
+}
+
+bool Borongui::InputFrame::isNumberOnly() const {
+	return m_numberOnly;
 }

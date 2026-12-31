@@ -106,7 +106,7 @@ namespace BoronCore {
             Left = GLFW_KEY_LEFT,
             Right = GLFW_KEY_RIGHT,
 
-            // Function keys
+            // F1-12
             F1 = GLFW_KEY_F1,
             F2 = GLFW_KEY_F2,
             F3 = GLFW_KEY_F3,
@@ -118,7 +118,12 @@ namespace BoronCore {
             F9 = GLFW_KEY_F9,
             F10 = GLFW_KEY_F10,
             F11 = GLFW_KEY_F11,
-            F12 = GLFW_KEY_F12
+            F12 = GLFW_KEY_F12,
+
+            //Dots
+            Dot = GLFW_KEY_PERIOD,
+            Comma = GLFW_KEY_COMMA,
+            KeyPadDecimal = GLFW_KEY_KP_DECIMAL
         };
 
         enum class EventType : BU8 {

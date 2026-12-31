@@ -802,13 +802,11 @@ void VulkanRender::UpdateDescriptorSets(ECS& ecs) {
     descriptorSets.clear();
 
     uint32_t maxEntityId = 0;
-    bool hasEntities = false;
     ecs.EachEntity([&](EntityECS entity) {
         maxEntityId = std::max(maxEntityId, entity);
-        hasEntities = true;
     });
 
-    if (!hasEntities) {
+    if (maxEntityId <= 0) {
         return;
     }
 
