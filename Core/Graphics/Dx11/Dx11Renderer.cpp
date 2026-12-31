@@ -47,6 +47,15 @@ bool Dx11Renderer::Init(GLFWwindow* p_window) {
     CreateConstantBuffers();
     CreateShadowResources();
 
+    D3D11_RASTERIZER_DESC defaultRasterDesc = {};
+    defaultRasterDesc.FillMode = D3D11_FILL_SOLID;
+    defaultRasterDesc.CullMode = D3D11_CULL_BACK;
+    defaultRasterDesc.FrontCounterClockwise = FALSE;
+    defaultRasterDesc.DepthClipEnable = TRUE;
+
+    BGE_ASSERT_HRESULT(m_device->CreateRasterizerState(&defaultRasterDesc, &m_defaultRasterizer), "Failed to create default rasterizer");
+    m_context->RSSetState(m_defaultRasterizer.Get());
+
     CompileShaders();
 
     //Sampler
@@ -723,6 +732,7 @@ void Dx11Renderer::EndFrame() {
 
 void Dx11Renderer::DrawFrame(float p_deltaTime, ECS& p_ecs) {
     m_context->OMSetDepthStencilState(m_depthStencilState.Get(), 0);
+    m_context->RSSetState(m_defaultRasterizer.Get());
 
     static int counter = 0;
     counter++;

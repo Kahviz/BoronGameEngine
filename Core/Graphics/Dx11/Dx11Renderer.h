@@ -146,4 +146,6 @@ private:
     XMFLOAT3 m_lightpos = { 5,5,10 };
 
     std::unique_ptr<Texture> m_viewportTexture{};
+
+    ComPtr<ID3D11RasterizerState> m_defaultRasterizer;
 };
