@@ -187,6 +187,23 @@ void BoronGui::DrawWidgets() {
             isUsing = true;
 
             if (leftDown) {
+                const float border = 30.0f;
+
+                float left = widget->getPosition().x();
+                float right = left + widget->getSize().x();
+
+                float top = widget->getPosition().y();
+                float bottom = top + widget->getSize().y();
+
+                bool onEdge = (mousePos.x() <= left + border) ||
+                    (mousePos.x() >= right - border) ||
+                    (mousePos.y() <= top + border) ||
+                    (mousePos.y() >= bottom - border);
+
+                if (onEdge) {
+                    std::cout << "in border" << std::endl;
+                }
+
                 widget->setClicked(true);
 
                 std::chrono::milliseconds clickInterval(widget->getClickInterval());

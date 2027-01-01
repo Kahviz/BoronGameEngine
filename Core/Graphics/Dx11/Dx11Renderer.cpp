@@ -727,7 +727,7 @@ void Dx11Renderer::EndFrame() {
         return;
     }
 
-    BGE_ASSERT_HRESULT(m_swap->Present(g_vSync, 0), "DirectX device lost");
+    BGE_ASSERT_HRESULT(m_swap->Present(g_vSync, 0), "DirectX11 device lost");
 }
 
 void Dx11Renderer::DrawFrame(float p_deltaTime, ECS& p_ecs) {
