@@ -167,7 +167,10 @@ namespace BoronCore {
             AudioDeviceAdded,
             AudioDeviceRemoved,
             MonitorConnected,
-            MonitorDisconnected
+            MonitorDisconnected,
+
+            //Borongui
+            ReSizeWidget
         };
     }
 }
