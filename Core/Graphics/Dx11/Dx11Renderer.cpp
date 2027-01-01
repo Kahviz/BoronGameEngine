@@ -732,7 +732,17 @@ void Dx11Renderer::EndFrame() {
 
 void Dx11Renderer::DrawFrame(float p_deltaTime, ECS& p_ecs) {
     m_context->OMSetDepthStencilState(m_depthStencilState.Get(), 0);
-    m_context->RSSetState(m_defaultRasterizer.Get());
+
+    ID3D11RasterizerState* rasterizerState = nullptr;
+    m_context->RSGetState(&rasterizerState);
+
+    if (rasterizerState != m_defaultRasterizer.Get()) {
+        m_context->RSSetState(m_defaultRasterizer.Get());
+    }
+
+    if (rasterizerState) {
+        rasterizerState->Release();
+    }
 
     static int counter = 0;
     counter++;
