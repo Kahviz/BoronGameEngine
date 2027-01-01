@@ -8,10 +8,13 @@ void BoronCore::IEvent::setEventType(const BoronCore::Enums::EventType& p_eventT
 	m_eventType = p_eventType;
 }
 
-void BoronCore::IEvent::use() {
+bool BoronCore::IEvent::use() {
 	if (m_fired) [[unlikely]] {
 		m_fired = false;
+		return true;
 	}
+
+	return false;
 }
 
 [[nodiscard]]

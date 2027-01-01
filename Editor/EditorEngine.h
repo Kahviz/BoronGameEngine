@@ -1,8 +1,10 @@
 #pragma once
 
-#include "Runtime/IEngine.h"
+#include <GLFW/glfw3.h>
+
 #include "Gui/MakeGui.h"
 #include "Console/Console.h"
+#include "Runtime/IEngine.h"
 #include "Runtime/Layer/ILayer.h"
 #include "Runtime/Layer/Layers.h"
 #include "Runtime/Layers/GuiLayer.h"
@@ -24,4 +26,6 @@ private:
     BML::Vec3 m_defaultColor = { 0.0f, 0.0f, 1.0f };
 
     BoronCore::GuiLayer* m_guiLayer = nullptr;
+
+    GLFWcursor* m_horizontalResizeCursor = nullptr;
 };

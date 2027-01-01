@@ -21,11 +21,15 @@ std::unique_ptr<Borongui::IFontLoader> BoronGui::s_fontLoader = nullptr;
 
 bool BoronGui::s_inited = false;
 
+BoronCore::IEvent BoronGui::s_resizeWidgetEvent{};
+
 void BoronGui::UpdatePerFrameOBJ(Borongui::PerFrameStruct& p_perFrameStuct) {
     s_backend->UpdatePerFrameOBJ(p_perFrameStuct);
 }
 
 void BoronGui::InitBoronGui(Borongui::BoronGuiNeedsStruct& p_boronGuiNeeds) {
+    s_resizeWidgetEvent.setEventType(BoronCore::Enums::EventType::ReSizeWidget);
+
     s_fontRenderer = Borongui::Creators::CreateFontRenderer();
     s_fontLoader = Borongui::Creators::CreateFontLoader();
 
@@ -201,6 +205,7 @@ void BoronGui::DrawWidgets() {
                     (mousePos.y() >= bottom - border);
 
                 if (onEdge) {
+                    s_resizeWidgetEvent.fire();
                     std::cout << "in border" << std::endl;
                 }
 
@@ -344,4 +349,8 @@ const std::vector<Borongui::Widget*>& BoronGui::getWidgets() {
 
 const bool& BoronGui::isInited() {
     return s_inited;
+}
+
+bool BoronGui::isFiredResizeWidgetEvent() {
+    return s_resizeWidgetEvent.use();
 }

@@ -28,6 +28,8 @@
 #include "Widgets/TextFrame.h"
 #include "Widgets/InputFrame.h"
 
+#include "Runtime/Event/IEvent.h"
+
 class BoronGui {
 public:
 	static void InitBoronGui(Borongui::BoronGuiNeedsStruct& p_boronGuiNeeds);
@@ -46,6 +48,8 @@ public:
 	static const std::vector<Borongui::Widget*>& getWidgets();
 
 	static const bool& isInited();
+
+	static bool isFiredResizeWidgetEvent();
 private:
 	static std::unique_ptr<BoronGuiBackends::IBackend> s_backend;
 
@@ -60,4 +64,6 @@ private:
 	static std::unique_ptr<Borongui::IFontLoader> s_fontLoader;
 	static Borongui::Font s_font;
 	static std::vector<Borongui::FontDrawingStruct> s_texts;
+
+	static BoronCore::IEvent s_resizeWidgetEvent;
 };

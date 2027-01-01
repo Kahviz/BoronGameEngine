@@ -1,5 +1,7 @@
 #include "EditorEngine.h"
 
+#include <thread>
+
 #include <imgui_impl_glfw.h>
 #include <imgui.h>
 
@@ -20,7 +22,6 @@
 #include "DiscordPresence/DiscordPresence.h"
 #include "Saving/SaveProject.h"
 #include "Components.h"
-#include "thread"
 #include "Keyboard/Keyboard.h"
 #include "Mouse/Mouse.h"
 #include "Camera/ControllerControls.h"
@@ -39,6 +40,9 @@ EditorEngine::EditorEngine() : IEngine(1280, 800, "BoronEngine v. " + std::forma
     m_guiLayer->setWindow(m_window);
 
     m_layerStack.pushLayer(std::move(guiLayer));
+
+    //glwf cursors
+    m_horizontalResizeCursor = glfwCreateStandardCursor(GLFW_RESIZE_EW_CURSOR);
 
 #ifdef BGE_WIN
     CreateInfo("Win11 detected!");
@@ -390,7 +394,13 @@ void EditorEngine::EngineDoFrame(const float& p_deltatime) {
         ImGui::Text("Average FPS: %.1f", averageFPS);
     }
 
-    //BoronGui_demo::makeDemo(*m_window.getGraphics());
+    BoronGui_demo::makeDemo(*m_window.getGraphics());
+
+    if (BoronGui::isFiredResizeWidgetEvent()) {
+        glfwSetCursor(m_window.getWindow(), m_horizontalResizeCursor);
+    } else {
+        glfwSetCursor(m_window.getWindow(), nullptr);
+    }
 
     if (m_inProject) {
         m_makeGui.MakeIMGui(
